@@ -2,6 +2,8 @@
 /**
  * Template Name: Einfache Liste
  * Beschreibung: Schlichte Listenansicht mit Foto, Kurzinfos und Button.
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
  */
 
 if (! defined('ABSPATH')) {

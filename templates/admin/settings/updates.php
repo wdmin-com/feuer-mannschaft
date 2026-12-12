@@ -1,4 +1,10 @@
 <?php
+/**
+ * Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com
+ *
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
+ */
 
 if (! defined('ABSPATH')) {
     exit;
@@ -12,8 +18,8 @@ $has_update = ! empty($update_status['has_update']);
 ?>
 <div class="feuer-mannschaft-settings-section">
     <h2 class="feuer-admin-icon-heading"><span class="dashicons dashicons-update feuer-admin-section-icon" aria-hidden="true"></span>Plugin-Updates</h2>
-    <p>Hier kann die Update-Pruefung manuell gestartet werden. Dabei wird der Cache geloescht und <code>update.json</code> auf <code>wdmin.com</code> neu abgefragt.</p>
-    <p>Automatische Hintergrund-Updates koennen hier fuer dieses Plugin gezielt ein- oder ausgeschaltet werden. Bei Serverproblemen mit Dateibesitzern sollte diese Option deaktiviert bleiben.</p>
+    <p>Hier kann die Update-Prüfung manuell gestartet werden. Dabei wird der Cache gelöscht und <code>update.json</code> auf <code>wdmin.com</code> neu abgefragt.</p>
+    <p>Automatische Hintergrund-Updates können hier für dieses Plugin gezielt ein- oder ausgeschaltet werden. Bei Serverproblemen mit Dateibesitzern sollte diese Option deaktiviert bleiben.</p>
 
     <form method="post" action="options.php" class="feuer-mannschaft-update-settings-form">
         <?php settings_fields('feuer_mannschaft_settings_group'); ?>
@@ -25,9 +31,9 @@ $has_update = ! empty($update_status['has_update']);
                     <td>
                         <label class="feuer-mannschaft-inline-check">
                             <input type="checkbox" name="<?php echo esc_attr(Feuer_Mannschaft_Plugin::OPTION_KEY); ?>[enable_automatic_updates]" value="1" <?php checked(! empty($settings['enable_automatic_updates'])); ?>>
-                            Automatische WordPress-Hintergrund-Updates fuer Mannschaft erlauben
+                            Automatische WordPress-Hintergrund-Updates für Mannschaft erlauben
                         </label>
-                        <p class="description">Ausgeschaltet bedeutet: Updates werden angezeigt, aber nur manuell aus der Plugin-Uebersicht installiert.</p>
+                        <p class="description">Ausgeschaltet bedeutet: Updates werden angezeigt, aber nur manuell aus der Plugin-Übersicht installiert.</p>
                     </td>
                 </tr>
             </tbody>
@@ -49,7 +55,7 @@ $has_update = ! empty($update_status['has_update']);
                 <th scope="row">Status</th>
                 <td>
                     <?php if ($has_update) : ?>
-                        <span class="feuer-mannschaft-badge is-warning">Update verfuegbar</span>
+                        <span class="feuer-mannschaft-badge is-warning">Update verfügbar</span>
                     <?php elseif ($remote_version !== '') : ?>
                         <span class="feuer-mannschaft-badge is-ok">Aktuell</span>
                     <?php else : ?>
@@ -69,6 +75,6 @@ $has_update = ! empty($update_status['has_update']);
     <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="feuer-mannschaft-update-check-form">
         <input type="hidden" name="action" value="feuer_mannschaft_check_updates">
         <?php wp_nonce_field('feuer_mannschaft_check_updates'); ?>
-        <?php submit_button('Update jetzt pruefen', 'primary', 'submit', false); ?>
+        <?php submit_button('Update jetzt prüfen', 'primary', 'submit', false); ?>
     </form>
 </div>

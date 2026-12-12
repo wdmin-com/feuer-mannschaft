@@ -2,6 +2,8 @@
 /**
  * Template Name: Standardübersicht
  * Beschreibung: Standardsicht für die komplette Mannschaftsseite mit Bootstrap-Karten.
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
  */
 
 if (! defined('ABSPATH')) {
