@@ -1,0 +1,18 @@
+{
+    "name":  "Feuer-Mannschaft",
+    "version":  "2.7.19",
+    "homepage":  "https://wdmin.com/plugins/feuer-mannschaft/",
+    "download_url":  "https://wdmin.com/plugins/feuer-mannschaft/release/2.7.19/feuer-mannschaft.zip",
+    "package_sha256":  "a141e730f3ff16a88cd9821332ec13e576f3b535d36f953554d16a79199df7ab",
+    "author":  "\u003ca href=\"https://wdmin.com\"\u003eWalter Färber\u003c/a\u003e",
+    "author_profile":  "https://wdmin.com",
+    "requires":  "7.1",
+    "requires_php":  "8.1",
+    "tested":  "7.1.3",
+    "last_updated":  "2026-12-12 10:26:23",
+    "sections":  {
+                     "description":  "\u003cp\u003eFeuer-Mannschaft verwaltet Teilnehmerprofile, Mannschaftslisten, Karten und Galerien. Die Profilerfassung führt Redakteure übersichtlich durch Stammdaten, Qualifikationen und optionale Angaben.\u003c/p\u003e\u003cp\u003eEntwickelt von \u003ca href=\"https://wdmin.com/\"\u003eWalter Färber\u003c/a\u003e · \u003ca href=\"https://wdmin.com/\"\u003ewdmin.com\u003c/a\u003e\u003c/p\u003e",
+                     "installation":  "\u003col\u003e\u003cli\u003eZIP-Datei \u003ccode\u003efeuer-mannschaft.zip\u003c/code\u003e hochladen.\u003c/li\u003e\u003cli\u003ePlugin aktivieren oder aktualisieren.\u003c/li\u003e\u003cli\u003eVor einem Produktivimport zuerst Dry Run und Backup ausführen.\u003c/li\u003e\u003c/ol\u003e",
+                     "changelog":  "\u003ch4\u003e2.7.19\u003c/h4\u003e\u003cul\u003e\u003cli\u003eLöschbestätigung: Ist „Unterzeichnet von“ leer, steht im PDF die Person, die das Profil gelöscht hat.\u003c/li\u003e\u003cli\u003eNeue Übersicht als Startseite mit Kennzahlen, Handlungsbedarf und Systemstatus; Dashboard-Widget in WordPress.\u003c/li\u003e\u003cli\u003eImport, Datenqualität, Automatisierung und Einsatzbereitschaft im Mannschaft-Menü, einheitlich gestaltet, mit Filtern und Seitenumbruch.\u003c/li\u003e\u003cli\u003eBackup-Erinnerung, schnellere Datenprüfung, Rechte für Mannschaft-Redakteure korrigiert.\u003c/li\u003e\u003cli\u003eDeutsche Texte durchgehend mit ä, ö, ü und ß; Entwicklerangaben Walter Färber · wdmin.com.\u003c/li\u003e\u003c/ul\u003e\u003ch4\u003e2.7.16\u003c/h4\u003e\u003cul\u003e\u003cli\u003eAdmin-Oberflächen vereinheitlicht und verschachtelte Rahmen entfernt.\u003c/li\u003e\u003cli\u003eProfilbearbeitung, Einstellungen, Listen und Medien klarer und responsiv gestaltet.\u003c/li\u003e\u003cli\u003eBedienelemente und Fokuszustände an WordPress-Standards angepasst.\u003c/li\u003e\u003c/ul\u003e\u003ch4\u003e2.7.15\u003c/h4\u003e\u003cul\u003e\u003cli\u003eFunktion ist für Mitgliederprofile optional.\u003c/li\u003e\u003cli\u003eProfile ohne Funktion können erstellt, veröffentlicht und aus dem Archiv reaktiviert werden.\u003c/li\u003e\u003c/ul\u003e\u003ch4\u003e2.7.14\u003c/h4\u003e\u003cul\u003e\u003cli\u003eProfilbearbeitung auf einer Seite mit klar markierten Pflichtangaben.\u003c/li\u003e\u003cli\u003eDirektlinks zu den Bereichen und zum Speicherbereich ergänzt.\u003c/li\u003e\u003c/ul\u003e"
+                 }
+}
