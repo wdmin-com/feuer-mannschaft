@@ -1,7 +1,9 @@
 <?php
 /**
  * Template Name: Spotlight und Liste
- * Beschreibung: Hebt ein Mitglied gross hervor und listet die restlichen Mitglieder kompakt darunter.
+ * Beschreibung: Hebt ein Mitglied groß hervor und listet die restlichen Mitglieder kompakt darunter.
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
  */
 
 if (! defined('ABSPATH')) {

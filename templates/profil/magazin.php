@@ -1,7 +1,9 @@
 <?php
 /**
  * Template Name: Magazinprofil
- * Beschreibung: Grosses Hero-Profil mit Faktenband, Inhaltssektionen und weiteren Mitgliedern.
+ * Beschreibung: Großes Hero-Profil mit Faktenband, Inhaltssektionen und weiteren Mitgliedern.
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
  */
 
 if (! defined('ABSPATH')) {
@@ -22,7 +24,7 @@ $mentions_class  = $has_content ? 'col-lg-4' : 'col-12';
             <div class="feuer-mannschaft-magazine-copy">
                 <div class="d-flex flex-wrap gap-2">
                     <?php if (! empty($settings['single_navigation_enabled'])) : ?>
-                    <a class="btn btn-outline-secondary btn-sm feuer-mannschaft-back-link" href="<?php echo esc_url($back_url); ?>" data-default-url="<?php echo esc_url($back_url); ?>">Zurueck zur Uebersicht</a>
+                    <a class="btn btn-outline-secondary btn-sm feuer-mannschaft-back-link" href="<?php echo esc_url($back_url); ?>" data-default-url="<?php echo esc_url($back_url); ?>">Zurück zur Übersicht</a>
                     <?php endif; ?>
                     <?php if ('' !== $role_caption) : ?>
                         <span class="badge text-bg-secondary"><?php echo esc_html($role_caption); ?></span>
@@ -66,7 +68,7 @@ $mentions_class  = $has_content ? 'col-lg-4' : 'col-12';
                         <a class="btn btn-outline-secondary" href="<?php echo esc_url($this->get_member_permalink($nav['prev'], $single_template)); ?>">&larr; Vorheriger</a>
                     <?php endif; ?>
                     <?php if (! empty($nav['next'])) : ?>
-                        <a class="btn btn-outline-secondary" href="<?php echo esc_url($this->get_member_permalink($nav['next'], $single_template)); ?>">Naechster &rarr;</a>
+                        <a class="btn btn-outline-secondary" href="<?php echo esc_url($this->get_member_permalink($nav['next'], $single_template)); ?>">Nächster &rarr;</a>
                     <?php endif; ?>
                 </div>
             </div>
@@ -93,7 +95,7 @@ $mentions_class  = $has_content ? 'col-lg-4' : 'col-12';
                         </button>
                         <button class="feuer-mannschaft-carousel-control feuer-mannschaft-carousel-control-next" type="button" data-feuer-mannschaft-carousel-target="mannschaftMagazinCarousel-<?php echo esc_attr($post_id); ?>" data-feuer-mannschaft-carousel-action="next">
                             <span class="feuer-mannschaft-carousel-control-icon" aria-hidden="true"></span>
-                            <span class="visually-hidden">Naechstes Bild</span>
+                            <span class="visually-hidden">Nächstes Bild</span>
                         </button>
                     </div>
                 <?php else : ?>
@@ -126,7 +128,7 @@ $mentions_class  = $has_content ? 'col-lg-4' : 'col-12';
                 <?php if ('' !== $mentions_markup) : ?>
                     <div class="<?php echo esc_attr($mentions_class); ?>">
                         <aside class="feuer-mannschaft-magazine-panel feuer-mannschaft-magazine-panel-secondary">
-                            <div class="feuer-mannschaft-magazine-panel-label">Erwaehnungen</div>
+                            <div class="feuer-mannschaft-magazine-panel-label">Erwähnungen</div>
                             <?php echo $mentions_markup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                         </aside>
                     </div>

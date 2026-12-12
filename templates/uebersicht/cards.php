@@ -2,6 +2,8 @@
 /**
  * Template Name: Karten
  * Beschreibung: Standardansicht mit Bootstrap-Karten.
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
  */
 
 if (! defined('ABSPATH')) {

@@ -1,7 +1,9 @@
 <?php
 /**
  * Template Name: Team Raster Graustufen
- * Beschreibung: Team-Raster mit schwarz-weissen Fotos, die beim Hover farbig werden.
+ * Beschreibung: Team-Raster mit schwarz-weißen Fotos, die beim Hover farbig werden.
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
  */
 
 if (! defined('ABSPATH')) {

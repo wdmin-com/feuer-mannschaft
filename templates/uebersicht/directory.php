@@ -2,6 +2,8 @@
 /**
  * Template Name: Verzeichnis Kacheln
  * Beschreibung: Verdichtete Teilnehmeransicht mit horizontalen Kacheln und Kurzinfos.
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
  */
 
 if (! defined('ABSPATH')) {

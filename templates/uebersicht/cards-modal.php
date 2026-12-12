@@ -2,6 +2,8 @@
 /**
  * Template Name: Karten mit Schnellansicht
  * Beschreibung: Kartenansicht mit zusätzlicher Bootstrap-Modalansicht.
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
  */
 
 if (! defined('ABSPATH')) {

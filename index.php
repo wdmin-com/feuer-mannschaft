@@ -1,4 +1,10 @@
 <?php
+/**
+ * Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com
+ *
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
+ */
 declare(strict_types=1);
 
 header('Content-Type: text/html; charset=UTF-8');
@@ -100,4 +106,4 @@ $shortcodes = array(
 <section class="section section-white"><div class="container"><div class="section-head"><div><span class="kicker">Designsystem</span><h2>Mehrere Ansichten, gemeinsame Daten.</h2></div><p class="section-intro">Redaktionen wechseln das Erscheinungsbild, ohne Profile doppelt zu pflegen. Alle Vorlagen greifen auf dieselben validierten Teilnehmerdaten zurück.</p></div><div class="template-grid"><article class="panel"><h3>Listen und Karten</h3><ul class="template-list"><?php foreach ($listTemplates as $template) : ?><li title="<?php echo fm_index_escape($template['description']); ?>"><?php echo fm_index_escape($template['name']); ?></li><?php endforeach; ?></ul></article><article class="panel"><h3>Einzelprofile</h3><ul class="template-list"><?php foreach ($profileTemplates as $template) : ?><li title="<?php echo fm_index_escape($template['description']); ?>"><?php echo fm_index_escape($template['name']); ?></li><?php endforeach; ?></ul></article></div></div></section>
 <section class="section section-dark"><div class="container"><div class="section-head"><div><span class="kicker">Versionshistorie</span><h2>Nachvollziehbar weiterentwickelt.</h2></div><p class="section-intro">Jede Ausbaustufe wird dokumentiert, geprüft, als Quellstand archiviert und als installierbares WordPress-Paket bereitgestellt.</p></div><div class="history-grid"><?php foreach ($history as $entry) : ?><article class="release-note"><h3><?php echo fm_index_escape($entry['title']); ?></h3><?php if ($entry['changes']) : ?><ul><?php foreach (array_slice($entry['changes'], 0, 5) as $change) : ?><li><?php echo fm_index_escape($change); ?></li><?php endforeach; ?></ul><?php endif; ?></article><?php endforeach; ?></div></div></section>
 <section class="section"><div class="container"><div class="cta"><div><h2>Bereit für die eigene Mannschaftsseite?</h2><p>Installiere den aktuellen Release, führe vor dem ersten Produktivimport einen Dry Run aus und passe anschließend Karten, Sichtbarkeit und Organisationsstruktur an.</p></div><a class="btn btn-secondary" href="<?php echo fm_index_url($downloadUrl); ?>">ZIP herunterladen</a></div></div></section>
-</main><footer class="footer"><div class="container footer-row"><span>© <?php echo fm_index_escape(date('Y')); ?> <?php echo fm_index_escape($name); ?> · entwickelt von Walter Faerber</span><span><a href="README.md">README</a> · <a href="DOKUMENTATION.md">Dokumentation</a> · <a href="HISTORIE.md">Historie</a> · <a href="LICENSE.md">Lizenz</a> · <a href="update.json">Update-Manifest</a></span></div></footer></body></html>
+</main><footer class="footer"><div class="container footer-row"><span>© <?php echo fm_index_escape(date('Y')); ?> <?php echo fm_index_escape($name); ?> · entwickelt von <a href="https://wdmin.com/">Walter Färber</a> · <a href="https://wdmin.com/">wdmin.com</a></span><span><a href="README.md">README</a> · <a href="DOKUMENTATION.md">Dokumentation</a> · <a href="HISTORIE.md">Historie</a> · <a href="LICENSE.md">Lizenz</a> · <a href="update.json">Update-Manifest</a></span></div></footer></body></html>

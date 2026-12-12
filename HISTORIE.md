@@ -1,5 +1,25 @@
 # Feuer-Mannschaft Plugin Historie
 
+> Entwickelt von **Walter Färber** · [wdmin.com](https://wdmin.com/)
+
+## Version 2.7.19
+
+- Neue Startseite „Übersicht“ im Mannschaft-Menü: Kennzahlen, Handlungsbedarf, Abteilungen, zuletzt bearbeitete Profile, Aktivitäten und Systemstatus
+- Dashboard-Widget „Mannschaft“ auf der WordPress-Startseite
+- Import/Export, Datenqualität, Automatisierung und Einsatzbereitschaft sind im sichtbaren Mannschaft-Menü, einheitlich gestaltet, mit Problemfiltern und Seitenumbruch (50 Einträge)
+- Datenqualitätsprüfung per SQL statt Einzelabfragen, Ergebnis 12 Stunden zwischengespeichert
+- Backup-Erinnerung als Hinweis und in der Wochenmail, wenn länger als 14 Tage kein Backup erstellt wurde
+- Rechte zentral als Konstanten; Mannschaft-Redakteure sehen das Menü wieder
+- Doppelte Altlasten aus dem Toolkit entfernt, `member-directory.js/.css` werden nicht mehr seitenweit geladen und wurden gelöscht
+- Hauptklasse in Traits unter `includes/plugin/` aufgeteilt, ungenutzter Code entfernt
+- Übersetzungsgrundlage: Ordner `languages/`, Textdomain wird geladen
+- Eigene Tests (`php tests/run.php`), PHPStan-Konfiguration und `tools/check-plugin.ps1`; das Release-Skript führt die Prüfungen vor dem Packen aus
+- Deutsche Texte, Dokumentation und Skripte durchgehend mit ä, ö, ü und ß
+- Entwicklerangaben „Walter Färber · wdmin.com“ in Dateiköpfen, Admin-Fußzeile, Pluginliste, Übersicht, Widget und Dokumentation
+- Lizenz (`LICENSE.md`) auf Deutsch
+- Löschbestätigung nach Art. 17 DSGVO: Beim endgültigen Löschen eines Profils werden auch eigene Fotos, interne Nachweise und Verknüpfungen entfernt und das Änderungsprotokoll anonymisiert; neue Seite „Löschbestätigungen“ erstellt daraus ein PDF mit Website, Bereich, Link und den gelöschten Datenkategorien (ohne externe Bibliothek)
+- Löschbestätigung: Ist „Unterzeichnet von“ leer, steht im PDF die Person, die das Profil gelöscht hat
+
 ## Version 2.7.16
 
 - Admin-Oberflächen vereinheitlicht: verschachtelte Rahmen und Karten entfernt, Gruppen klar durch Überschriften und dezente Trennlinien gegliedert
@@ -207,9 +227,9 @@
 
 ## Version 2.5.1
 
-- Schrittweise Profilerstellung gegen veraltete Admin-Skripte abgesichert; JavaScript wird auch bei spaeter Ausfuehrung initialisiert
-- Doppelten WordPress-Haupteditor entfernt; die Profilbeschreibung bleibt im gefuehrten Formular bearbeitbar
-- Nicht benoetigte Theme-Einstellungen aus dem Profilformular entfernt und Zusatzbereiche standardmaessig eingeklappt
+- Schrittweise Profilerstellung gegen veraltete Admin-Skripte abgesichert; JavaScript wird auch bei später Ausführung initialisiert
+- Doppelten WordPress-Haupteditor entfernt; die Profilbeschreibung bleibt im geführten Formular bearbeitbar
+- Nicht benötigte Theme-Einstellungen aus dem Profilformular entfernt und Zusatzbereiche standardmäßig eingeklappt
 - Admin-CSS und JavaScript erhalten dateibasierte Cache-Versionen
 
 ## Version 2.5.0
@@ -364,33 +384,33 @@
 
 ## Version 2.4.1
 
-- zu langen Archivstatus durch den WordPress-kompatiblen Schluessel `feuer_archived` ersetzt
-- automatische Migration bereits abgeschnittener Archivstatus-Werte sowie Kompatibilitaet mit alten Backups und CSV-Dateien
-- CSV-Validierung fuer Status, Eintrittsjahr, Bild-URL, Publikations-IDs und mehrdeutige Bestandsprofile gehaertet
-- Import-Rollback entfernt nun auch neu angelegte Bildanhaenge vollstaendig
+- zu langen Archivstatus durch den WordPress-kompatiblen Schlüssel `feuer_archived` ersetzt
+- automatische Migration bereits abgeschnittener Archivstatus-Werte sowie Kompatibilität mit alten Backups und CSV-Dateien
+- CSV-Validierung für Status, Eintrittsjahr, Bild-URL, Publikations-IDs und mehrdeutige Bestandsprofile gehärtet
+- Import-Rollback entfernt nun auch neu angelegte Bildanhänge vollständig
 - Beziehungsexport erkennt sowohl als Integer als auch als String serialisierte Profil-IDs
-- zyklische Organigramm-Beziehungen werden beim Speichern verhindert und bei Altdaten sicher aufgeloest
+- zyklische Organigramm-Beziehungen werden beim Speichern verhindert und bei Altdaten sicher aufgelöst
 - Feldsichtbarkeit in REST-Filtern, Filteroptionen, Profilbildern und SEO-Ausgabe geschlossen
-- WebP-/AVIF-Varianten werden tatsaechlich per `picture` ausgeliefert und beim Loeschen oder Deinstallieren bereinigt
+- WebP-/AVIF-Varianten werden tatsächlich per `picture` ausgeliefert und beim Löschen oder Deinstallieren bereinigt
 - Ergebnisanzeige der Bildverarbeitung und responsive Admin-Karten korrigiert
-- Uninstall entfernt neue Optionen, Cron-Hook und hinzugefuegte Rollenrechte vollstaendig
-- PHP-, JavaScript-, Callback-, Versions- und Release-Pruefungen ohne Fehler
+- Uninstall entfernt neue Optionen, Cron-Hook und hinzugefügte Rollenrechte vollständig
+- PHP-, JavaScript-, Callback-, Versions- und Release-Prüfungen ohne Fehler
 
 ## Version 2.4.0
 
-- alle 15 Ausbau-Module in einer produktiven, modularen Laufzeitschicht zusammengefuehrt
-- Publikationsbeziehungen mit Mehrfachauswahl, Suche, Sortierung und gezieltem Ausblenden einzelner Rueckverweise
+- alle 15 Ausbau-Module in einer produktiven, modularen Laufzeitschicht zusammengeführt
+- Publikationsbeziehungen mit Mehrfachauswahl, Suche, Sortierung und gezieltem Ausblenden einzelner Rückverweise
 - Organisationsrollen, Vorgesetzte, manuelle Reihenfolge und Bootstrap-kompatibles Organigramm
-- vollstaendiges Filterverzeichnis mit REST-Ausgabe, Seitennavigation und teilbarem URL-Zustand
-- QR-Erzeugung vollstaendig lokal; vCard und Druckansicht respektieren die Feldsichtbarkeit
-- Sichtbarkeit fuer Profiltext, Kontaktdaten, Galerie, Dienstverlauf und Erwaehnungen serverseitig erzwungen
-- CSV-Vorschau mit Mapping, Dry Run, Duplikatkontrolle, Bildimport und Ruecknahme inklusive Beziehungen
+- vollständiges Filterverzeichnis mit REST-Ausgabe, Seitennavigation und teilbarem URL-Zustand
+- QR-Erzeugung vollständig lokal; vCard und Druckansicht respektieren die Feldsichtbarkeit
+- Sichtbarkeit für Profiltext, Kontaktdaten, Galerie, Dienstverlauf und Erwähnungen serverseitig erzwungen
+- CSV-Vorschau mit Mapping, Dry Run, Duplikatkontrolle, Bildimport und Rücknahme inklusive Beziehungen
 - ZIP-Export mit CSV, Beziehungsdatei, Manifest und Profilbildern
-- Datenqualitaetsbericht fuer Fotos, Metadaten, Taxonomien, Dateien, URLs, Dubletten und defekte Beziehungen
-- getrennte Karten- und Profilbilder, Medienauswahl, Fokuspunkt, Historie sowie WebP/AVIF bei Serverunterstuetzung
+- Datenqualitätsbericht für Fotos, Metadaten, Taxonomien, Dateien, URLs, Dubletten und defekte Beziehungen
+- getrennte Karten- und Profilbilder, Medienauswahl, Fokuspunkt, Historie sowie WebP/AVIF bei Serverunterstützung
 - Canonical, Open Graph, Person-JSON-LD, Sitemap-/Archivschutz und SEO-Plugin-Konflikterkennung
-- Opt-in-Berichte, Erinnerungen, Dienstjubilaeen, Backups und Statusbenachrichtigungen
-- PHP-Syntax aller 65 Laufzeitdateien und JavaScript-Syntax der produktiven Assets geprueft
+- Opt-in-Berichte, Erinnerungen, Dienstjubiläen, Backups und Statusbenachrichtigungen
+- PHP-Syntax aller 65 Laufzeitdateien und JavaScript-Syntax der produktiven Assets geprüft
 
 ## Erweiterung 2.3.83
 
@@ -458,26 +478,26 @@
 ## Erweiterung 2.3.74
 
 - Kurzformen `[feuer_member]` und `[feuer_members]`
-- Filter nach Kategorie, Abteilung, Gruppe, Spezialisierung und aktueller Erwaehnung
-- neue Bloecke fuer Listen, Organigramm, Dienstverlauf und ehemalige Mitglieder
+- Filter nach Kategorie, Abteilung, Gruppe, Spezialisierung und aktueller Erwähnung
+- neue Blöcke für Listen, Organigramm, Dienstverlauf und ehemalige Mitglieder
 
 ## Erweiterung 2.3.73
 
 - visueller Karten-Konfigurator mit Live-Vorschau
 - Presets Klassisch, Minimal, Dunkel und Offiziell
-- Regler fuer Overlay, Radius, Namensgroesse und Textposition
+- Regler für Overlay, Radius, Namensgröße und Textposition
 - Dienstgrad und Funktion lassen sich separat ein- oder ausblenden
 
 ## Erweiterung 2.3.72
 
 Die Archivierung bewahrt ausgeschiedene Mitglieder als historischen Bestand.
 
-Geaendert:
+Geändert:
 
 - Archivgrund und Dienstende direkt im Profil
 - datensparsame Archivkarten ohne Kontaktangaben
-- Shortcode `[feuer_archived_members]` fuer eine Seite ehemaliger Mitglieder
-- bestehende Erwaehnungen bleiben beim Archivieren erhalten
+- Shortcode `[feuer_archived_members]` für eine Seite ehemaliger Mitglieder
+- bestehende Erwähnungen bleiben beim Archivieren erhalten
 - Wiederaktivierung nutzt weiterhin denselben Profil-Datensatz und dieselbe ID
 - Archivdaten sind Bestandteil der Sicherung und Wiederherstellung
 
@@ -485,39 +505,39 @@ Geaendert:
 
 Teilnehmerprofile besitzen jetzt einen strukturierten Dienstverlauf.
 
-Geaendert:
+Geändert:
 
 - wiederholbare Ereignisse mit Datum, Typ, Titel und Beschreibung
-- Ereignistypen fuer Eintritt, Dienstgrad, Funktion, Abteilung, Qualifikation,
-  Auszeichnung, Jubilaeum und Austritt
+- Ereignistypen für Eintritt, Dienstgrad, Funktion, Abteilung, Qualifikation,
+  Auszeichnung, Jubiläum und Austritt
 - automatische chronologische Darstellung in allen Profilvorlagen
 - Shortcode `[feuer_service_history id="123"]`
 - Dienstverlauf wird in Sicherungen exportiert und wiederhergestellt
 
 ## Erweiterung 2.3.70
 
-Profile koennen strukturiert in Abteilungen, Gruppen und Spezialisierungen
+Profile können strukturiert in Abteilungen, Gruppen und Spezialisierungen
 eingeordnet werden.
 
-Geaendert:
+Geändert:
 
-- neue hierarchische Taxonomien fuer Abteilungen und Gruppen
-- neue Taxonomie fuer Spezialisierungen
-- REST- und Block-Editor-Unterstuetzung fuer alle drei Taxonomien
-- neuer Shortcode `[feuer_org_chart]` fuer eine responsive Organisationsansicht
+- neue hierarchische Taxonomien für Abteilungen und Gruppen
+- neue Taxonomie für Spezialisierungen
+- REST- und Block-Editor-Unterstützung für alle drei Taxonomien
+- neuer Shortcode `[feuer_org_chart]` für eine responsive Organisationsansicht
 
 ## Erweiterung 2.3.69
 
-Die Verknuepfung zwischen Teilnehmerprofilen und redaktionellen Inhalten wurde
-fuer den Block-Editor erweitert.
+Die Verknüpfung zwischen Teilnehmerprofilen und redaktionellen Inhalten wurde
+für den Block-Editor erweitert.
 
-Geaendert:
+Geändert:
 
 - dynamischer Gutenberg-Block `Teilnehmer der Mannschaft`
 - dynamischer Gutenberg-Block `Teilnehmer des Beitrags`
-- dynamischer Gutenberg-Block `Beitraege des Teilnehmers`
+- dynamischer Gutenberg-Block `Beiträge des Teilnehmers`
 - neue Shortcodes `[feuer_member_posts]` und `[feuer_mannschaft_mentioned_members]`
-- einstellbare Anzahl der verknuepften Beitraege
+- einstellbare Anzahl der verknüpften Beiträge
 - Plugin-Mindestversion WordPress 7.1, getestet mit WordPress 7.1.3
 
 ## Erweiterung 2.3.66
@@ -525,104 +545,104 @@ Geaendert:
 Die Mannschaftskarten und die editierbare HTML-Variante wurden auf Bootstrap
 ausgerichtet.
 
-Geaendert:
+Geändert:
 
-- die dynamischen Karten verwenden Bootstrap-Klassen fuer Grid, Card, Overlay und Flex-Layout
-- `snippets/member-cards-bootstrap.html` liefert eine gleich gestaltete HTML-Einlage fuer WordPress-Custom-HTML-Bloecke
+- die dynamischen Karten verwenden Bootstrap-Klassen für Grid, Card, Overlay und Flex-Layout
+- `snippets/member-cards-bootstrap.html` liefert eine gleich gestaltete HTML-Einlage für WordPress-Custom-HTML-Blöcke
 - `snippets/README.md` beschreibt die schnellen, pro Karte notwendigen Anpassungen
 
 ## Erweiterung 2.3.65
 
-Die Mannschaftskarten wurden als bildbasierte Profilkacheln ueberarbeitet.
+Die Mannschaftskarten wurden als bildbasierte Profilkacheln überarbeitet.
 
-Geaendert:
+Geändert:
 
 - Name, Dienstgrad und Funktion liegen nun als kontraststarke Textebene auf dem Foto
 - Bildkarten erhalten einen dezenten Zoom- und Kontrasteffekt bei Hover oder Tastaturfokus
-- Mobilansicht und `prefers-reduced-motion` sind beruecksichtigt
+- Mobilansicht und `prefers-reduced-motion` sind berücksichtigt
 - Graustufen-Karten nutzen die neue Struktur und behalten ihren Farbeffekt beim Fokus
 
 ## Erweiterung 2.3.64
 
-Der Kompatibilitaetsstand wurde fuer aktuelle WordPress-Installationen
+Der Kompatibilitätsstand wurde für aktuelle WordPress-Installationen
 vereinheitlicht.
 
-Geaendert:
+Geändert:
 
 - PHP `8.1` ist jetzt die verbindliche Mindestversion im Plugin-Bootstrap,
   im Update-Manifest und im Updater-Fallback
 - der Plugin-Header deklariert WordPress `6.0` als Mindestversion
-- das Update-Manifest ist fuer WordPress `7.0` als getestet gekennzeichnet
+- das Update-Manifest ist für WordPress `7.0` als getestet gekennzeichnet
 
 ## Erweiterung 2.3.62
 
-Fuer Version 2.3.62 wurde die oeffentliche Plugin-Startseite
+Für Version 2.3.62 wurde die öffentliche Plugin-Startseite
 inhaltlich professionalisiert.
 
-Geaendert:
+Geändert:
 
-- `index.php` beschreibt das Plugin jetzt als Produkt fuer
+- `index.php` beschreibt das Plugin jetzt als Produkt für
   Freiwillige Feuerwehren statt technische Projektmetriken anzuzeigen
-- Angaben zu Codeumfang, Zeilen und Zeichen wurden vollstaendig
+- Angaben zu Codeumfang, Zeilen und Zeichen wurden vollständig
   entfernt
-- die Seite praesentiert jetzt Funktionen, Vorteile, Einsatzrahmen in
-  Deutschland, Autor und Update-Betrieb ueber `wdmin.com`
+- die Seite präsentiert jetzt Funktionen, Vorteile, Einsatzrahmen in
+  Deutschland, Autor und Update-Betrieb über `wdmin.com`
 
 ## Erweiterung 2.3.61
 
-Fuer Version 2.3.61 wurde der eingeklappte Administrator-Hinweis
+Für Version 2.3.61 wurde der eingeklappte Administrator-Hinweis
 optisch weiter reduziert.
 
-Geaendert:
+Geändert:
 
 - der geschlossene Hinweis zeigt jetzt nur noch eine schmale Kopfzeile
   mit kleinem Indikator
-- die auffaellige Farbmarkierung erscheint erst nach dem Oeffnen des
+- die auffällige Farbmarkierung erscheint erst nach dem Öffnen des
   internen Bereichs
 - dadurch wirkt der versteckte Administrator-Hinweis deutlich
-  unauffaelliger in Admin und Frontend
+  unauffälliger in Admin und Frontend
 
 ## Erweiterung 2.3.60
 
-Fuer Version 2.3.60 wurde der Administrator-Hinweis diskreter
+Für Version 2.3.60 wurde der Administrator-Hinweis diskreter
 dargestellt.
 
-Geaendert:
+Geändert:
 
 - das interne Administrator-Feld ist in der Profilbearbeitung jetzt
-  standardmaessig eingeklappt
-- auch im Frontend wird der Administrator-Hinweis erst nach dem Oeffnen
+  standardmäßig eingeklappt
+- auch im Frontend wird der Administrator-Hinweis erst nach dem Öffnen
   eines ausklappbaren Bereichs sichtbar
 - die Notiz bleibt damit bei offenen Profilseiten besser vor direkten
-  Blicken geschuetzt
+  Blicken geschützt
 
 ## Erweiterung 2.3.59
 
-Fuer Version 2.3.59 wurden mehrere Fehler aus dem technischen Audit
+Für Version 2.3.59 wurden mehrere Fehler aus dem technischen Audit
 behoben.
 
-Geaendert:
+Geändert:
 
 - Backup-Restores schreiben Plugin-Einstellungen jetzt erst nach einem
-  vollstaendig erfolgreichen Wiederherstellungsdurchlauf zurueck
+  vollständig erfolgreichen Wiederherstellungsdurchlauf zurück
 - Galerie-Metadaten werden beim Restore nicht mehr vorab mit alten
-  Attachment-IDs eingespielt und koennen dadurch keine defekten
+  Attachment-IDs eingespielt und können dadurch keine defekten
   Bildreferenzen hinterlassen
 - wiederhergestellte Einstellungen werden vor dem Speichern normalisiert
   und validiert
 - Fehler bei `wp_update_post()` werden in der Profilbearbeitung jetzt als
-  Admin-Hinweis ausgegeben und zusaetzlich im Plugin-Log festgehalten
+  Admin-Hinweis ausgegeben und zusätzlich im Plugin-Log festgehalten
 
 ## Erweiterung 2.3.58
 
-Fuer Version 2.3.58 wurde ein internes Administrator-Feld fuer
-Mitgliederprofile ergaenzt.
+Für Version 2.3.58 wurde ein internes Administrator-Feld für
+Mitgliederprofile ergänzt.
 
-Geaendert:
+Geändert:
 
 - jedes Profil besitzt jetzt einen separaten `Administrator-Hinweis`
   als internes Textfeld
-- das Feld ist im Bearbeitungsformular nur fuer Administratoren sichtbar
+- das Feld ist im Bearbeitungsformular nur für Administratoren sichtbar
   und farblich hervorgehoben
 - im Frontend wird der Hinweis ebenfalls nur Administratoren angezeigt
   und klar als interner Bereich markiert
@@ -631,77 +651,77 @@ Geaendert:
 
 ## Erweiterung 2.3.57
 
-Fuer Version 2.3.57 wurde die Reihenfolgeverwaltung in den
+Für Version 2.3.57 wurde die Reihenfolgeverwaltung in den
 Standardfeldern erweitert.
 
-Geaendert:
+Geändert:
 
-- vorhandene Eintraege in `Dienstgrad`, `Funktion` und `Ausbildung`
-  koennen im Bereich `Standardfelder` jetzt direkt per `Hoch` und
+- vorhandene Einträge in `Dienstgrad`, `Funktion` und `Ausbildung`
+  können im Bereich `Standardfelder` jetzt direkt per `Hoch` und
   `Runter` verschoben werden
 - die Reihenfolge wird vor dem Speichern sauber neu indexiert und bleibt
   dadurch in Profilen und Frontend-Ausgaben erhalten
-- dieselbe Bedienlogik steht auch fuer Listen in Zusatzfeldern zur
-  Verfuegung
+- dieselbe Bedienlogik steht auch für Listen in Zusatzfeldern zur
+  Verfügung
 
 ## Erweiterung 2.3.56
 
-Fuer Version 2.3.56 wurde die sichtbare Bezeichnung in der
+Für Version 2.3.56 wurde die sichtbare Bezeichnung in der
 WordPress-Pluginliste korrigiert.
 
-Geaendert:
+Geändert:
 
-- der Plugin-Header zeigt in der Plugin-Uebersicht wieder
+- der Plugin-Header zeigt in der Plugin-Übersicht wieder
   `Feuer-Mannschaft`
-- die Update-Metadaten verwenden ebenfalls wieder den vollstaendigen
+- die Update-Metadaten verwenden ebenfalls wieder den vollständigen
   Plugin-Namen
-- das linke Admin-Menue und die Plugin-Seiten bleiben weiterhin bei der
-  verkuerzten Bezeichnung `Mannschaft`
+- das linke Admin-Menü und die Plugin-Seiten bleiben weiterhin bei der
+  verkürzten Bezeichnung `Mannschaft`
 
 ## Erweiterung 2.3.55
 
-Fuer Version 2.3.55 wurde ein Fehler in der Mitglieder-Ankete fuer die
+Für Version 2.3.55 wurde ein Fehler in der Mitglieder-Ankete für die
 Kontaktfelder behoben.
 
-Geaendert:
+Geändert:
 
 - aktivierte `Kontaktfelder` aus den Einstellungen erscheinen wieder korrekt
   im Bearbeitungsformular eines Mitglieds
 - die Formularlogik liest die gespeicherte Kontaktfeld-Konfiguration jetzt
   wieder aus den Plugin-Einstellungen statt aus einem leeren Standardwert
 - `Email`, `Instagram`, `Facebook`, `WhatsApp`, `Telegram` und `Link`
-  koennen damit wieder direkt pro Profil gepflegt werden
+  können damit wieder direkt pro Profil gepflegt werden
 
 ## Erweiterung 2.3.54
 
-Fuer Version 2.3.54 wurde die sichtbare Bezeichnung des Plugins im
-WordPress-Adminbereich auf `Mannschaft` verkuerzt.
+Für Version 2.3.54 wurde die sichtbare Bezeichnung des Plugins im
+WordPress-Adminbereich auf `Mannschaft` verkürzt.
 
-Geaendert:
+Geändert:
 
-- Menueeintrag, Unterseiten und Einstellungsseite zeigen jetzt `Mannschaft`
+- Menüeintrag, Unterseiten und Einstellungsseite zeigen jetzt `Mannschaft`
   statt `Feuer-Mannschaft`
 - Meta-Boxen, Hinweise und Update-Meldungen im Admin wurden auf den neuen
   Namen umgestellt
 - die Plugin-Anzeige in der WordPress-Pluginliste und in der
   Update-Metadatenansicht verwendet jetzt ebenfalls `Mannschaft`
 - technische Slugs, Dateinamen, Update-Pfade und die Plugin-Ordnerstruktur
-  bleiben unveraendert
+  bleiben unverändert
 
 ## Erweiterung 2.3.53
 
-Fuer Version 2.3.53 wurden optionale Kontaktfelder fuer Mitgliederprofile
-ergaenzt.
+Für Version 2.3.53 wurden optionale Kontaktfelder für Mitgliederprofile
+ergänzt.
 
-Geaendert:
+Geändert:
 
 - neue aktivierbare Kontaktfelder in `Listenfelder`: Email, Instagram,
   Facebook, WhatsApp, Telegram und ein freier Link mit Button-Name
 - die Kontaktfelder erscheinen nur dann in der Profilbearbeitung, wenn sie in
   den Einstellungen aktiviert wurden
 - Eingaben werden formatspezifisch validiert und bereits gespeicherte Werte
-  bleiben auch dann erhalten, wenn ein Kontaktfeld spaeter in den Einstellungen
-  voruebergehend deaktiviert wird
+  bleiben auch dann erhalten, wenn ein Kontaktfeld später in den Einstellungen
+  vorübergehend deaktiviert wird
 - im Frontend werden Kontaktangaben in allen Profilvorlagen als eigene Buttons
   statt als einfache Textlinks ausgegeben
 - die neuen Kontaktfeld-Einstellungen und Profilwerte sind in Logging sowie
@@ -709,134 +729,134 @@ Geaendert:
 
 ## Erweiterung 2.3.52
 
-Fuer Version 2.3.52 wurde die Galerie-Navigation nochmals reduziert.
+Für Version 2.3.52 wurde die Galerie-Navigation nochmals reduziert.
 
-Geaendert:
+Geändert:
 
 - die runde Umrandung und der Hintergrund der Galerie-Pfeile wurden entfernt
 - sichtbar bleiben nur die Pfeile selbst, die weiterhin eine ausreichend
-  grosse Klickflaeche behalten
-- Hover- und Fokuszustand arbeiten jetzt nur noch ueber Farbe und leichte
-  Vergroesserung statt ueber Button-Hintergruende
+  große Klickfläche behalten
+- Hover- und Fokuszustand arbeiten jetzt nur noch über Farbe und leichte
+  Vergrößerung statt über Button-Hintergründe
 
 ## Erweiterung 2.3.51
 
-Fuer Version 2.3.51 wurde die Profil-Galerie optisch erneut verfeinert und die
-Autoplay-Einstellung geprueft.
+Für Version 2.3.51 wurde die Profil-Galerie optisch erneut verfeinert und die
+Autoplay-Einstellung geprüft.
 
-Geaendert:
+Geändert:
 
 - der Bildwechsel arbeitet jetzt mit einer weicheren Fade/Slide-Animation mit
   leichtem Zoom statt mit dem markanteren Seitenwechsel aus 2.3.50
 - die Galerie-Pfeile wurden dezenter gestaltet und als halbtransparente
-  Glas-Buttons ueberarbeitet
+  Glas-Buttons überarbeitet
 - die Einstellung `Slider Autoplay` ist weiterhin aktiv: der Wert wird als
   `data-feuer-mannschaft-interval` in alle Profil-Slider geschrieben und im
   Frontend per `setInterval()` ausgewertet
-- `0` deaktiviert das automatische Weiterblaettern, ausserdem pausiert
+- `0` deaktiviert das automatische Weiterblättern, außerdem pausiert
   Autoplay jetzt automatisch bei versteckter Browser-Registerkarte
 
 ## Erweiterung 2.3.50
 
-Fuer Version 2.3.50 wurde die Galerie-Navigation in den Profilansichten
-ueberarbeitet.
+Für Version 2.3.50 wurde die Galerie-Navigation in den Profilansichten
+überarbeitet.
 
-Geaendert:
+Geändert:
 
 - die Profil-Galerie wechselt Bilder wieder mit einer weichen
   Slide-Animation statt mit hartem Umschalten
-- die Karussellogik arbeitet ohne Bootstrap-Abhaengigkeit und respektiert
+- die Karussellogik arbeitet ohne Bootstrap-Abhängigkeit und respektiert
   `prefers-reduced-motion`
-- die Pfeile werden nun per CSS gezeichnet, damit keine zusaetzlichen oder
+- die Pfeile werden nun per CSS gezeichnet, damit keine zusätzlichen oder
   falsch codierten Zeichen mehr sichtbar werden
 - fehlerhafte Sonderzeichen in der kompakten Profilvorlage wurden bereinigt
 
 ## Erweiterung 2.3.49
 
-Fuer Version 2.3.49 wurde die Farbausgabe fuer ausgeschlossene Profilnamen in
+Für Version 2.3.49 wurde die Farbausgabe für ausgeschlossene Profilnamen in
 den Frontend-Vorlagen korrigiert.
 
-Geaendert:
+Geändert:
 
-- `Farbe fuer ausgeschlossene Profilnamen` wird jetzt direkt als Style auf
-  den Namen gesetzt, wenn `Im Gesamtzaehler nicht mitzaehlen` aktiv ist
-- die Korrektur gilt fuer `Team Raster`, `Team Raster Graustufen`,
+- `Farbe für ausgeschlossene Profilnamen` wird jetzt direkt als Style auf
+  den Namen gesetzt, wenn `Im Gesamtzähler nicht mitzählen` aktiv ist
+- die Korrektur gilt für `Team Raster`, `Team Raster Graustufen`,
   Standardkarten, Listenansicht und alle Profilvorlagen
 - dadurch kann die Farbe nicht mehr durch `text-dark` oder Theme-CSS
-  ueberdeckt werden
+  überdeckt werden
 
 ## Erweiterung 2.3.48
 
-Fuer Version 2.3.48 wurde eine kontrollierte Cache-Bereinigung nach wichtigen
-Plugin-Aenderungen integriert.
+Für Version 2.3.48 wurde eine kontrollierte Cache-Bereinigung nach wichtigen
+Plugin-Änderungen integriert.
 
-Geaendert:
+Geändert:
 
-- neue Einstellung `Cache nach Profilaenderungen automatisch leeren` im Tab
+- neue Einstellung `Cache nach Profiländerungen automatisch leeren` im Tab
   `Allgemein`
-- nach Profil-, Galerie-, Status- und Loesch-Aenderungen werden der
+- nach Profil-, Galerie-, Status- und Lösch-Änderungen werden der
   WordPress-Objektcache, betroffene Anhange, Profilseiten, Kategoriearchive
   und Seiten mit Feuer-Mannschaft-Shortcodes bereinigt
 - nach Template-/Listenfeld-Einstellungen und Backup-Restore werden
   betroffene Shortcode-Seiten ebenfalls bereinigt
-- Kompatibilitaet mit LiteSpeed Cache, WP Rocket, W3 Total Cache,
-  WP Super Cache und SiteGround Optimizer wurde ergaenzt
-- zusaetzliche Hook-Schnittstelle `feuer_mannschaft_cache_purged` fuer eigene
+- Kompatibilität mit LiteSpeed Cache, WP Rocket, W3 Total Cache,
+  WP Super Cache und SiteGround Optimizer wurde ergänzt
+- zusätzliche Hook-Schnittstelle `feuer_mannschaft_cache_purged` für eigene
   Cache-Integrationen
 
 ## Erweiterung 2.3.47
 
-Fuer Version 2.3.47 wurde die Steuerung automatischer Updates in die
+Für Version 2.3.47 wurde die Steuerung automatischer Updates in die
 Plugin-Einstellungen verschoben.
 
-Geaendert:
+Geändert:
 
 - im Tab `Updates` gibt es jetzt eine Option zum Ein- oder Ausschalten
   automatischer WordPress-Hintergrund-Updates
-- automatische Updates sind standardmaessig deaktiviert, damit Updates nicht
-  unkontrolliert ueber WP-Cron oder Server-Tools laufen
+- automatische Updates sind standardmäßig deaktiviert, damit Updates nicht
+  unkontrolliert über WP-Cron oder Server-Tools laufen
 - wenn die Option aktiviert wird, erlaubt der Plugin-Filter
-  `auto_update_plugin` automatische Updates fuer Feuer-Mannschaft
+  `auto_update_plugin` automatische Updates für Feuer-Mannschaft
 
 ## Erweiterung 2.3.46
 
-Fuer Version 2.3.46 wurden automatische Hintergrund-Updates fuer das Plugin
+Für Version 2.3.46 wurden automatische Hintergrund-Updates für das Plugin
 deaktiviert.
 
-Geaendert:
+Geändert:
 
-- WordPress-Background-Updates ueber `auto_update_plugin` werden fuer
+- WordPress-Background-Updates über `auto_update_plugin` werden für
   `feuer-mannschaft/feuer-mannschaft.php` blockiert
-- manuelle Updates ueber die Plugin-Uebersicht bleiben weiter moeglich
+- manuelle Updates über die Plugin-Übersicht bleiben weiter möglich
 - der Update-Tab weist darauf hin, dass automatische Updates deaktiviert sind
 
 ## Erweiterung 2.3.45
 
-Fuer Version 2.3.45 wurde der offizielle Release mit neuer
-Graustufen-Teamansicht, Update-Pruefung und besserer mobiler Verwaltung
+Für Version 2.3.45 wurde der offizielle Release mit neuer
+Graustufen-Teamansicht, Update-Prüfung und besserer mobiler Verwaltung
 vorbereitet.
 
-Geaendert:
+Geändert:
 
 - neue Listenvorlage `Team Raster Graustufen` auf Basis von `Team Raster`
-  mit einstellbarer Schwarz-Weiss-Staerke
+  mit einstellbarer Schwarz-Weiß-Stärke
 - Portraitbilder in Graustufen-Vorlagen werden beim Hover wieder farbig
   dargestellt
-- fuer Profile mit `Im Gesamtzaehler nicht mitzaehlen` kann eine eigene
-  Farbe nur fuer den Profilnamen eingestellt werden
+- für Profile mit `Im Gesamtzähler nicht mitzählen` kann eine eigene
+  Farbe nur für den Profilnamen eingestellt werden
 - die mobile Adminliste `Alle Profile` zeigt nur noch Titel und Kategorie,
   damit die Ansicht wie die WordPress-Standardliste lesbar bleibt
 - in den Einstellungen gibt es einen eigenen Tab `Updates` mit manueller
-  Pruefung des Update-Servers
-- `index.php` wurde als Praesentationsseite mit Plugin-Vorteilen,
+  Prüfung des Update-Servers
+- `index.php` wurde als Präsentationsseite mit Plugin-Vorteilen,
   Funktionen, Einstellungen, Vorlagen, Projektdaten und Versionshistorie
   aufgebaut
 
 ## Erweiterung 2.3.44
 
-Fuer Version 2.3.44 wurde die Entwicklerseite des Plugins vereinfacht.
+Für Version 2.3.44 wurde die Entwicklerseite des Plugins vereinfacht.
 
-Geaendert:
+Geändert:
 
 - `index.php` verwendet jetzt ein schlichtes Layout ohne aufwendige
   Landing-Page-Elemente
@@ -847,24 +867,24 @@ Geaendert:
 
 ## Erweiterung 2.3.43
 
-Fuer Version 2.3.43 wurden die Galeriesteuerung im Profil und eine neue
-Kartenansicht fuer die Mannschaftsseite erweitert.
+Für Version 2.3.43 wurden die Galeriesteuerung im Profil und eine neue
+Kartenansicht für die Mannschaftsseite erweitert.
 
-Geaendert:
+Geändert:
 
 - die Slider-Pfeile der Profilgalerien verwenden jetzt eigene
   `feuer-mannschaft`-Klassen statt allgemeiner Bootstrap-Icon-Klassen
-- neue Listenvorlage `Graustufen-Karten` fuer die Ausgabe aller Teilnehmer
+- neue Listenvorlage `Graustufen-Karten` für die Ausgabe aller Teilnehmer
   mit ausgebleichten Portraitbildern
-- in den Einstellungen gibt es einen Prozentwert fuer die Graustufe dieser
+- in den Einstellungen gibt es einen Prozentwert für die Graustufe dieser
   Kartenansicht
 
 ## Erweiterung 2.3.42
 
-Fuer Version 2.3.42 wurde eine eigene Landing-Page fuer den
+Für Version 2.3.42 wurde eine eigene Landing-Page für den
 Entwicklerordner des Plugins angelegt.
 
-Geaendert:
+Geändert:
 
 - im Plugin-Hauptordner gibt es jetzt eine `index.php`, die Beschreibung,
   Funktionen, Beispiele und Links zum Plugin anzeigt
@@ -875,23 +895,23 @@ Geaendert:
 
 ## Erweiterung 2.3.41
 
-Fuer Version 2.3.41 wurden Reste der frueher entfernten Site-Registry
-vollstaendig aus dem Plugin entfernt.
+Für Version 2.3.41 wurden Reste der früher entfernten Site-Registry
+vollständig aus dem Plugin entfernt.
 
-Geaendert:
+Geändert:
 
 - der Tab `Verwendung` mit `Write Key` und `Read Key` wurde aus den
   Einstellungen entfernt
-- alte Registry-Hooks, Dateien und Dokumentationshinweise wurden geloescht
+- alte Registry-Hooks, Dateien und Dokumentationshinweise wurden gelöscht
 - verbliebene Registry-Einstellungen und geplante Cron-Ereignisse werden
   einmalig bereinigt
 
 ## Erweiterung 2.3.40
 
-Fuer Version 2.3.40 wurde die mobile Adminansicht der Teilnehmerprofile
+Für Version 2.3.40 wurde die mobile Adminansicht der Teilnehmerprofile
 nachgebessert.
 
-Geaendert:
+Geändert:
 
 - in der mobilen Teilnehmerliste im WordPress-Backend bleibt das Foto jetzt
   sichtbar und wird links in die Zeile eingebettet
@@ -901,38 +921,38 @@ Geaendert:
 
 ## Erweiterung 2.3.39
 
-Fuer Version 2.3.39 wurde die Erstellung des Release-Archivs korrigiert.
+Für Version 2.3.39 wurde die Erstellung des Release-Archivs korrigiert.
 
-Geaendert:
+Geändert:
 
 - das Release-ZIP wird jetzt mit standardkonformen Archivpfaden erzeugt, die
   auf Linux-Hostings sauber entpackt werden
 - verschachtelte `.zip`-Dateien aus dem Projekt werden beim Packen nicht mehr
-  in das Plugin-Release uebernommen
+  in das Plugin-Release übernommen
 - damit wird insbesondere der Ordner `assets` beim Entpacken robuster
   behandelt
 
 ## Erweiterung 2.3.38
 
-Fuer Version 2.3.38 wurde der Update-Mechanismus in WordPress robuster
+Für Version 2.3.38 wurde der Update-Mechanismus in WordPress robuster
 gemacht.
 
-Geaendert:
+Geändert:
 
-- verfuegbare Plugin-Updates werden jetzt auch dann in die Plugin-Liste
+- verfügbare Plugin-Updates werden jetzt auch dann in die Plugin-Liste
   eingetragen, wenn WordPress noch mit einem vorhandenen `update_plugins`-
   Transient arbeitet
 - die installierte Version wird beim Vergleich aus dem WordPress-Transient
-  uebernommen, falls sie dort vorhanden ist
+  übernommen, falls sie dort vorhanden ist
 - nach einem erfolgreichen Upgrade werden sowohl das Remote-Metadaten-Cache
-  als auch der WordPress-Update-Transient geloescht
+  als auch der WordPress-Update-Transient gelöscht
 
 ## Erweiterung 2.3.37
 
-Fuer Version 2.3.37 wurde die Listenansicht auf der Website optisch neu
+Für Version 2.3.37 wurde die Listenansicht auf der Website optisch neu
 aufgebaut und gegen Theme-Konflikte abgesichert.
 
-Geaendert:
+Geändert:
 
 - die Frontend-Liste nutzt jetzt eigene Header-, Karten- und Button-Stile
   statt unscharfer Mischungen aus allgemeinen Hilfsklassen
@@ -943,205 +963,205 @@ Geaendert:
 
 ## Erweiterung 2.3.36
 
-Fuer Version 2.3.36 wurden die mobile Teilnehmerliste in der WordPress-
-Adminansicht und das Layout der Einstellungen ueberarbeitet.
+Für Version 2.3.36 wurden die mobile Teilnehmerliste in der WordPress-
+Adminansicht und das Layout der Einstellungen überarbeitet.
 
-Geaendert:
+Geändert:
 
-- die Teilnehmerliste im Admin blendet auf kleinen Displays unnoetige
-  Spalten aus und laesst Name sowie Aktionen sauber umbrechen
+- die Teilnehmerliste im Admin blendet auf kleinen Displays unnötige
+  Spalten aus und lässt Name sowie Aktionen sauber umbrechen
 - die Einstellungen nutzen jetzt klarere Formular-Karten statt roh wirkender
   Tabellenzeilen
-- die mobilen Formularzeilen der Einstellungen wurden fuer schmale Displays
+- die mobilen Formularzeilen der Einstellungen wurden für schmale Displays
   optisch und technisch sauber gestapelt
 
 ## Erweiterung 2.3.35
 
-Fuer Version 2.3.35 wurde der Update-Prozess auf versionsbezogene ZIP-Pfade
+Für Version 2.3.35 wurde der Update-Prozess auf versionsbezogene ZIP-Pfade
 umgestellt.
 
-Geaendert:
+Geändert:
 
 - das Update-Manifest verweist jetzt auf
   `release/<version>/feuer-mannschaft.zip`
 - das Build-Skript erzeugt Release-Pakete jetzt in
   `release/<version>/feuer-mannschaft.zip`
-- zusaetzlich wird ein Alias unter `release/latest/feuer-mannschaft.zip`
+- zusätzlich wird ein Alias unter `release/latest/feuer-mannschaft.zip`
   erzeugt
 - `update.json` bleibt als stabile Update-Quelle im Hauptordner erhalten
 
 ## Erweiterung 2.3.34
 
-Fuer Version 2.3.34 wurde die Listenansicht der Teilnehmer fuer mobile
-Geraete neu aufgebaut.
+Für Version 2.3.34 wurde die Listenansicht der Teilnehmer für mobile
+Geräte neu aufgebaut.
 
-Geaendert:
+Geändert:
 
 - die Listenzeile nutzt auf kleinen Displays jetzt eine kompakte Zweispalten-
   Struktur mit Bild links und Inhalten rechts
 - das Teilnehmerfoto bleibt mobil als kleine Vorschau sichtbar und rutscht
-  nicht mehr unter Name oder Ueberschrift
-- Beschreibung, Metadaten und der Button `Profil ansehen` wurden fuer
+  nicht mehr unter Name oder Überschrift
+- Beschreibung, Metadaten und der Button `Profil ansehen` wurden für
   schmale Ansichten neu ausgerichtet
 
 ## Erweiterung 2.3.32
 
-Fuer Version 2.3.32 wurde der Autorenname vereinheitlicht.
+Für Version 2.3.32 wurde der Autorenname vereinheitlicht.
 
-Geaendert:
+Geändert:
 
-- der Plugin-Header verwendet jetzt durchgaengig den Namen `Walter Faerber`
-- Dokumentationsbereiche mit Autorenangabe wurden auf `Walter Faerber`
+- der Plugin-Header verwendet jetzt durchgängig den Namen `Walter Färber`
+- Dokumentationsbereiche mit Autorenangabe wurden auf `Walter Färber`
   aktualisiert
-- das Update-Manifest wurde fuer die neue Version angehoben
+- das Update-Manifest wurde für die neue Version angehoben
 
 ## Erweiterung 2.3.31
 
-Fuer Version 2.3.31 wurden Plugin-, Entwickler- und Update-Domaenen auf
+Für Version 2.3.31 wurden Plugin-, Entwickler- und Update-Domänen auf
 `wdmin.com` umgestellt.
 
-Geaendert:
+Geändert:
 
 - Plugin-Header, Update-Basis-URL und Manifest verweisen jetzt auf
   `https://wdmin.com/plugins/feuer-mannschaft/`
 - Entwickler-Links in Plugin-Infos, Updater und Dokumentation wurden auf
   `https://wdmin.com/` umgestellt
-- Release- und Deployment-Hinweise nutzen jetzt durchgaengig die neue Domain
+- Release- und Deployment-Hinweise nutzen jetzt durchgängig die neue Domain
 
 ## Erweiterung 2.3.30
 
-Fuer Version 2.3.30 wurde der Stand fuer GitHub und den spaeteren
+Für Version 2.3.30 wurde der Stand für GitHub und den späteren
 Release-/Update-Prozess vorbereitet.
 
-Geaendert:
+Geändert:
 
 - neue Dateien `README.md` und `DEPLOYMENT.md` dokumentieren Projektstruktur,
   Release-Ablauf und Serverbereitstellung
 - neue Git-Dateien `.gitignore` und `.gitattributes` bereiten das Repository
-  fuer GitHub und saubere Exporte vor
+  für GitHub und saubere Exporte vor
 - neues Werkzeug `tools/build-release-package.ps1` erstellt ein
-  auslieferbares Plugin-ZIP fuer Server und Releases
+  auslieferbares Plugin-ZIP für Server und Releases
 
 ## Erweiterung 2.3.29
 
-Fuer Version 2.3.29 wurde eine eigene Update-Pruefung fuer externe
+Für Version 2.3.29 wurde eine eigene Update-Prüfung für externe
 Plugin-Releases vorbereitet.
 
-Geaendert:
+Geändert:
 
-- neue Klasse `includes/class-feuer-mannschaft-updater.php` prueft
+- neue Klasse `includes/class-feuer-mannschaft-updater.php` prüft
   `https://wdmin.com/plugins/feuer-mannschaft/update.json`
-- bei neuerer Remote-Version meldet WordPress ein verfuegbares Update und
+- bei neuerer Remote-Version meldet WordPress ein verfügbares Update und
   zeigt einen Admin-Hinweis an
 - neues Manifest `update.json` beschreibt Download-URL, Versionsdaten und
-  Plugin-Informationen fuer das Update-Modal
+  Plugin-Informationen für das Update-Modal
 
 ## Erweiterung 2.3.28
 
-Fuer Version 2.3.28 wurde eine technische Projektdokumentation fuer
-Dateien und PHP-Funktionen ergaenzt.
+Für Version 2.3.28 wurde eine technische Projektdokumentation für
+Dateien und PHP-Funktionen ergänzt.
 
-Geaendert:
+Geändert:
 
 - neues Werkzeug `tools/build-plugin-docs.ps1` erzeugt eine aktuelle
   Projektdokumentation direkt aus dem Quellstand
 - neue Datei `DOKUMENTATION.md` dokumentiert Dateistruktur und
   Funktionsverzeichnis
 - die Dokumentation ist so aufgebaut, dass Dateipfade und Zeilennummern bei
-  Reviews und spaeterer GitHub-Nutzung nachvollziehbar bleiben
+  Reviews und späterer GitHub-Nutzung nachvollziehbar bleiben
 
 ## Erweiterung 2.3.27
 
-Fuer Version 2.3.27 wurde eine zweite neue Einzelansicht als
-strukturiertes Dossierprofil hinzugefuegt.
+Für Version 2.3.27 wurde eine zweite neue Einzelansicht als
+strukturiertes Dossierprofil hinzugefügt.
 
-Geaendert:
+Geändert:
 
 - neues Einzel-Template `Dossierprofil` trennt Bild, Fakten und Navigation in
   eine eigene Seitenleiste
-- Hauptinhalt, Erwaehnungen und weitere Mitglieder werden als getrennte
+- Hauptinhalt, Erwähnungen und weitere Mitglieder werden als getrennte
   Inhaltskarten dargestellt
-- auf grossen Displays bleibt die Seitenleiste sticky, auf kleinen Displays
+- auf großen Displays bleibt die Seitenleiste sticky, auf kleinen Displays
   wechselt das Layout automatisch in eine untereinander lesbare Reihenfolge
 
 ## Erweiterung 2.3.26
 
-Fuer Version 2.3.26 wurde ein weiterer Frontend-Stil fuer die
-Teilnehmer-Detailseite als Magazinprofil ergaenzt.
+Für Version 2.3.26 wurde ein weiterer Frontend-Stil für die
+Teilnehmer-Detailseite als Magazinprofil ergänzt.
 
-Geaendert:
+Geändert:
 
-- neues Einzel-Template `Magazinprofil` kombiniert einen grossen Hero-Bereich
+- neues Einzel-Template `Magazinprofil` kombiniert einen großen Hero-Bereich
   mit Faktenkarten und einer klar getrennten Inhaltssektion
-- Galerie-Slider, Profildaten, Erwaehnungen und Navigation wurden in das neue
+- Galerie-Slider, Profildaten, Erwähnungen und Navigation wurden in das neue
   Layout integriert
 - der Stil reagiert responsiv und stapelt Hero, Fakten und Inhaltsbereiche auf
-  mobilen Geraeten sauber um
+  mobilen Geräten sauber um
 
 ## Erweiterung 2.3.25
 
-Fuer Version 2.3.25 wurde eine zweite Archivansicht mit kompakten
-Verzeichnis-Kacheln hinzugefuegt.
+Für Version 2.3.25 wurde eine zweite Archivansicht mit kompakten
+Verzeichnis-Kacheln hinzugefügt.
 
-Geaendert:
+Geändert:
 
 - neues Archiv-Template `Verzeichnis Kacheln` zeigt Teilnehmer in dichten,
   horizontalen Karten mit Foto, Kurztext und Fakten
 - die Gesamtzahl aktiver Mitglieder wird im Kopfbereich der Ansicht
   hervorgehoben
 - responsive Frontend-Stile stellen sicher, dass die Kacheln auf mobilen
-  Geraeten auf eine klar lesbare Einspalten-Ansicht umschalten
+  Geräten auf eine klar lesbare Einspalten-Ansicht umschalten
 
 ## Erweiterung 2.3.24
 
-Fuer Version 2.3.24 wurde eine neue Archivansicht mit hervorgehobenem
-Spotlight-Profil ergaenzt.
+Für Version 2.3.24 wurde eine neue Archivansicht mit hervorgehobenem
+Spotlight-Profil ergänzt.
 
-Geaendert:
+Geändert:
 
-- neues Archiv-Template `Spotlight und Liste` hebt ein Mitglied gross im
+- neues Archiv-Template `Spotlight und Liste` hebt ein Mitglied groß im
   Seitenkopf hervor
 - die restlichen Mitglieder werden darunter in einer kompakten, mobil
   lesbaren Reihenansicht dargestellt
-- zusaetzliche Frontend-Stile sorgen fuer eine eigenstaendige
-  Highlight-Darstellung ohne Abhaengigkeit vom Theme
+- zusätzliche Frontend-Stile sorgen für eine eigenständige
+  Highlight-Darstellung ohne Abhängigkeit vom Theme
 
 ## Erweiterung 2.3.23
 
-Fuer Version 2.3.23 wurden die Standardkataloge aktualisiert und das
+Für Version 2.3.23 wurden die Standardkataloge aktualisiert und das
 Speichern der Listenfelder korrigiert.
 
 Behoben:
 
-- die Default-Eintraege fuer Dienstgrad, Funktion und Ausbildung wurden auf
+- die Default-Einträge für Dienstgrad, Funktion und Ausbildung wurden auf
   die neuen Vorgaben umgestellt
-- abgewaehlte Listenfelder bleiben beim Speichern nicht mehr als alte
-  Checkbox-Werte haengen
+- abgewählte Listenfelder bleiben beim Speichern nicht mehr als alte
+  Checkbox-Werte hängen
 - leere oder entfernte Zusatzfelder werden in den Profil-Metadaten jetzt
   sauber bereinigt
 
 ## Erweiterung 2.3.22
 
-Fuer Version 2.3.22 koennen zusaetzliche Listenfelder frei in den
+Für Version 2.3.22 können zusätzliche Listenfelder frei in den
 Plugin-Einstellungen angelegt werden.
 
-Geaendert:
+Geändert:
 
-- neue Zusatzfelder koennen mit Name, Beschreibung, Auswahlmodus und eigenen
-  Eintraegen angelegt werden
+- neue Zusatzfelder können mit Name, Beschreibung, Auswahlmodus und eigenen
+  Einträgen angelegt werden
 - Teilnehmerprofile zeigen diese Felder automatisch in der Bearbeitung und im
   Frontend an
-- Archivierung, Backup und Restore uebernehmen die neue Feldstruktur und
-  bestehende Teilnehmerdaten weiterhin ueber die vorhandenen Meta-Exporte
+- Archivierung, Backup und Restore übernehmen die neue Feldstruktur und
+  bestehende Teilnehmerdaten weiterhin über die vorhandenen Meta-Exporte
 
 ## Erweiterung 2.3.21
 
-Fuer Version 2.3.21 wurden Listenfelder technisch auf strukturierte
-Eintraege mit optionalen Links erweitert.
+Für Version 2.3.21 wurden Listenfelder technisch auf strukturierte
+Einträge mit optionalen Links erweitert.
 
-Geaendert:
+Geändert:
 
-- Dienstgrad, Funktion und Ausbildung speichern Eintraege jetzt als
+- Dienstgrad, Funktion und Ausbildung speichern Einträge jetzt als
   `Name + Link`
 - hinterlegte Links werden im Profil und in der Schnellansicht des
   Teilnehmers als aktive Verweise ausgegeben
@@ -1150,10 +1170,10 @@ Geaendert:
 
 ## Erweiterung 2.3.20
 
-Fuer Version 2.3.20 wurde die Listenansicht auf mobilen Geraeten neu
+Für Version 2.3.20 wurde die Listenansicht auf mobilen Geräten neu
 aufgebaut.
 
-Geaendert:
+Geändert:
 
 - Teilnehmerzeilen stapeln sich auf kleinen Displays jetzt sauber untereinander
 - die Kurzinfos werden als besser lesbare Meta-Pills statt als enge Pipe-Zeile
@@ -1163,10 +1183,10 @@ Geaendert:
 
 ## Erweiterung 2.3.19
 
-Fuer Version 2.3.19 wurde das interne Versions-Snapshot-Werkzeug an die
+Für Version 2.3.19 wurde das interne Versions-Snapshot-Werkzeug an die
 neue Ablagestruktur angepasst.
 
-Geaendert:
+Geändert:
 
 - `tools/create-version-snapshot.ps1` erzeugt neue Stände jetzt unter
   `Version/<Versionsnummer>/`
@@ -1176,146 +1196,146 @@ Geaendert:
 
 ## Erweiterung 2.3.18
 
-Fuer Version 2.3.18 wurde das Speichern von Teilnehmer-Profilen
+Für Version 2.3.18 wurde das Speichern von Teilnehmer-Profilen
 fehlersicherer aufgebaut.
 
 Behoben:
 
 - der WordPress-Beitrag wird jetzt zuerst mit `wp_update_post(..., true)`
-  aktualisiert und auf `WP_Error` geprueft
+  aktualisiert und auf `WP_Error` geprüft
 - Meta-Felder, Kategorien und Galerie-Dateien werden erst dann geschrieben,
   wenn die eigentliche Beitragsaktualisierung erfolgreich war
-- Teil-Speicherungen mit bereits veraenderten Neben-Daten bei einem
+- Teil-Speicherungen mit bereits veränderten Neben-Daten bei einem
   fehlgeschlagenen `post`-Update werden dadurch vermieden
 
 ## Erweiterung 2.3.17
 
-Fuer Version 2.3.17 wurde der Frontend-Bereich von einer externen
-Bootstrap-Abhaengigkeit geloest.
+Für Version 2.3.17 wurde der Frontend-Bereich von einer externen
+Bootstrap-Abhängigkeit gelöst.
 
-Geaendert:
+Geändert:
 
 - Listen, Karten, Buttons, Modal-Fenster und Slider nutzen jetzt einen
-  eigenen CSS-Kompatibilitaetslayer aus dem Plugin
-- die Schnellansicht arbeitet nicht mehr ueber Bootstrap-Datenattribute,
-  sondern ueber ein eigenes Frontend-Skript
-- das Einzelprofil-Template enthaelt keine doppelten Inline-Skripte und
+  eigenen CSS-Kompatibilitätslayer aus dem Plugin
+- die Schnellansicht arbeitet nicht mehr über Bootstrap-Datenattribute,
+  sondern über ein eigenes Frontend-Skript
+- das Einzelprofil-Template enthält keine doppelten Inline-Skripte und
   Inline-Styles mehr
 
 Behoben:
 
-- die Karten-Schnellansicht laesst sich jetzt wieder direkt aus der
-  Modal-Ansicht oeffnen
+- die Karten-Schnellansicht lässt sich jetzt wieder direkt aus der
+  Modal-Ansicht öffnen
 - Frontend-Layouts und Interaktionen funktionieren jetzt auch auf Themes,
   die selbst kein Bootstrap laden
 
 ## Erweiterung 2.3.16
 
-Fuer Version 2.3.16 wurde die Installation und Aktualisierung der
-Log-Tabelle technisch ueberarbeitet.
+Für Version 2.3.16 wurde die Installation und Aktualisierung der
+Log-Tabelle technisch überarbeitet.
 
 Behoben:
 
-- die Log-Tabelle wird bei Updates jetzt ueber `dbDelta()` an das
+- die Log-Tabelle wird bei Updates jetzt über `dbDelta()` an das
   erwartete Schema angepasst
 - die gespeicherte Schema-Version wird erst dann aktualisiert, wenn alle
-  benoetigten Spalten und Indizes vorhanden sind
-- kuenftige Tabellen-Erweiterungen koennen dadurch sauber migriert werden,
-  statt stillschweigend uebersprungen zu werden
+  benötigten Spalten und Indizes vorhanden sind
+- künftige Tabellen-Erweiterungen können dadurch sauber migriert werden,
+  statt stillschweigend übersprungen zu werden
 
 ## Erweiterung 2.3.15
 
-Fuer Version 2.3.15 wurde die Galerie-Wiederherstellung aus Archiven
+Für Version 2.3.15 wurde die Galerie-Wiederherstellung aus Archiven
 fehlertoleranter gemacht.
 
 Behoben:
 
 - beim Restore bleibt die bisherige Galerie eines Profils jetzt erhalten,
-  solange die neue Galerie noch nicht vollstaendig importiert wurde
+  solange die neue Galerie noch nicht vollständig importiert wurde
 - erst nach einem erfolgreichen Komplettimport werden alte Galerie-Dateien
-  geloescht und durch die wiederhergestellten Bilder ersetzt
-- bricht der Import unterwegs ab, werden nur temporaer angelegte neue
+  gelöscht und durch die wiederhergestellten Bilder ersetzt
+- bricht der Import unterwegs ab, werden nur temporär angelegte neue
   Attachments entfernt
 
 ## Erweiterung 2.3.14
 
-Fuer Version 2.3.14 wurde das Entfernen von Galerie-Fotos im
+Für Version 2.3.14 wurde das Entfernen von Galerie-Fotos im
 Teilnehmer-Editor abgesichert.
 
 Behoben:
 
-- beim Speichern werden nur noch Anhaenge geloescht, die bereits zur
-  Galerie des gerade bearbeiteten Profils gehoeren
-- zusaetzlich wird vor dem Loeschen jedes Bildes die WordPress-Berechtigung
-  fuer das jeweilige Attachment geprueft
-- manipulierte Requests koennen dadurch keine fremden Medien mehr ueber den
-  Galerie-Dialog mitloeschen
+- beim Speichern werden nur noch Anhänge gelöscht, die bereits zur
+  Galerie des gerade bearbeiteten Profils gehören
+- zusätzlich wird vor dem Löschen jedes Bildes die WordPress-Berechtigung
+  für das jeweilige Attachment geprüft
+- manipulierte Requests können dadurch keine fremden Medien mehr über den
+  Galerie-Dialog mitlöschen
 
 ## Erweiterung 2.3.13
 
-Fuer Version 2.3.13 wurde die Foto-Vorschau im Editor eines Teilnehmers
+Für Version 2.3.13 wurde die Foto-Vorschau im Editor eines Teilnehmers
 kompakter aufgebaut.
 
-Geaendert:
+Geändert:
 
 - die Vorschaubilder in `Fotos hochladen` verwenden jetzt kleinere und dichtere
   Karten im Bearbeitungsbereich
-- die Bildflaechen zeigen Fotos nicht mehr hart angeschnitten, sondern
-  vollstaendiger innerhalb eines kompakten Rahmens
+- die Bildflächen zeigen Fotos nicht mehr hart angeschnitten, sondern
+  vollständiger innerhalb eines kompakten Rahmens
 - auch das Standardfoto im Teilnehmer-Editor folgt jetzt derselben kompakteren
   Vorschau-Darstellung
 
 ## Erweiterung 2.3.12
 
-Fuer Version 2.3.12 wurde die Bildflaeche in den Karten von
+Für Version 2.3.12 wurde die Bildfläche in den Karten von
 `Weitere Mitglieder` technisch vereinheitlicht.
 
-Geaendert:
+Geändert:
 
 - die Kartenbilder verwenden jetzt eine feste Rahmenproportion aus den
-  Plugin-Einstellungen fuer Kartenbild Breite und Hoehe
-- unterschiedliche Originalgroessen der Fotos fuehren dadurch nicht mehr zu
+  Plugin-Einstellungen für Kartenbild Breite und Höhe
+- unterschiedliche Originalgrößen der Fotos führen dadurch nicht mehr zu
   versetzten oder unterschiedlich hohen Karten
 - der Bildlink der Karte wurde als Blockelement vereinheitlicht, damit die
-  Bildflaeche sauber die ganze Kartenbreite nutzt
+  Bildfläche sauber die ganze Kartenbreite nutzt
 
 ## Erweiterung 2.3.11
 
-Fuer Version 2.3.11 wurde die Auswahl der Eintraege im Bereich
+Für Version 2.3.11 wurde die Auswahl der Einträge im Bereich
 `Weitere Mitglieder` korrigiert.
 
-Geaendert:
+Geändert:
 
 - der Block verwendet nicht mehr immer nur die ersten passenden Profile einer
   Kategorie
-- stattdessen wird die Liste jetzt relativ zur Position des aktuell geoeffneten
-  Profils aufgebaut und aendert sich beim Wechsel zu einem anderen Teilnehmer
-- die Korrektur wirkt fuer Standardprofil und Kompaktprofil
+- stattdessen wird die Liste jetzt relativ zur Position des aktuell geöffneten
+  Profils aufgebaut und ändert sich beim Wechsel zu einem anderen Teilnehmer
+- die Korrektur wirkt für Standardprofil und Kompaktprofil
 
 ## Erweiterung 2.3.10
 
-Fuer Version 2.3.10 wurde die Darstellung der Bilder im Bereich
+Für Version 2.3.10 wurde die Darstellung der Bilder im Bereich
 `Weitere Mitglieder` vereinheitlicht.
 
-Geaendert:
+Geändert:
 
-- die Team-Karte verwendet in Einzelprofilen und in der Team-Uebersicht jetzt
+- die Team-Karte verwendet in Einzelprofilen und in der Team-Übersicht jetzt
   dieselbe saubere Spaltenstruktur ohne doppelte Bootstrap-Spalten
 - die Kartenbreite und das Bildverhalten wurden so angepasst, dass alle Fotos
-  in `Weitere Mitglieder` gleich gross und sauber zugeschnitten erscheinen
+  in `Weitere Mitglieder` gleich groß und sauber zugeschnitten erscheinen
 
 ## Erweiterung 2.3.9
 
-Fuer Version 2.3.9 wurde der allgemeine Teilnehmerzaehler fuer Karten mit
+Für Version 2.3.9 wurde der allgemeine Teilnehmerzähler für Karten mit
 `Eigener Link` korrigiert.
 
-Geaendert:
+Geändert:
 
 - unter `Eigener Link` gibt es jetzt eine separate Option, mit der ein Eintrag
-  vom allgemeinen Teilnehmerzaehler ausgeschlossen werden kann
-- der Shortcode `[feuer_mannschaft_anzahl]` zaehlt nun alle aktiven Profile und
-  laesst nur noch ausdruecklich markierte Eintraege aus
-- Aenderungen an dieser Option werden im Aenderungsprotokoll mit erfasst
+  vom allgemeinen Teilnehmerzähler ausgeschlossen werden kann
+- der Shortcode `[feuer_mannschaft_anzahl]` zählt nun alle aktiven Profile und
+  lässt nur noch ausdrücklich markierte Einträge aus
+- Änderungen an dieser Option werden im Änderungsprotokoll mit erfasst
 
 ## Erweiterung 2.3.4
 
@@ -1529,35 +1549,35 @@ Das Plugin befindet sich aktuell auf folgendem Stand:
 Für Version 2.1.0 wurden folgende Punkte ergänzt oder umgebaut:
 
 - HTML-Ausgabe aus dem Hauptcode weiter in `templates/admin` und `templates/frontend` ausgelagert
-- neue Service-Klassen in `includes` fuer Logs, Archive und Erwähnungen hinzugefügt
-- Erwaehnungsbereich auf Profilseiten oberhalb der Navigationsbuttons eingebaut
-- Einstellung zum Aktivieren oder Deaktivieren des Erwaehnungsbereichs ergänzt
-- Post-Type-Auswahl fuer Erwähnungen in den Einstellungen ergänzt
-- Auswahl-Listen fuer `Dienstgrad`, `Funktion` und `Ausbildung` in den Einstellungen umgesetzt
-- Mehrfachauswahl fuer `Ausbildung` in der Teilnehmerakte umgesetzt
+- neue Service-Klassen in `includes` für Logs, Archive und Erwähnungen hinzugefügt
+- Erwähnungsbereich auf Profilseiten oberhalb der Navigationsbuttons eingebaut
+- Einstellung zum Aktivieren oder Deaktivieren des Erwähnungsbereichs ergänzt
+- Post-Type-Auswahl für Erwähnungen in den Einstellungen ergänzt
+- Auswahl-Listen für `Dienstgrad`, `Funktion` und `Ausbildung` in den Einstellungen umgesetzt
+- Mehrfachauswahl für `Ausbildung` in der Teilnehmerakte umgesetzt
 - Archivverwaltung mit Erstellen, Hochladen, Wiederherstellen, Download und Löschen ergänzt
-- Log-Tabelle fuer Profil-, Archiv- und Einstellungsaktionen eingefuehrt
+- Log-Tabelle für Profil-, Archiv- und Einstellungsaktionen eingeführt
 - Plugin-Version und Dokumentation aktualisiert
 
 ## Erweiterung 2.1.1
 
 Für Version 2.1.1 wurden die Listenfelder und Profilschalter weiter umgebaut:
 
-- `Listenfelder` in den Einstellungen auf einzelne wiederholbare Eingabefelder mit `hinzufuegen` und `entfernen` umgestellt
+- `Listenfelder` in den Einstellungen auf einzelne wiederholbare Eingabefelder mit `hinzufügen` und `entfernen` umgestellt
 - Pflichtauswahl einer Ersetzung eingebaut, wenn entfernte Werte noch in Profilen verwendet werden
 - `Dienstgrad` im Profil auf exklusive Switch-Auswahl umgestellt
 - `Funktion` und `Ausbildung` im Profil auf mehrfache Switch-Auswahl umgestellt
-- einmalige Leerung der bisherigen Werte fuer `Dienstgrad`, `Funktion` und `Ausbildung` in aktiven Profilen beim Update vorbereitet
-- Admin-JavaScript und CSS fuer wiederholbare Felder und Switch-Darstellung erweitert
+- einmalige Leerung der bisherigen Werte für `Dienstgrad`, `Funktion` und `Ausbildung` in aktiven Profilen beim Update vorbereitet
+- Admin-JavaScript und CSS für wiederholbare Felder und Switch-Darstellung erweitert
 
 ## Erweiterung 2.1.2
 
 Für Version 2.1.2 wurden die Erwähnungen im Beitragseditor erweitert:
 
-- neuer Kurzcode `[feuer_mannschaft_person id="..."]` fuer die verlinkte Ausgabe eines Teilnehmernamens hinzugefügt
+- neuer Kurzcode `[feuer_mannschaft_person id="..."]` für die verlinkte Ausgabe eines Teilnehmernamens hinzugefügt
 - Hilfebereich im Beitragseditor eingebaut, der zu jeder ausgewählten Person Vorschau, Profil-Link und Kurzcode anzeigt
-- Kopieren- und Einfuegen-Funktion fuer die Kurzcodes im Editor ergänzt
-- ACF-Relationship-Feld und Plugin-Fallback fuer `Erwaehnte Personen` mit derselben Kurzcode-Hilfe verbunden
+- Kopieren- und Einfügen-Funktion für die Kurzcodes im Editor ergänzt
+- ACF-Relationship-Feld und Plugin-Fallback für `Erwähnte Personen` mit derselben Kurzcode-Hilfe verbunden
 - weitere sichtbare Plugin-Texte in Richtung korrekter deutscher Umlaute überarbeitet
 
 ## Erweiterung 2.1.3
@@ -1573,7 +1593,7 @@ Für Version 2.1.3 wurde die Kurzcode-Übersicht in den Einstellungen wieder ein
 Für Version 2.1.4 wurden Aktivierung und vollständige Deinstallation des Plugins erweitert:
 
 - bei der Aktivierung werden Standard-Einstellungen, Log-Tabelle, `uploads/feuer-mannschaft` und `uploads/feuer-mannschaft-backups` wieder sauber angelegt
-- Schutzdateien wie `index.php` und `.htaccess` werden fuer die vom Plugin erzeugten Upload-Ordner automatisch erstellt
+- Schutzdateien wie `index.php` und `.htaccess` werden für die vom Plugin erzeugten Upload-Ordner automatisch erstellt
 - neues `uninstall.php` entfernt Mannschaftsprofile, Alt-Daten, Galerie-Anhänge, Erwähnungs-Metadaten, Log-Tabelle, Optionen, Transients und Backup-Dateien komplett
 - übrig gebliebene temporäre Backup-Ordner werden bei der Deinstallation ebenfalls gelöscht
 
@@ -1583,15 +1603,15 @@ Für Version 2.1.5 wurde die Darstellung von Mehrfachwerten in Profilen verbesse
 
 - `Funktion` und `Ausbildung` werden in der Profilansicht nicht mehr als durch Kommas getrennte Zeichenkette ausgegeben
 - jeder einzelne Wert wird nun als eigenes `span`-Element mit eigener Gestaltung gerendert
-- die neue Darstellung gilt fuer Standardprofil, Kompaktprofil und die Schnellansicht im Modal
+- die neue Darstellung gilt für Standardprofil, Kompaktprofil und die Schnellansicht im Modal
 
 ## Erweiterung 2.1.6
 
 Für Version 2.1.6 wurden Listenfelder und Auswahlbereiche weiter verbessert:
 
-- Standardwerte fuer `Dienstgrad`, `Funktion` und `Ausbildung` werden bei leeren Listen automatisch in die Einstellungen übernommen
+- Standardwerte für `Dienstgrad`, `Funktion` und `Ausbildung` werden bei leeren Listen automatisch in die Einstellungen übernommen
 - die Listenfelder in den Einstellungen wurden als getrennte, volle Breite einnehmende Bereiche neu aufgebaut
-- die Auswahlfelder in der Teilnehmerakte fuer `Dienstgrad`, `Funktion` und `Ausbildung` erscheinen jetzt als volle Breite einnehmende Auswahlbereiche mit angenehmerer Anordnung
+- die Auswahlfelder in der Teilnehmerakte für `Dienstgrad`, `Funktion` und `Ausbildung` erscheinen jetzt als volle Breite einnehmende Auswahlbereiche mit angenehmerer Anordnung
 - die neuen Standardlisten werden auch bei Neuinstallationen direkt als Grundeinstellung gesetzt
 
 ## Erweiterung 2.1.7
@@ -1599,15 +1619,15 @@ Für Version 2.1.6 wurden Listenfelder und Auswahlbereiche weiter verbessert:
 Für Version 2.1.7 wurde das Verhalten der Standardlisten an das gewünschte Setup angepasst:
 
 - `Dienstgrad`, `Funktion` und `Ausbildung` bleiben in den Einstellungen vollständig bearbeitbar
-- Standardwerte werden nur noch als Ausgangsbasis fuer eine saubere Neuinstallation verwendet
-- es findet keine automatische Nachbefuellung leerer Listen mehr in bereits bestehenden Installationen statt
+- Standardwerte werden nur noch als Ausgangsbasis für eine saubere Neuinstallation verwendet
+- es findet keine automatische Nachbefüllung leerer Listen mehr in bereits bestehenden Installationen statt
 
 ## Erweiterung 2.1.8
 
 Für Version 2.1.8 wurde das doppelte Beschreibungsfeld in der Teilnehmerakte bereinigt:
 
 - das untere Feld `Beschreibung` unterhalb von `Position in der Liste` und `Kategorie` wurde entfernt
-- die Beschreibung wird nun nur noch ueber den regulären WordPress-Editor gepflegt
+- die Beschreibung wird nun nur noch über den regulären WordPress-Editor gepflegt
 - beim Speichern wird der Editor-Inhalt weiterhin mit den Plugin-Daten synchronisiert
 
 ## Erweiterung 2.1.9
@@ -1616,15 +1636,15 @@ Für Version 2.1.9 wurde die Anzeige der Bearbeiter in den Revisionen verbessert
 
 - in `Revisionen` wird bei Mannschaftsprofilen nicht mehr nur der Login des Administrators verwendet
 - wenn im Benutzerprofil Vorname und Nachname gepflegt sind, wird stattdessen dieser Klarname angezeigt
-- die Anpassung greift fuer die Bearbeitungsansicht und die zugehoerigen Revisionsdaten
+- die Anpassung greift für die Bearbeitungsansicht und die zugehörigen Revisionsdaten
 
 ## Erweiterung 2.1.10
 
 Für Version 2.1.10 wurde die Admin-Kontexterkennung für Mannschaftsprofile korrigiert:
 
 - die Umschaltung auf `Feuer-Mannschaft > Alle Profile` greift nur noch auf echten Profil-Bearbeitungsseiten
-- `Beitraege > Alle Beitraege` bleibt wieder die normale WordPress-Beitragsliste
-- die Menue-Markierung des Plugins wird nicht mehr irrtümlich auf Standard-Beitragsseiten übernommen
+- `Beiträge > Alle Beiträge` bleibt wieder die normale WordPress-Beitragsliste
+- die Menü-Markierung des Plugins wird nicht mehr irrtümlich auf Standard-Beitragsseiten übernommen
 
 ## Erweiterung 2.1.11
 
@@ -1632,21 +1652,21 @@ Für Version 2.1.11 wurde ein Standard-Profilfoto für Teilnehmer ohne eigenes B
 
 - in den allgemeinen Einstellungen kann jetzt ein Standardfoto über die WordPress-Mediathek ausgewählt oder entfernt werden
 - wenn einem Teilnehmer noch kein eigenes Foto zugeordnet ist, wird automatisch dieses Standard-Profilfoto angezeigt
-- die Vorschau gilt fuer Profilseiten, Uebersichten und die Admin-Liste der Profile
+- die Vorschau gilt für Profilseiten, Übersichten und die Admin-Liste der Profile
 
 ## Erweiterung 2.1.12
 
-Für Version 2.1.12 wurde die Einstellung fuer das Standard-Profilfoto in den Einstellungen sichtbarer platziert:
+Für Version 2.1.12 wurde die Einstellung für das Standard-Profilfoto in den Einstellungen sichtbarer platziert:
 
-- das Feld fuer das Standard-Profilfoto steht jetzt im Tab `Allgemein` direkt unter `Watermark`
+- das Feld für das Standard-Profilfoto steht jetzt im Tab `Allgemein` direkt unter `Watermark`
 - die Beschriftung weist jetzt explizit darauf hin, dass das Bild bei fehlendem Teilnehmerfoto verwendet wird
 
 ## Erweiterung 2.1.13
 
 Für Version 2.1.13 wurde die Bearbeitung von Teilnehmernamen korrigiert:
 
-- `Quick Edit` steht fuer Mannschaftsprofile wieder zur Verfuegung
-- Namensänderungen ueber den normalen Beitrags-Titel werden wieder in `Vorname` und `Nachname` übernommen
+- `Quick Edit` steht für Mannschaftsprofile wieder zur Verfügung
+- Namensänderungen über den normalen Beitrags-Titel werden wieder in `Vorname` und `Nachname` übernommen
 - beim schnellen Bearbeiten bleiben bestehende Profilfelder wie Kategorie, Funktion und Ausbildung erhalten
 
 ## Erweiterung 2.1.14
@@ -1654,7 +1674,7 @@ Für Version 2.1.13 wurde die Bearbeitung von Teilnehmernamen korrigiert:
 Für Version 2.1.14 wurde eine lokale Versionsablage für den gesamten Plugin-Stand hinzugefügt:
 
 - neue Snapshots werden in `versions/v.x.y` als vollständige Plugin-Kopie gespeichert
-- dafuer wurde das Hilfsskript `tools/create-version-snapshot.ps1` angelegt
+- dafür wurde das Hilfsskript `tools/create-version-snapshot.ps1` angelegt
 - der Ordner `versions` wird beim Kopieren bewusst ausgeschlossen, damit keine rekursiven Sicherungen entstehen
 
 ## Erweiterung 2.1.15
@@ -1662,15 +1682,15 @@ Für Version 2.1.14 wurde eine lokale Versionsablage für den gesamten Plugin-St
 Für Version 2.1.15 wurde das Standard-Profilfoto enger mit dem Teilnehmerprofil verknüpft:
 
 - wenn ein Profil kein eigenes Foto hat, wird das konfigurierte Standard-Profilfoto automatisch auch als Beitragsbild gesetzt
-- dieses Standardfoto kann im Profil nun manuell entfernt oder wieder aktiviert werden, ohne die zentrale Datei aus den Einstellungen zu loeschen
+- dieses Standardfoto kann im Profil nun manuell entfernt oder wieder aktiviert werden, ohne die zentrale Datei aus den Einstellungen zu löschen
 - bestehende Profile ohne Foto werden nach dem Update einmalig mit dem Standard-Profilfoto synchronisiert
 
 ## Erweiterung 2.1.16
 
-Für Version 2.1.16 wurden Kommentare fuer Mannschaftsprofile standardmäßig deaktiviert:
+Für Version 2.1.16 wurden Kommentare für Mannschaftsprofile standardmäßig deaktiviert:
 
 - beim Speichern von Mannschaftsprofilen werden `Kommentare` und `Pings` nun immer auf `geschlossen` gesetzt
-- die zugehoerigen WordPress-Diskussionsboxen werden im Profil-Editor ausgeblendet
+- die zugehörigen WordPress-Diskussionsboxen werden im Profil-Editor ausgeblendet
 - bereits bestehende Profile mit offenen Kommentaren werden nach dem Update einmalig auf `geschlossen` synchronisiert
 
 ## Erweiterung 2.1.17
@@ -1682,9 +1702,9 @@ Für Version 2.1.17 wurde der sichtbare Plugin-Name auf `Feuer-Mannschaft` umges
 
 ## Erweiterung 2.1.18
 
-Für Version 2.1.18 wurde die eigene Log-Tabelle auf den neuen Tabellenpraefix `feuer_mannschaft` umgestellt:
+Für Version 2.1.18 wurde die eigene Log-Tabelle auf den neuen Tabellenpräfix `feuer_mannschaft` umgestellt:
 
-- bei Neuinstallationen wird die Log-Tabelle jetzt als `wp_feuer_mannschaft_logs` beziehungsweise mit dem WordPress-Tabellenpraefix der jeweiligen Installation angelegt
+- bei Neuinstallationen wird die Log-Tabelle jetzt als `wp_feuer_mannschaft_logs` beziehungsweise mit dem WordPress-Tabellenpräfix der jeweiligen Installation angelegt
 - die Deinstallation entfernt sowohl die neue Tabellenbezeichnung als auch die bisherige Legacy-Tabelle
 - vorhandene alte Log-Tabellen können beim Installieren automatisch auf den neuen Namen übernommen werden
 
@@ -1693,7 +1713,7 @@ Für Version 2.1.18 wurde die eigene Log-Tabelle auf den neuen Tabellenpraefix `
 Für Version 2.1.19 wurden alle sichtbaren Plugin-Kurzcodes auf den neuen Präfix `feuer_mannschaft` umgestellt:
 
 - die Kurzcode-Übersicht in den Einstellungen zeigt jetzt durchgängig die neuen `feuer_mannschaft_*`-Varianten
-- die Anleitung wurde fuer Liste, Profil, Zaehler, Karten und Personen-Link auf den neuen Kurzcode-Präfix aktualisiert
+- die Anleitung wurde für Liste, Profil, Zähler, Karten und Personen-Link auf den neuen Kurzcode-Präfix aktualisiert
 - der alte Kurzcode-Präfix wurde aus der Dokumentation entfernt und durchgängig auf `feuer_mannschaft_*` umgestellt
 
 ## Erweiterung 2.3.1
@@ -1721,12 +1741,12 @@ Für Version 2.3.0 wurde das Plugin technisch, sicherheitsseitig und strukturell
 Für Version 2.2.0 wurde das Plugin technisch vollständig auf `Feuer-Mannschaft` umgestellt:
 
 - Hauptdatei, Klassen, Asset-Dateien und Template-Dateien wurden auf das neue Namensschema `feuer-mannschaft` beziehungsweise `feuer_mannschaft` umbenannt
-- das Plugin verlangt jetzt mindestens PHP `8.0` und blockiert die Aktivierung auf aelteren PHP-Versionen
+- das Plugin verlangt jetzt mindestens PHP `8.0` und blockiert die Aktivierung auf älteren PHP-Versionen
 - Einstellungen, Upload-Ordner, Tabellenname, Admin-Slugs, Hooks und interne Funktionsnamen wurden auf den neuen Präfix vereinheitlicht
 
 ## Versionsstand
 
 - Version: 2.3.32
-- Autor: Walter Faerber
+- Autor: Walter Färber
 - Website: https://wdmin.com
 

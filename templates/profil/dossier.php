@@ -2,6 +2,8 @@
 /**
  * Template Name: Dossierprofil
  * Beschreibung: Profil mit Fakten-Seitenleiste, Inhaltsbereichen und Teambezug.
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
  */
 
 if (! defined('ABSPATH')) {
@@ -40,7 +42,7 @@ $description     = trim((string) $meta['description']);
                             </button>
                             <button class="feuer-mannschaft-carousel-control feuer-mannschaft-carousel-control-next" type="button" data-feuer-mannschaft-carousel-target="mannschaftDossierCarousel-<?php echo esc_attr($post_id); ?>" data-feuer-mannschaft-carousel-action="next">
                                 <span class="feuer-mannschaft-carousel-control-icon" aria-hidden="true"></span>
-                                <span class="visually-hidden">Naechstes Bild</span>
+                                <span class="visually-hidden">Nächstes Bild</span>
                             </button>
                         </div>
                     <?php else : ?>
@@ -87,12 +89,12 @@ $description     = trim((string) $meta['description']);
 
                 <?php if (! empty($settings['single_navigation_enabled'])) : ?>
                 <div class="feuer-mannschaft-dossier-card feuer-mannschaft-dossier-actions-card">
-                    <a class="btn btn-outline-secondary feuer-mannschaft-back-link" href="<?php echo esc_url($back_url); ?>" data-default-url="<?php echo esc_url($back_url); ?>">Zurueck zur Uebersicht</a>
+                    <a class="btn btn-outline-secondary feuer-mannschaft-back-link" href="<?php echo esc_url($back_url); ?>" data-default-url="<?php echo esc_url($back_url); ?>">Zurück zur Übersicht</a>
                     <?php if (! empty($nav['prev'])) : ?>
                         <a class="btn btn-outline-secondary" href="<?php echo esc_url($this->get_member_permalink($nav['prev'], $single_template)); ?>">&larr; Vorheriger</a>
                     <?php endif; ?>
                     <?php if (! empty($nav['next'])) : ?>
-                        <a class="btn btn-outline-secondary" href="<?php echo esc_url($this->get_member_permalink($nav['next'], $single_template)); ?>">Naechster &rarr;</a>
+                        <a class="btn btn-outline-secondary" href="<?php echo esc_url($this->get_member_permalink($nav['next'], $single_template)); ?>">Nächster &rarr;</a>
                     <?php endif; ?>
                 </div>
                 <?php endif; ?>
@@ -100,11 +102,11 @@ $description     = trim((string) $meta['description']);
 
             <article class="feuer-mannschaft-dossier-main">
                 <section class="feuer-mannschaft-dossier-section feuer-mannschaft-dossier-intro">
-                    <div class="feuer-mannschaft-dossier-section-label">Uebersicht</div>
+                    <div class="feuer-mannschaft-dossier-section-label">Übersicht</div>
                     <?php if ('' !== $description) : ?>
                         <p class="feuer-mannschaft-dossier-description"><?php echo esc_html($description); ?></p>
                     <?php else : ?>
-                        <p class="feuer-mannschaft-dossier-description">Persoenliche Informationen, Inhalte und weitere Verweise aus der Mannschaftsseite.</p>
+                        <p class="feuer-mannschaft-dossier-description">Persönliche Informationen, Inhalte und weitere Verweise aus der Mannschaftsseite.</p>
                     <?php endif; ?>
                 </section>
 
@@ -126,7 +128,7 @@ $description     = trim((string) $meta['description']);
 
                 <?php if ('' !== $mentions_markup) : ?>
                     <section class="feuer-mannschaft-dossier-section">
-                        <div class="feuer-mannschaft-dossier-section-label">Erwaehnungen</div>
+                        <div class="feuer-mannschaft-dossier-section-label">Erwähnungen</div>
                         <?php echo $mentions_markup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                     </section>
                 <?php endif; ?>

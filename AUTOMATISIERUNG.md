@@ -1,5 +1,7 @@
 # Mitgliederprozesse und Automatisierung
 
+> Entwickelt von **Walter Färber** · [wdmin.com](https://wdmin.com/)
+
 ## Aufnahme, aktive Phase und Austritt
 
 Die Mitgliedsphase wird direkt im Profil unter „Mitgliedsstatus, Einsatzberichte und Dokumente“ verwaltet.
