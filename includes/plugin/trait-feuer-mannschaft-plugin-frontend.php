@@ -1621,11 +1621,19 @@ trait Feuer_Mannschaft_Plugin_Frontend {
         $rows         = array();
 
         $entry_year = $this->format_entry_date($meta['entry_date']);
-        if ('' !== trim((string) $entry_year) && apply_filters('feuer_mannschaft_field_visible', true, 'entry_date', absint($post_id))) {
+        $exit_year  = $this->get_member_exit_year($post_id);
+        if (('' !== trim((string) $entry_year) || '' !== $exit_year) && apply_filters('feuer_mannschaft_field_visible', true, 'entry_date', absint($post_id))) {
+            if ('' === $exit_year) {
+                $year_label = 'Eintrittsjahr';
+                $year_value = $entry_year;
+            } else {
+                $year_label = 'Dienstzeit';
+                $year_value = '' !== trim((string) $entry_year) ? $entry_year . ' – ' . $exit_year : 'bis ' . $exit_year;
+            }
             $rows[] = array(
                 'field'  => 'entry_date',
-                'label'  => 'Eintrittsjahr',
-                'value'  => $entry_year,
+                'label'  => $year_label,
+                'value'  => $year_value,
                 'values' => array(),
                 'items'  => array(),
             );

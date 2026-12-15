@@ -51,25 +51,18 @@ trait Feuer_Mannschaft_Complete_Admin {
         add_submenu_page($parent, 'Automatisierung', 'Automatisierung', Feuer_Mannschaft_Plugin::CAP_MANAGE, 'feuer-mannschaft-automation', array($this, 'render_automation_page'));
     }
 
-    /** Shared page header for the Mannschaft tool pages (same look as the overview). */
+    /** Shared WordPress-style page header for the Mannschaft tool pages. */
     private function render_tool_header($eyebrow, $title, $lede, $actions = array()) {
+        unset($eyebrow);
         ?>
-        <header class="fm-dash-head">
-            <div class="fm-dash-head-copy">
-                <p class="fm-dash-eyebrow"><span class="dashicons dashicons-groups" aria-hidden="true"></span><?php echo esc_html($eyebrow); ?></p>
-                <h1><?php echo esc_html($title); ?></h1>
-                <?php if ('' !== $lede) : ?>
-                    <p class="fm-dash-lede"><?php echo esc_html($lede); ?></p>
-                <?php endif; ?>
-            </div>
-            <?php if ($actions) : ?>
-                <div class="fm-dash-head-actions">
-                    <?php foreach ($actions as $action) : ?>
-                        <a class="button<?php echo ! empty($action['primary']) ? ' button-primary' : ''; ?>" href="<?php echo esc_url($action['url']); ?>"><?php if (! empty($action['icon'])) : ?><span class="dashicons dashicons-<?php echo esc_attr($action['icon']); ?>" aria-hidden="true"></span><?php endif; ?><?php echo esc_html($action['label']); ?></a>
-                    <?php endforeach; ?>
-                </div>
-            <?php endif; ?>
-        </header>
+        <h1 class="wp-heading-inline"><?php echo esc_html($title); ?></h1>
+        <?php foreach ($actions as $action) : ?>
+            <a class="page-title-action" href="<?php echo esc_url($action['url']); ?>"><?php echo esc_html($action['label']); ?></a>
+        <?php endforeach; ?>
+        <hr class="wp-header-end">
+        <?php if ('' !== $lede) : ?>
+            <p class="description fm-lede"><?php echo esc_html($lede); ?></p>
+        <?php endif; ?>
         <?php
     }
 
@@ -88,17 +81,14 @@ trait Feuer_Mannschaft_Complete_Admin {
                 <div class="fm-dash-grid fm-dash-grid-even">
                     <section class="fm-panel" aria-labelledby="fm-import-check">
                         <header class="fm-panel-head">
-                            <h2 id="fm-import-check"><span class="fm-step">1</span>CSV prüfen</h2>
+                            <h2 id="fm-import-check">1. CSV prüfen</h2>
                         </header>
                         <p class="fm-muted">UTF-8, maximal 5 MB und 2.000 Datensätze. Trennzeichen werden automatisch erkannt. Die Vorschau verändert keine Daten.</p>
                         <form class="fm-upload" enctype="multipart/form-data" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                             <input type="hidden" name="action" value="feuer_complete_import_preview">
                             <?php wp_nonce_field('feuer_complete_import_preview'); ?>
-                            <label class="fm-upload-field">
-                                <span class="dashicons dashicons-media-spreadsheet" aria-hidden="true"></span>
-                                <span>CSV-Datei auswählen</span>
-                                <input type="file" name="csv" accept=".csv,text/csv" required>
-                            </label>
+                            <label class="screen-reader-text" for="fm-import-file">CSV-Datei auswählen</label>
+                            <input id="fm-import-file" type="file" name="csv" accept=".csv,text/csv" required>
                             <?php submit_button('Vorschau erstellen', 'primary', 'submit', false); ?>
                         </form>
                     </section>
@@ -109,11 +99,10 @@ trait Feuer_Mannschaft_Complete_Admin {
                         </header>
                         <p class="fm-muted">ZIP mit CSV, Beziehungen, Manifest und vorhandenen Bildern.</p>
                         <p>
-                            <a class="button button-secondary" href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=feuer_complete_export'), 'feuer_complete_export')); ?>"><span class="dashicons dashicons-download" aria-hidden="true"></span> ZIP herunterladen</a>
+                            <a class="button button-secondary" href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=feuer_complete_export'), 'feuer_complete_export')); ?>">ZIP herunterladen</a>
                         </p>
                         <?php if ($has_rollback) : ?>
-                            <div class="fm-empty">
-                                <span class="dashicons dashicons-undo" aria-hidden="true"></span>
+                            <div class="notice notice-info inline">
                                 <p>Der letzte Import kann 24 Stunden lang zurückgenommen werden. <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=feuer_complete_import_rollback'), 'feuer_complete_import_rollback')); ?>">Letzten Import zurückrollen</a></p>
                             </div>
                         <?php endif; ?>
@@ -136,7 +125,7 @@ trait Feuer_Mannschaft_Complete_Admin {
         ?>
         <section class="fm-panel fm-panel-spaced" aria-labelledby="fm-import-mapping">
             <header class="fm-panel-head">
-                <h2 id="fm-import-mapping"><span class="fm-step">2</span>Zuordnung und Ausführung</h2>
+                <h2 id="fm-import-mapping">2. Zuordnung und Ausführung</h2>
                 <span class="fm-muted"><?php echo esc_html(sprintf('%d Datensätze erkannt', count($rows))); ?></span>
             </header>
             <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
@@ -204,7 +193,6 @@ trait Feuer_Mannschaft_Complete_Admin {
         $visible  = array_slice($rows, ($paged - 1) * $per_page, $per_page);
         $base_url = admin_url('admin.php?page=feuer-mannschaft-quality');
         $score    = max(0, min(100, (int) ($audit['score'] ?? 0)));
-        $state    = $score >= 85 ? 'is-good' : ($score >= 60 ? 'is-fair' : 'is-poor');
         ?>
         <div class="wrap feuer-mannschaft-dashboard feuer-complete-admin">
             <div class="fm-dash">
@@ -220,28 +208,13 @@ trait Feuer_Mannschaft_Complete_Admin {
                 );
                 $this->render_admin_result($result);
                 ?>
-                <section class="fm-dash-kpis" aria-label="Kennzahlen">
-                    <div class="fm-kpi fm-kpi-score <?php echo esc_attr($state); ?>">
-                        <span class="fm-ring" style="--fm-score: <?php echo esc_attr($score); ?>" aria-hidden="true"><span><?php echo esc_html($score); ?></span></span>
-                        <span class="fm-kpi-label">Qualitätswert</span>
-                        <strong class="fm-kpi-value"><?php echo esc_html($score); ?><small>/100</small></strong>
-                    </div>
-                    <div class="fm-kpi is-neutral">
-                        <span class="fm-kpi-label">Geprüfte Profile</span>
-                        <strong class="fm-kpi-value"><?php echo esc_html(number_format_i18n((int) ($audit['profiles'] ?? 0))); ?></strong>
-                    </div>
-                    <div class="fm-kpi <?php echo ! empty($audit['issues']) ? 'is-amber' : 'is-neutral'; ?>">
-                        <span class="fm-kpi-label">Hinweise</span>
-                        <strong class="fm-kpi-value"><?php echo esc_html(number_format_i18n((int) ($audit['issues'] ?? 0))); ?></strong>
-                    </div>
-                    <div class="fm-kpi <?php echo ! empty($audit['broken_mentions']) || ! empty($audit['legacy_profiles']) ? 'is-amber' : 'is-neutral'; ?>">
-                        <span class="fm-kpi-label">Ungültige Verknüpfungen</span>
-                        <strong class="fm-kpi-value"><?php echo esc_html(number_format_i18n((int) ($audit['broken_mentions'] ?? 0))); ?></strong>
-                        <?php if (! empty($audit['legacy_profiles'])) : ?>
-                            <span class="fm-kpi-note"><?php echo esc_html(sprintf('%d nicht migrierte Altprofile', (int) $audit['legacy_profiles'])); ?></span>
-                        <?php endif; ?>
-                    </div>
-                </section>
+                <ul class="subsubsub fm-summary">
+                    <li>Qualitätswert: <strong><?php echo esc_html($score); ?>/100</strong> |</li>
+                    <li>Geprüfte Profile: <strong><?php echo esc_html(number_format_i18n((int) ($audit['profiles'] ?? 0))); ?></strong> |</li>
+                    <li>Hinweise: <strong><?php echo esc_html(number_format_i18n((int) ($audit['issues'] ?? 0))); ?></strong> |</li>
+                    <li>Ungültige Verknüpfungen: <strong><?php echo esc_html(number_format_i18n((int) ($audit['broken_mentions'] ?? 0))); ?></strong><?php if (! empty($audit['legacy_profiles'])) : ?> (<?php echo esc_html(sprintf('%d nicht migrierte Altprofile', (int) $audit['legacy_profiles'])); ?>)<?php endif; ?></li>
+                </ul>
+                <br class="clear">
 
                 <section class="fm-panel" aria-labelledby="fm-quality-list">
                     <header class="fm-panel-head">
@@ -249,33 +222,31 @@ trait Feuer_Mannschaft_Complete_Admin {
                         <span class="fm-muted"><?php echo esc_html(sprintf('%d Profile', count($rows))); ?></span>
                     </header>
                     <?php if ($counts) : ?>
-                        <nav class="fm-filter" aria-label="Nach Hinweis filtern">
-                            <a class="fm-filter-chip<?php echo '' === $issue ? ' is-active' : ''; ?>" href="<?php echo esc_url($base_url); ?>">Alle</a>
+                        <ul class="subsubsub">
+                            <li><a class="<?php echo '' === $issue ? 'current' : ''; ?>" href="<?php echo esc_url($base_url); ?>">Alle</a></li>
                             <?php foreach ($counts as $label => $count) : ?>
-                                <a class="fm-filter-chip<?php echo $label === $issue ? ' is-active' : ''; ?>" href="<?php echo esc_url(add_query_arg('issue', rawurlencode($label), $base_url)); ?>"><?php echo esc_html($label); ?> <span><?php echo esc_html($count); ?></span></a>
-                            <?php endforeach; ?>
-                        </nav>
-                    <?php endif; ?>
-                    <?php if ($visible) : ?>
-                        <ul class="fm-list">
-                            <?php foreach ($visible as $row) : ?>
-                                <?php $edit_url = (string) get_edit_post_link((int) $row['id'], 'url'); ?>
-                                <li class="fm-list-row">
-                                    <span class="fm-score-dot <?php echo esc_attr($row['score'] >= 85 ? 'is-good' : ($row['score'] >= 60 ? 'is-fair' : 'is-poor')); ?>"><?php echo esc_html((int) $row['score']); ?></span>
-                                    <span class="fm-list-main">
-                                        <a class="fm-list-title" href="<?php echo esc_url($edit_url); ?>"><?php echo esc_html($row['name']); ?></a>
-                                        <span class="fm-chips"><?php foreach ((array) $row['issues'] as $row_issue) : ?><span class="fm-chip"><?php echo esc_html($row_issue); ?></span><?php endforeach; ?></span>
-                                    </span>
-                                    <a class="fm-list-action" href="<?php echo esc_url($edit_url); ?>">Bearbeiten<span class="screen-reader-text"> <?php echo esc_html($row['name']); ?></span></a>
-                                </li>
+                                <li>| <a class="<?php echo $label === $issue ? 'current' : ''; ?>" href="<?php echo esc_url(add_query_arg('issue', rawurlencode($label), $base_url)); ?>"><?php echo esc_html($label); ?> <span class="count">(<?php echo esc_html((string) $count); ?>)</span></a></li>
                             <?php endforeach; ?>
                         </ul>
+                        <br class="clear">
+                    <?php endif; ?>
+                    <?php if ($visible) : ?>
+                        <table class="widefat striped fm-table">
+                            <thead><tr><th>Profil</th><th>Hinweise</th><th class="num">Wert</th></tr></thead>
+                            <tbody>
+                                <?php foreach ($visible as $row) : ?>
+                                    <?php $edit_url = (string) get_edit_post_link((int) $row['id'], 'url'); ?>
+                                    <tr>
+                                        <td><a href="<?php echo esc_url($edit_url); ?>"><strong><?php echo esc_html($row['name']); ?></strong></a></td>
+                                        <td><?php echo esc_html(implode(', ', array_map('strval', (array) $row['issues']))); ?></td>
+                                        <td class="num"><?php echo esc_html((int) $row['score']); ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
                         <?php $this->render_pagination($paged, $pages, '' !== $issue ? add_query_arg('issue', rawurlencode($issue), $base_url) : $base_url); ?>
                     <?php else : ?>
-                        <div class="fm-empty is-good">
-                            <span class="dashicons dashicons-yes-alt" aria-hidden="true"></span>
-                            <p><strong>Alles gepflegt.</strong> Kein Profil braucht gerade Aufmerksamkeit.</p>
-                        </div>
+                        <p>Alles gepflegt. Kein Profil braucht gerade Aufmerksamkeit.</p>
                     <?php endif; ?>
                 </section>
             </div>
@@ -339,36 +310,30 @@ trait Feuer_Mannschaft_Complete_Admin {
                 <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                     <input type="hidden" name="action" value="feuer_complete_save_automation">
                     <?php wp_nonce_field('feuer_complete_save_automation'); ?>
-                    <div class="fm-dash-grid">
-                        <section class="fm-panel" aria-labelledby="fm-automation-tasks">
-                            <header class="fm-panel-head"><h2 id="fm-automation-tasks">Aufgaben</h2></header>
-                            <div class="fm-toggles">
-                                <?php foreach ($this->automation_task_labels() as $key => $label) : ?>
-                                    <label class="fm-toggle">
-                                        <input type="checkbox" name="<?php echo esc_attr($key); ?>" value="1" <?php checked(! empty($s[$key])); ?>>
-                                        <span class="fm-toggle-copy"><strong><?php echo esc_html($label[0]); ?></strong><span class="fm-muted"><?php echo esc_html($label[1]); ?></span></span>
-                                    </label>
-                                <?php endforeach; ?>
-                            </div>
-                        </section>
-                        <div class="fm-dash-side">
-                            <section class="fm-panel" aria-labelledby="fm-automation-settings">
-                                <header class="fm-panel-head"><h2 id="fm-automation-settings">Einstellungen</h2></header>
-                                <p class="fm-field"><label for="feuer-auto-email">Empfänger</label><input id="feuer-auto-email" class="regular-text" type="email" name="email" value="<?php echo esc_attr($s['email']); ?>"></p>
-                                <p class="fm-field"><label for="feuer-auto-log-days">Log-Aufbewahrung (Tage)</label><input id="feuer-auto-log-days" type="number" min="7" max="3650" name="log_days" value="<?php echo esc_attr($s['log_days']); ?>"></p>
-                                <p class="fm-field"><label for="feuer-auto-image-mb">Maximale Profilbildgröße (MB)</label><input id="feuer-auto-image-mb" type="number" min="1" max="32" name="image_max_mb" value="<?php echo esc_attr($s['image_max_mb']); ?>"></p>
-                            </section>
-                            <section class="fm-panel" aria-labelledby="fm-automation-schedule">
-                                <header class="fm-panel-head"><h2 id="fm-automation-schedule">Zeitplan</h2></header>
-                                <ul class="fm-status">
-                                    <li><span class="fm-status-dot <?php echo ! empty($audit['time']) ? 'is-ok' : 'is-muted'; ?>" aria-hidden="true"></span><span class="fm-status-main"><strong>Letzte Integritätsprüfung</strong><span class="fm-muted"><?php echo ! empty($audit['time']) ? esc_html(wp_date($format, (int) $audit['time'])) : 'noch nicht ausgeführt'; ?></span></span></li>
-                                    <li><span class="fm-status-dot is-muted" aria-hidden="true"></span><span class="fm-status-main"><strong>Nächste tägliche Prüfung</strong><span class="fm-muted"><?php echo $next_daily ? esc_html(wp_date($format, (int) $next_daily)) : 'nicht geplant'; ?></span></span></li>
-                                    <li><span class="fm-status-dot is-muted" aria-hidden="true"></span><span class="fm-status-main"><strong>Nächster Wochenlauf</strong><span class="fm-muted"><?php echo $next_weekly ? esc_html(wp_date($format, (int) $next_weekly)) : 'nicht geplant'; ?></span></span></li>
-                                </ul>
-                            </section>
-                        </div>
-                    </div>
-                    <p class="fm-form-actions"><?php submit_button('Einstellungen speichern', 'primary', 'submit', false); ?></p>
+                    <h2 class="title">Aufgaben</h2>
+                    <table class="form-table" role="presentation"><tbody>
+                        <?php foreach ($this->automation_task_labels() as $key => $label) : ?>
+                            <tr>
+                                <th scope="row"><?php echo esc_html($label[0]); ?></th>
+                                <td><label><input type="checkbox" name="<?php echo esc_attr($key); ?>" value="1" <?php checked(! empty($s[$key])); ?>> <?php echo esc_html($label[1]); ?></label></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody></table>
+
+                    <h2 class="title">Einstellungen</h2>
+                    <table class="form-table" role="presentation"><tbody>
+                        <tr><th scope="row"><label for="feuer-auto-email">Empfänger</label></th><td><input id="feuer-auto-email" class="regular-text" type="email" name="email" value="<?php echo esc_attr($s['email']); ?>"></td></tr>
+                        <tr><th scope="row"><label for="feuer-auto-log-days">Log-Aufbewahrung</label></th><td><input id="feuer-auto-log-days" class="small-text" type="number" min="7" max="3650" name="log_days" value="<?php echo esc_attr($s['log_days']); ?>"> Tage</td></tr>
+                        <tr><th scope="row"><label for="feuer-auto-image-mb">Maximale Profilbildgröße</label></th><td><input id="feuer-auto-image-mb" class="small-text" type="number" min="1" max="32" name="image_max_mb" value="<?php echo esc_attr($s['image_max_mb']); ?>"> MB</td></tr>
+                    </tbody></table>
+
+                    <h2 class="title">Zeitplan</h2>
+                    <table class="form-table" role="presentation"><tbody>
+                        <tr><th scope="row">Letzte Integritätsprüfung</th><td><?php echo ! empty($audit['time']) ? esc_html(wp_date($format, (int) $audit['time'])) : 'Noch nicht ausgeführt'; ?></td></tr>
+                        <tr><th scope="row">Nächste tägliche Prüfung</th><td><?php echo $next_daily ? esc_html(wp_date($format, (int) $next_daily)) : 'Nicht geplant'; ?></td></tr>
+                        <tr><th scope="row">Nächster Wochenlauf</th><td><?php echo $next_weekly ? esc_html(wp_date($format, (int) $next_weekly)) : 'Nicht geplant'; ?></td></tr>
+                    </tbody></table>
+                    <?php submit_button('Einstellungen speichern'); ?>
                 </form>
             </div>
         </div>

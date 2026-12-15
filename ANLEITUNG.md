@@ -262,4 +262,4 @@ Ab Version `2.1.14` wird jeder gesicherte Stand in einem eigenen Ordner unter
 - Autor: Walter Färber
 - Website: https://wdmin.com
 - Plugin-Seite: https://wdmin.com/plugins/feuer-mannschaft/
-- Plugin-Version: 2.7.19
+- Plugin-Version: 2.7.20

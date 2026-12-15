@@ -11,21 +11,9 @@ if (! defined('ABSPATH')) {
 }
 ?>
 <div class="misc-pub-section feuer-mannschaft-status-box">
-    <strong><?php echo esc_html($label); ?></strong><br>
-    <a class="button button-secondary" href="<?php echo esc_url($button_url); ?>">
-        <?php echo esc_html($button_text); ?>
-    </a>
-
+    <a class="button" href="<?php echo esc_url($button_url); ?>"<?php echo false !== strpos((string) $button_url, 'unarchive') ? '' : ' data-feuer-archive-button'; ?>><?php echo esc_html($button_text); ?></a>
     <?php if ($can_remove) : ?>
-        <p class="description">
-            Nur Hauptadministration darf Profile endgültig entfernen.
-        </p>
-        <a class="button-link-delete" href="<?php echo esc_url($delete_url); ?>" onclick="return confirm('<?php echo esc_js(__('Dieses Profil endgültig entfernen?', 'feuer-mannschaft')); ?>');">
-            <?php echo esc_html__('Profil endgültig entfernen', 'feuer-mannschaft'); ?>
-        </a>
-    <?php else : ?>
-        <p class="description">
-            Profile werden standardmäßig archiviert und nicht sofort gelöscht.
-        </p>
+        <a class="button-link-delete feuer-mannschaft-delete-link" href="<?php echo esc_url($delete_url); ?>" onclick="return confirm('<?php echo esc_js(__('Dieses Profil in den Papierkorb verschieben?', 'feuer-mannschaft')); ?>');"><?php echo esc_html__('In den Papierkorb', 'feuer-mannschaft'); ?></a>
     <?php endif; ?>
+    <span class="screen-reader-text"><?php echo esc_html($label); ?></span>
 </div>

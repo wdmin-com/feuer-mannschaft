@@ -13,7 +13,7 @@ if (! defined('ABSPATH')) {
 <section class="feuer-mannschaft-settings-section" aria-labelledby="feuer-mannschaft-media-title">
     <div class="feuer-mannschaft-media-heading">
         <div>
-            <h2 id="feuer-mannschaft-media-title" class="feuer-admin-icon-heading"><span class="dashicons dashicons-format-gallery feuer-admin-section-icon" aria-hidden="true"></span>Mitgliederfotos</h2>
+            <h2 id="feuer-mannschaft-media-title" class="feuer-admin-icon-heading">Mitgliederfotos</h2>
             <p>Jedes Foto öffnet die Bearbeitung des zugehörigen Teilnehmerprofils.</p>
         </div>
         <span class="feuer-mannschaft-media-count"><?php echo esc_html(sprintf('%d Fotos', count($member_media))); ?></span>
@@ -43,7 +43,7 @@ if (! defined('ABSPATH')) {
 </section>
 
 <section class="feuer-mannschaft-settings-section feuer-mannschaft-orphan-media-section" aria-labelledby="feuer-mannschaft-orphan-media-title">
-    <h2 id="feuer-mannschaft-orphan-media-title" class="feuer-admin-icon-heading"><span class="dashicons dashicons-trash feuer-admin-section-icon" aria-hidden="true"></span>Nicht verwendete Mannschaftsfotos</h2>
+    <h2 id="feuer-mannschaft-orphan-media-title" class="feuer-admin-icon-heading">Nicht verwendete Mannschaftsfotos</h2>
     <p>Hier erscheinen nur Dateien im Plugin-Upload-Ordner, die keinem Profil oder gefundenen Inhalt zugeordnet sind. Das Löschen ist endgültig.</p>
 
     <?php if (empty($orphan_media)) : ?>

@@ -26,9 +26,7 @@ $includeItems = @(
     'languages',
     'snippets',
     'templates',
-    'tools',
     'ANLEITUNG.md',
-    'DEPLOYMENT.md',
     'DOKUMENTATION.md',
     'AUTOMATISIERUNG.md',
     'README.md',
@@ -141,7 +139,7 @@ function Update-ReleaseMetadata {
 
     $metadata = Get-Content -LiteralPath $MetadataPath -Raw -Encoding UTF8 | ConvertFrom-Json
     $metadata.version = $Version
-    $metadata.download_url = "https://wdmin.com/plugins/feuer-mannschaft/release/$Version/feuer-mannschaft.zip"
+    $metadata.download_url = "https://wdmin.com/projekt/plugins/feuer-mannschaft/release/$Version/feuer-mannschaft.zip"
     $metadata.last_updated = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
 
     if (-not ($metadata.PSObject.Properties.Name -contains 'package_sha256')) {

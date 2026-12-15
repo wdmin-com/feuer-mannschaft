@@ -2,6 +2,14 @@
 
 > Entwickelt von **Walter Färber** · [wdmin.com](https://wdmin.com/)
 
+## Version 2.7.20
+
+- Neues Design im Stil der WordPress-Verwaltung für alle Bereiche: Übersicht, Einstellungen, Import/Export, Datenqualität, Automatisierung, Einsatzbereitschaft und Löschbestätigungen; eigene Stylesheets von über 4.000 auf rund 300 Zeilen reduziert
+- Profilbearbeitung kompakt in WordPress-Boxen: Profil, Beschreibung, Dienstgrad/Funktion/Ausbildung, Kontakt, Weitere Einstellungen (eingeklappt), Dienstverlauf; Mitgliedsphase und Jahresprüfung im Veröffentlichen-Kasten; Schritt-Assistent und Live-Vorschau entfernt, alle Felder bleiben erhalten
+- Neues Feld „Endjahr“ neben dem Eintrittsjahr; Pflicht, wenn ein Mitglied ausscheidet oder archiviert wird (auch bei Massenaktionen); im Profil und bei ehemaligen Mitgliedern erscheint „Dienstzeit 2010 – 2023“
+- Fotogalerie im Profil: Wischen auf dem Smartphone, Pfeiltasten und Bildzähler „Bild 3 von 8“
+- Updates kommen von der neuen Adresse auf wdmin.com; Pfade und Ordner des Update-Servers werden in der Verwaltung nicht mehr angezeigt
+
 ## Version 2.7.19
 
 - Neue Startseite „Übersicht“ im Mannschaft-Menü: Kennzahlen, Handlungsbedarf, Abteilungen, zuletzt bearbeitete Profile, Aktivitäten und Systemstatus

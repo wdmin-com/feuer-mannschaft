@@ -1816,6 +1816,7 @@ class Feuer_Mannschaft_Backup_Manager {
                 Feuer_Mannschaft_Plugin::SERVICE_HISTORY_META,
                 Feuer_Mannschaft_Plugin::ARCHIVE_REASON_META,
                 Feuer_Mannschaft_Plugin::SERVICE_END_DATE_META,
+                Feuer_Mannschaft_Plugin::EXIT_YEAR_META,
                 Feuer_Mannschaft_Plugin::META_PREFIX . 'lifecycle',
                 Feuer_Mannschaft_Plugin::META_PREFIX . 'archived_on',
                 Feuer_Mannschaft_Plugin::META_PREFIX . 'legacy_source_id',
@@ -1837,6 +1838,7 @@ class Feuer_Mannschaft_Backup_Manager {
                 return sanitize_text_field((string) $value);
 
             case Feuer_Mannschaft_Plugin::META_PREFIX . 'entry_date':
+            case Feuer_Mannschaft_Plugin::EXIT_YEAR_META:
                 return preg_match('/\A\d{4}\z/', (string) $value) ? (string) absint($value) : '';
 
             case Feuer_Mannschaft_Plugin::META_PREFIX . 'admin_note':

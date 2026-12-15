@@ -12,7 +12,7 @@ if (! defined('ABSPATH')) {
 ?>
 <section class="feuer-mannschaft-settings-section feuer-settings-section feuer-settings-mentions-section">
     <header class="feuer-settings-section-heading">
-        <div><span class="feuer-settings-kicker">Profilinhalte</span><h2><span class="dashicons dashicons-format-chat feuer-admin-section-icon" aria-hidden="true"></span>Erwähnungen</h2></div>
+        <div><h2>Erwähnungen</h2></div>
         <p>Steuere, welche Beiträge mit Teilnehmerprofilen verknüpft werden können.</p>
     </header>
 <table class="form-table" role="presentation">
