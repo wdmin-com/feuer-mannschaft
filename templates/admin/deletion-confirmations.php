@@ -23,13 +23,9 @@ $fm_notices     = array(
 ?>
 <div class="wrap feuer-mannschaft-dashboard feuer-complete-admin">
     <div class="fm-dash">
-        <header class="fm-dash-head">
-            <div class="fm-dash-head-copy">
-                <p class="fm-dash-eyebrow"><span class="dashicons dashicons-groups" aria-hidden="true"></span>Mannschaft</p>
-                <h1>Löschbestätigungen</h1>
-                <p class="fm-dash-lede">Wenn eine Person die Löschung ihrer Daten verlangt: Profil in den Papierkorb verschieben und dort endgültig löschen. Danach erscheint das Profil hier und Sie erstellen die schriftliche Bestätigung als PDF.</p>
-            </div>
-        </header>
+        <h1 class="wp-heading-inline">Löschbestätigungen</h1>
+        <hr class="wp-header-end">
+        <p class="description fm-lede">Wenn eine Person die Löschung ihrer Daten verlangt: Profil in den Papierkorb verschieben und dort endgültig löschen. Danach erscheint das Profil hier und Sie erstellen die schriftliche Bestätigung als PDF.</p>
 
         <?php if (isset($fm_notices[$notice])) : ?>
             <div class="notice notice-success is-dismissible"><p><?php echo esc_html($fm_notices[$notice]); ?></p></div>
@@ -42,7 +38,6 @@ $fm_notices     = array(
                 </header>
                 <?php if (empty($records)) : ?>
                     <div class="fm-empty">
-                        <span class="dashicons dashicons-privacy" aria-hidden="true"></span>
                         <p>Noch keine Löschprotokolle. Sie entstehen automatisch, sobald ein Profil endgültig gelöscht wird.</p>
                     </div>
                 <?php else : ?>

@@ -14,108 +14,102 @@ trait Feuer_Mannschaft_Complete_Workflow {
     }
 
     public function register_workflow_meta_box() {
-        add_meta_box('feuer-member-workflow', 'Mitgliedsstatus, Einsatzberichte und Dokumente', array($this, 'render_workflow_meta_box'), Feuer_Mannschaft_Plugin::POST_TYPE, 'normal', 'default');
+        add_meta_box('feuer-member-workflow', 'Interne Dokumente', array($this, 'render_workflow_meta_box'), Feuer_Mannschaft_Plugin::POST_TYPE, 'normal', 'default');
     }
 
-    public function render_workflow_meta_box($post) {
+    /** Mitgliedsphase, Veröffentlichungsprüfung und Jahresprüfung im WordPress-Kasten „Veröffentlichen“. */
+    public function render_status_in_submitbox($post) {
+        if (! $post instanceof WP_Post || Feuer_Mannschaft_Plugin::POST_TYPE !== $post->post_type) {
+            return;
+        }
+        echo '<div class="misc-pub-section feuer-member-status">';
+        $this->render_status_meta_box($post);
+        echo '</div>';
+    }
+
+    public function render_status_meta_box($post) {
         $state = sanitize_key((string) get_post_meta($post->ID, '_feuer_mannschaft_lifecycle', true));
         if (! $state) {
             $state = 'feuer_archived' === $post->post_status ? 'archived' : ('publish' === $post->post_status ? 'active' : 'onboarding');
         }
-        $documents = (array) get_post_meta($post->ID, '_feuer_mannschaft_private_documents', true);
-        $state_labels = array('onboarding' => 'Aufnahme / Prüfung','active' => 'Aktiv','offboarding' => 'Austritt in Bearbeitung','archived' => 'Ausgeschieden / archiviert');
+        $state_labels   = array('onboarding' => 'Aufnahme / Prüfung','active' => 'Aktiv','offboarding' => 'Austritt in Bearbeitung','archived' => 'Ausgeschieden / archiviert');
         $missing_fields = $this->missing_publication_fields($post->ID);
-        $is_ready = empty($missing_fields);
+        $reviewed_on    = (string) get_post_meta($post->ID, Feuer_Mannschaft_Plugin::META_PREFIX . 'reviewed_on', true);
+        $is_new         = empty($post->ID) || 'auto-draft' === $post->post_status;
         wp_nonce_field('feuer_member_workflow_' . $post->ID, 'feuer_member_workflow_nonce');
         ?>
         <input type="hidden" name="feuer_member_workflow_initial_state" value="<?php echo esc_attr($state); ?>">
-        <div class="feuer-workflow-editor">
-            <header class="feuer-workflow-header">
-                <div>
-                    <span class="feuer-workflow-kicker">STATUS UND FREIGABE</span>
-                    <h3>Lebenszyklus des Profils</h3>
-                    <p>Hier steuern Sie, ob das Profil intern vorbereitet, öffentlich angezeigt oder archiviert wird.</p>
-                </div>
-                <span class="feuer-workflow-status is-<?php echo esc_attr($state); ?>"><?php echo esc_html($state_labels[$state] ?? $state_labels['onboarding']); ?></span>
-            </header>
-
-            <div class="feuer-workflow-grid">
-                <section class="feuer-workflow-card">
-                    <label for="feuer-member-lifecycle"><strong>Mitgliedsphase</strong></label>
-                    <select class="widefat" id="feuer-member-lifecycle" name="feuer_member_workflow[lifecycle]">
-                        <?php foreach ($state_labels as $value => $label) : ?>
-                            <option value="<?php echo esc_attr($value); ?>" <?php selected($state, $value); ?>><?php echo esc_html($label); ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                    <p class="description">„Aufnahme / Prüfung“ speichert als Entwurf. „Aktiv“ veröffentlicht das Profil. „Ausgeschieden / archiviert“ entfernt es aus der aktiven Mannschaft, ohne Daten zu löschen.</p>
-                </section>
-
-                <section class="feuer-workflow-card feuer-workflow-readiness <?php echo $is_ready ? 'is-ready' : 'has-missing'; ?>">
-                    <div class="feuer-workflow-card-title">
-                        <strong><?php echo $is_ready ? 'Bereit zur Veröffentlichung' : 'Noch nicht veröffentlichungsbereit'; ?></strong>
-                        <span aria-hidden="true" class="dashicons <?php echo $is_ready ? 'dashicons-yes-alt' : 'dashicons-warning'; ?>"></span>
-                    </div>
-                    <?php if ($is_ready) : ?>
-                        <p>Alle Pflichtangaben sind vorhanden. Das Profil kann auf „Aktiv“ gesetzt werden.</p>
-                    <?php else : ?>
-                        <p>Bitte ergänzen Sie zuerst:</p>
-                        <ul><?php foreach ($missing_fields as $field) : ?><li><?php echo esc_html($field); ?></li><?php endforeach; ?></ul>
-                    <?php endif; ?>
-                </section>
+        <p>
+            <label for="feuer-member-lifecycle"><strong>Mitgliedsphase</strong></label><br>
+            <select class="widefat" id="feuer-member-lifecycle" name="feuer_member_workflow[lifecycle]">
+                <?php foreach ($state_labels as $value => $label) : ?>
+                    <option value="<?php echo esc_attr($value); ?>" <?php selected($state, $value); ?>><?php echo esc_html($label); ?></option>
+                <?php endforeach; ?>
+            </select>
+        </p>
+        <p class="description">„Aufnahme / Prüfung“ = Entwurf, „Aktiv“ = veröffentlicht, „Ausgeschieden“ = archiviert (Daten bleiben erhalten).</p>
+        <?php if ($missing_fields) : ?>
+            <div class="notice notice-warning inline feuer-mannschaft-inline-notice">
+                <p><strong>Für die Veröffentlichung fehlt:</strong> <?php echo esc_html(implode(', ', $missing_fields)); ?></p>
             </div>
+        <?php else : ?>
+            <p><span class="dashicons dashicons-yes" aria-hidden="true"></span> Alle Pflichtangaben vorhanden.</p>
+        <?php endif; ?>
+        <p>
+            <strong>Jährliche Datenprüfung:</strong>
+            <?php echo $reviewed_on ? 'Bestätigt am ' . esc_html(wp_date('d.m.Y', strtotime($reviewed_on))) : 'Noch nicht bestätigt'; ?>
+        </p>
+        <?php if (! $is_new && current_user_can('edit_post', $post->ID)) : ?>
+            <p><a class="button button-small" href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=feuer_complete_confirm_member_review&member_id=' . absint($post->ID)), 'feuer_complete_confirm_member_review_' . absint($post->ID))); ?>">Daten als aktuell bestätigen</a></p>
+        <?php endif; ?>
+        <?php
+    }
 
-            <section class="feuer-workflow-card feuer-workflow-integration">
-                <div>
-                    <strong>Verknüpfung mit Feuer-Einsatzberichte</strong>
-                    <p>Die Übernahme von Teilnehmern bleibt bewusst manuell. Namen werden niemals automatisch in Einsatzberichte übertragen.</p>
-                </div>
-                <?php if (class_exists('FEU_Einsatz_Mannschaft_Integration') && FEU_Einsatz_Mannschaft_Integration::is_available()) : ?>
-                    <a class="button" href="<?php echo esc_url(admin_url('admin.php?page=feu-einsatz-teilnehmer')); ?>">Teilnehmer-Verknüpfung öffnen</a>
-                <?php else : ?>
-                    <span class="feuer-workflow-muted">Integration nicht aktiviert</span>
-                <?php endif; ?>
-            </section>
-
-            <section class="feuer-workflow-card feuer-workflow-documents">
-                <div class="feuer-workflow-card-heading">
-                    <div>
-                        <strong>Interne Dokumente und Nachweise</strong>
-                        <p>Nur berechtigte Redakteure können diese geschützten Dateien herunterladen.</p>
-                    </div>
-                    <span class="dashicons dashicons-lock" aria-hidden="true"></span>
-                </div>
-                <div class="feuer-workflow-document-form">
-                    <label for="feuer-member-private-document"><span>Datei</span><input id="feuer-member-private-document" type="file" name="feuer_member_private_document" accept=".pdf,.jpg,.jpeg,.png,.webp"></label>
-                    <label for="feuer-member-private-document-label"><span>Bezeichnung</span><input id="feuer-member-private-document-label" class="widefat" type="text" name="feuer_member_private_document_label" maxlength="120" placeholder="z. B. Lehrgangsnachweis"></label>
-                    <label for="feuer-member-private-document-qualification"><span>Zuordnung</span><select id="feuer-member-private-document-qualification" class="widefat" name="feuer_member_private_document_qualification"><option value="">Allgemeiner Nachweis</option>
-                        <?php $qualifications = (array) get_post_meta($post->ID, Feuer_Mannschaft_Plugin::META_PREFIX . 'qualification_expiries', true); ?>
-                        <?php foreach ($qualifications as $qualification) : if (! is_array($qualification) || empty($qualification['title'])) {
-                            continue;
-                        } ?>
-                            <option value="<?php echo esc_attr($qualification['title']); ?>"><?php echo esc_html($qualification['title']); ?></option>
-                        <?php endforeach; ?>
-                    </select></label>
-                </div>
-                <p class="description">Die Datei wird beim Speichern des Profils hochgeladen. Erlaubt: PDF, JPG, PNG und WEBP bis 10 MB.</p>
-                <?php if ($documents) : ?>
-                    <ul class="feuer-workflow-document-list">
-                        <?php foreach ($documents as $document) : if (! is_array($document)) {
+    public function render_workflow_meta_box($post) {
+        $documents      = (array) get_post_meta($post->ID, '_feuer_mannschaft_private_documents', true);
+        $qualifications = (array) get_post_meta($post->ID, Feuer_Mannschaft_Plugin::META_PREFIX . 'qualification_expiries', true);
+        ?>
+        <p class="description">Nachweise und Dokumente, nur für berechtigte Redakteure abrufbar. Die Datei wird beim Speichern des Profils hochgeladen (PDF, JPG, PNG, WEBP bis 10 MB).</p>
+        <?php if ($documents) : ?>
+            <table class="widefat striped feuer-mannschaft-compact-table">
+                <tbody>
+                    <?php foreach ($documents as $document) : ?>
+                        <?php
+                        if (! is_array($document)) {
                             continue;
                         }
-                            $document_id = sanitize_key($document['id'] ?? '');
-                            $download = wp_nonce_url(add_query_arg(array('action' => 'feuer_complete_private_document','member_id' => $post->ID,'document_id' => $document_id), admin_url('admin-post.php')), 'feuer_private_document_' . $post->ID . '_' . $document_id);
-                            $delete = wp_nonce_url(add_query_arg(array('action' => 'feuer_complete_delete_private_document','member_id' => $post->ID,'document_id' => $document_id), admin_url('admin-post.php')), 'feuer_delete_private_document_' . $post->ID . '_' . $document_id);
-                            $caption = (string) ($document['label'] ?? 'Dokument');
-                            if (! empty($document['qualification'])) {
-                                $caption .= ' · ' . (string) $document['qualification'];
-                            }
-                            ?>
-                            <li><span><a href="<?php echo esc_url($download); ?>"><?php echo esc_html($caption); ?></a><small><?php echo esc_html(size_format(absint($document['size'] ?? 0))); ?></small></span><a class="button-link-delete" href="<?php echo esc_url($delete); ?>">Entfernen</a></li>
-                        <?php endforeach; ?>
-                    </ul>
-                <?php endif; ?>
-            </section>
+                        $document_id   = sanitize_key($document['id'] ?? '');
+                        $download      = wp_nonce_url(add_query_arg(array('action' => 'feuer_complete_private_document','member_id' => $post->ID,'document_id' => $document_id), admin_url('admin-post.php')), 'feuer_private_document_' . $post->ID . '_' . $document_id);
+                        $delete        = wp_nonce_url(add_query_arg(array('action' => 'feuer_complete_delete_private_document','member_id' => $post->ID,'document_id' => $document_id), admin_url('admin-post.php')), 'feuer_delete_private_document_' . $post->ID . '_' . $document_id);
+                        ?>
+                        <tr>
+                            <td><a href="<?php echo esc_url($download); ?>"><?php echo esc_html((string) ($document['label'] ?? 'Dokument')); ?></a></td>
+                            <td><?php echo esc_html((string) ($document['qualification'] ?? '')); ?></td>
+                            <td><?php echo esc_html(size_format(absint($document['size'] ?? 0))); ?></td>
+                            <td class="feuer-mannschaft-align-right"><a class="button-link-delete" href="<?php echo esc_url($delete); ?>">Entfernen</a></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php endif; ?>
+        <div class="feuer-mannschaft-inline-row feuer-mannschaft-document-form">
+            <input id="feuer-member-private-document" type="file" name="feuer_member_private_document" accept=".pdf,.jpg,.jpeg,.png,.webp" aria-label="Datei">
+            <input id="feuer-member-private-document-label" class="regular-text" type="text" name="feuer_member_private_document_label" maxlength="120" placeholder="Bezeichnung, z. B. Lehrgangsnachweis" aria-label="Bezeichnung">
+            <select id="feuer-member-private-document-qualification" name="feuer_member_private_document_qualification" aria-label="Zuordnung">
+                <option value="">Allgemeiner Nachweis</option>
+                <?php foreach ($qualifications as $qualification) : ?>
+                    <?php
+                    if (! is_array($qualification) || empty($qualification['title'])) {
+                        continue;
+                    }
+                    ?>
+                    <option value="<?php echo esc_attr($qualification['title']); ?>"><?php echo esc_html($qualification['title']); ?></option>
+                <?php endforeach; ?>
+            </select>
         </div>
+        <?php if (class_exists('FEU_Einsatz_Mannschaft_Integration') && FEU_Einsatz_Mannschaft_Integration::is_available()) : ?>
+            <p><a href="<?php echo esc_url(admin_url('admin.php?page=feu-einsatz-teilnehmer')); ?>">Teilnehmer-Verknüpfung mit Feuer-Einsatzberichte öffnen</a> <span class="description">(Namen werden nie automatisch übertragen.)</span></p>
+        <?php endif; ?>
         <?php
     }
 
@@ -142,6 +136,11 @@ trait Feuer_Mannschaft_Complete_Workflow {
         $workflow_was_changed = '' !== $initial_state && $initial_state !== $state;
         if (! $workflow_was_changed) {
             $state = $this->workflow_state_for_post_status($post->post_status);
+        }
+        // Wer ausscheidet oder archiviert wird, braucht ein Endjahr.
+        if ($workflow_was_changed && in_array($state, array('archived', 'offboarding'), true) && '' === Feuer_Mannschaft_Plugin::instance()->get_requested_member_exit_year($post_id)) {
+            $state = $this->workflow_state_for_post_status(get_post_status($post_id));
+            $this->set_workflow_status_error('Bitte das Endjahr neben dem Eintrittsjahr eintragen. Ohne Endjahr kann das Mitglied nicht ausscheiden oder archiviert werden. Der bisherige Status bleibt erhalten.');
         }
         if ('archived' === $state) {
             if ($this->set_workflow_post_status($post_id, 'feuer_archived')) {

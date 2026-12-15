@@ -1277,3 +1277,74 @@ if (document.readyState === 'loading') {
     });
     update();
 }());
+/* Endjahr: Pflicht, sobald ein Mitglied ausscheidet oder archiviert wird. */
+(function () {
+    'use strict';
+
+    var exitInput = document.querySelector('[data-feuer-exit-year]');
+    if (!exitInput) {
+        return;
+    }
+
+    var errorBox = document.querySelector('[data-feuer-exit-year-error]');
+    var lifecycle = document.getElementById('feuer-member-lifecycle');
+    var archiveButton = document.querySelector('[data-feuer-archive-button]');
+    var publishButton = document.getElementById('publish');
+    var initiallyRequired = exitInput.required;
+    var leavingStates = ['archived', 'offboarding'];
+
+    var showError = function (show) {
+        if (errorBox) {
+            errorBox.hidden = !show;
+        }
+        exitInput.setAttribute('aria-invalid', show ? 'true' : 'false');
+        if (show) {
+            exitInput.focus();
+        }
+    };
+
+    var isLeaving = function () {
+        return !!lifecycle && leavingStates.indexOf(lifecycle.value) !== -1;
+    };
+
+    var syncRequired = function () {
+        exitInput.required = initiallyRequired || isLeaving();
+        if (!exitInput.required || exitInput.value) {
+            showError(false);
+        }
+    };
+
+    if (lifecycle) {
+        lifecycle.addEventListener('change', function () {
+            syncRequired();
+            if (isLeaving() && !exitInput.value) {
+                showError(true);
+            }
+        });
+    }
+
+    exitInput.addEventListener('input', function () {
+        if (exitInput.value) {
+            showError(false);
+        }
+    });
+
+    exitInput.addEventListener('invalid', function () {
+        showError(true);
+    });
+
+    if (archiveButton && lifecycle && publishButton) {
+        archiveButton.addEventListener('click', function (event) {
+            event.preventDefault();
+            if (!exitInput.value) {
+                showError(true);
+                return;
+            }
+            lifecycle.value = 'archived';
+            syncRequired();
+            publishButton.click();
+        });
+    }
+
+    syncRequired();
+}());

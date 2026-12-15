@@ -346,10 +346,16 @@ trait Feuer_Mannschaft_Plugin_Admin {
 
         $target_status = 'feuer_mannschaft_archive' === $doaction ? 'feuer_archived' : 'publish';
         $count         = 0;
+        $skipped       = 0;
 
         foreach ((array) $post_ids as $post_id) {
             $post_id = absint($post_id);
             if (! $post_id || ! $this->is_feuer_mannschaft_post($post_id) || ! current_user_can('edit_post', $post_id)) {
+                continue;
+            }
+
+            if ('feuer_archived' === $target_status && '' === $this->get_member_exit_year($post_id)) {
+                $skipped++;
                 continue;
             }
 
@@ -363,6 +369,7 @@ trait Feuer_Mannschaft_Plugin_Admin {
                 'feuer_mannschaft_profile' => 1,
                 'feuer_mannschaft_notice' => 'feuer_mannschaft_archive' === $doaction ? 'archived' : 'unarchived',
                 'feuer_mannschaft_count'  => $count,
+                'feuer_mannschaft_skipped' => $skipped,
             ),
             $redirect_to
         );
@@ -375,7 +382,7 @@ trait Feuer_Mannschaft_Plugin_Admin {
         }
 
         foreach (array('post', self::POST_TYPE) as $screen_id) {
-            foreach (array('feuer_mannschaft_service_history', 'feuer-complete-structure', 'feuer-complete-visibility', 'feuer-complete-media', 'feuer-complete-seo', 'ft_seo_meta', 'feuer_departmentdiv', 'feuer_groupdiv', 'tagsdiv-feuer_specialty') as $optional_box_id) {
+            foreach (array('feuer_mannschaft_service_history', 'feuer_mannschaft_extra', 'feuer-complete-structure', 'feuer-complete-visibility', 'feuer-complete-media', 'feuer-complete-seo', 'ft_seo_meta', 'feuer_departmentdiv', 'feuer_groupdiv', 'tagsdiv-feuer_specialty') as $optional_box_id) {
                 add_filter('postbox_classes_' . $screen_id . '_' . $optional_box_id, array($this, 'collapse_optional_profile_metabox'));
             }
         }
@@ -392,23 +399,16 @@ trait Feuer_Mannschaft_Plugin_Admin {
         remove_meta_box('ff_hero', self::POST_TYPE, 'normal');
         remove_meta_box('ff_hero', self::POST_TYPE, 'side');
 
-        add_meta_box(
-            'feuer_mannschaft_details',
-            'Mannschaft-Profil',
-            array($this, 'render_details_meta_box'),
-            self::POST_TYPE,
-            'normal',
-            'high'
-        );
+        add_meta_box('feuer_mannschaft_details', 'Profil', array($this, 'render_details_meta_box'), self::POST_TYPE, 'normal', 'high');
+        add_meta_box('feuer_mannschaft_description_box', 'Beschreibung', array($this, 'render_description_meta_box'), self::POST_TYPE, 'normal', 'high');
+        add_meta_box('feuer_mannschaft_service', 'Dienstgrad, Funktion und Ausbildung', array($this, 'render_service_meta_box'), self::POST_TYPE, 'normal', 'high');
 
-        add_meta_box(
-            'feuer_mannschaft_service_history',
-            'Dienstverlauf',
-            array($this, 'render_service_history_meta_box'),
-            self::POST_TYPE,
-            'normal',
-            'default'
-        );
+        if (! empty($this->get_enabled_contact_field_definitions())) {
+            add_meta_box('feuer_mannschaft_contact', 'Kontakt', array($this, 'render_contact_meta_box'), self::POST_TYPE, 'normal', 'default');
+        }
+
+        add_meta_box('feuer_mannschaft_extra', 'Weitere Einstellungen', array($this, 'render_extra_meta_box'), self::POST_TYPE, 'normal', 'default');
+        add_meta_box('feuer_mannschaft_service_history', 'Dienstverlauf', array($this, 'render_service_history_meta_box'), self::POST_TYPE, 'normal', 'default');
     }
 
 
@@ -448,42 +448,44 @@ trait Feuer_Mannschaft_Plugin_Admin {
         if (! $post instanceof WP_Post || self::POST_TYPE !== $post->post_type) {
             return;
         }
-        ?>
-        <section class="feuer-profile-description-editor" aria-labelledby="feuer-profile-description-title">
-            <header>
-                <h2 id="feuer-profile-description-title">Profilbeschreibung</h2>
-                <p>Formatieren Sie den Text und fügen Sie bei Bedarf Links ein.</p>
-            </header>
-            <?php
-            wp_editor(
-                (string) $post->post_content,
-                'feuer_mannschaft_description',
-                array(
-                    'textarea_name' => 'content',
-                    'textarea_rows' => 12,
-                    'editor_height' => 260,
-                    'media_buttons' => false,
-                    'teeny'         => false,
-                    'tinymce'       => array(
-                        'toolbar1' => 'formatselect,bold,italic,underline,blockquote,bullist,numlist,link,unlink,undo,redo,removeformat',
-                        'toolbar2' => 'alignleft,aligncenter,alignright,hr,outdent,indent,forecolor,charmap,wp_help',
-                    ),
-                    'quicktags'     => false,
-                )
-            );
-            ?>
-        </section>
-        <?php
+
+        wp_editor(
+            (string) $post->post_content,
+            'feuer_mannschaft_description',
+            array(
+                'textarea_name' => 'content',
+                'textarea_rows' => 10,
+                'editor_height' => 220,
+                'media_buttons' => false,
+                'teeny'         => false,
+                'tinymce'       => array(
+                    'toolbar1' => 'formatselect,bold,italic,underline,blockquote,bullist,numlist,link,unlink,undo,redo,removeformat',
+                    'toolbar2' => 'alignleft,aligncenter,alignright,hr,outdent,indent,forecolor,charmap,wp_help',
+                ),
+                'quicktags'     => false,
+            )
+        );
     }
 
 
-    public function render_details_meta_box($post) {
+    public function render_description_meta_box($post) {
+        $this->render_profile_description_editor($post);
+    }
+
+
+    private function get_member_editor_context($post) {
+        static $cache = array();
+        if (isset($cache[$post->ID])) {
+            return $cache[$post->ID];
+        }
+
         $meta                    = $this->get_member_meta($post->ID);
         $custom_link             = $this->get_invite_url($post->ID);
         $exclude_from_count      = $this->is_excluded_from_member_count($post->ID);
         $choices                 = $this->get_category_choices($this->get_allowed_category_ids_or_null());
         $category_id             = $this->get_member_category_id($post->ID);
         $entry_year              = $this->normalize_entry_year($meta['entry_date']);
+        $exit_year               = $this->normalize_entry_year(get_post_meta($post->ID, self::EXIT_YEAR_META, true));
         $current_year            = (int) wp_date('Y') + 1;
         $settings_url            = admin_url('admin.php?page=feuer-mannschaft-settings');
         $field_groups            = $this->get_field_option_groups();
@@ -552,50 +554,48 @@ trait Feuer_Mannschaft_Plugin_Admin {
             );
         }
 
-        $preview_category = $category_id ? get_category($category_id) : null;
-        $profile_preview  = array(
-            'name'              => $this->format_member_name($meta['first_name'], $meta['last_name']),
-            'name_format'       => $this->get_name_display_format(),
-            'rank'              => $meta['rank'],
-            'function'          => $meta['function'],
-            'category'          => $preview_category instanceof WP_Term ? $preview_category->name : '',
-            'has_gallery'       => ! empty($this->get_member_gallery($post->ID)),
-            'has_default_image' => (bool) $this->get_default_profile_image_id(),
-            'is_archived'       => 'feuer_archived' === get_post_status($post),
-            'is_excluded'       => $exclude_from_count,
-            'completion'        => array(
-                'name'     => '' !== trim($meta['first_name'] . ' ' . $meta['last_name']),
-                'category' => $category_id > 0,
-                'photo'    => ! empty($this->get_member_gallery($post->ID)) || (bool) $this->get_default_profile_image_id(),
-            ),
+        return $cache[$post->ID] = array(
+            'meta'                    => $meta,
+            'post'                    => $post,
+            'profile_slug'            => (string) $post->post_name,
+            'show_admin_note'         => $this->current_user_can_manage_member_admin_note(),
+            'custom_link'             => $custom_link,
+            'exclude_from_count'      => $exclude_from_count,
+            'choices'                 => $choices,
+            'category_id'             => $category_id,
+            'entry_year'              => $entry_year,
+            'exit_year'               => $exit_year,
+            'exit_year_required'      => in_array((string) get_post_meta($post->ID, self::META_PREFIX . 'lifecycle', true), array('archived', 'offboarding'), true) || self::ARCHIVED_STATUS === $post->post_status,
+            'current_year'            => $current_year,
+            'settings_url'            => $settings_url,
+            'choice_groups'           => $choice_groups,
+            'enabled_contact_fields'  => $enabled_contact_fields,
+            'contact_field_values'    => isset($meta['contact_fields']) ? $meta['contact_fields'] : array(),
+            'qualification_expiries'  => $this->sanitize_qualification_expiries(get_post_meta($post->ID, self::META_PREFIX . 'qualification_expiries', true)),
+            'archive_reason'          => get_post_meta($post->ID, self::ARCHIVE_REASON_META, true),
+            'service_end_date'        => get_post_meta($post->ID, self::SERVICE_END_DATE_META, true),
         );
+    }
 
+
+    public function render_details_meta_box($post) {
         wp_nonce_field('feuer_mannschaft_save_member', 'feuer_mannschaft_member_nonce');
+        echo $this->render_admin_template('member-details', $this->get_member_editor_context($post)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    }
 
-        echo $this->render_admin_template(
-            'member-details',
-            array(
-                'meta'                    => $meta,
-                'post'                    => $post,
-                'profile_slug'            => (string) $post->post_name,
-                'show_admin_note'         => $this->current_user_can_manage_member_admin_note(),
-                'custom_link'             => $custom_link,
-                'exclude_from_count'      => $exclude_from_count,
-                'choices'                 => $choices,
-                'category_id'             => $category_id,
-                'entry_year'              => $entry_year,
-                'current_year'            => $current_year,
-                'settings_url'            => $settings_url,
-                'choice_groups'           => $choice_groups,
-                'enabled_contact_fields'  => $enabled_contact_fields,
-                'contact_field_values'    => isset($meta['contact_fields']) ? $meta['contact_fields'] : array(),
-                'profile_preview'         => $profile_preview,
-                'qualification_expiries'  => $this->sanitize_qualification_expiries(get_post_meta($post->ID, self::META_PREFIX . 'qualification_expiries', true)),
-                'profile_reviewed_on'     => (string) get_post_meta($post->ID, self::META_PREFIX . 'reviewed_on', true),
-                'archive_reason'          => get_post_meta($post->ID, self::ARCHIVE_REASON_META, true),
-                'service_end_date'        => get_post_meta($post->ID, self::SERVICE_END_DATE_META, true),
-            )
-        ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+
+    public function render_service_meta_box($post) {
+        echo $this->render_admin_template('member-service', $this->get_member_editor_context($post)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    }
+
+
+    public function render_contact_meta_box($post) {
+        echo $this->render_admin_template('member-contact', $this->get_member_editor_context($post)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    }
+
+
+    public function render_extra_meta_box($post) {
+        echo $this->render_admin_template('member-extra', $this->get_member_editor_context($post)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
     }
 
 
@@ -703,6 +703,22 @@ trait Feuer_Mannschaft_Plugin_Admin {
 
         $notice = sanitize_key(wp_unslash($_GET['feuer_mannschaft_notice']));
         $count  = isset($_GET['feuer_mannschaft_count']) ? absint(wp_unslash($_GET['feuer_mannschaft_count'])) : 1;
+        $skipped = isset($_GET['feuer_mannschaft_skipped']) ? absint(wp_unslash($_GET['feuer_mannschaft_skipped'])) : 0;
+
+        if ('archived' === $notice && $skipped > 0) {
+            echo $this->render_admin_template(
+                'notice',
+                array(
+                    'type'    => 'warning',
+                    'message' => 1 === $skipped
+                        ? '1 Mitglied wurde nicht archiviert, weil das Endjahr fehlt. Bitte im Profil neben dem Eintrittsjahr eintragen.'
+                        : sprintf('%d Mitglieder wurden nicht archiviert, weil das Endjahr fehlt. Bitte im Profil neben dem Eintrittsjahr eintragen.', $skipped),
+                )
+            ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+            if (0 === $count) {
+                return;
+            }
+        }
 
         if ('archived' === $notice) {
             $message = 1 === $count ? 'Mitglied wurde archiviert.' : sprintf('%d Mitglieder wurden archiviert.', $count);
@@ -874,6 +890,11 @@ trait Feuer_Mannschaft_Plugin_Admin {
         check_admin_referer('feuer_mannschaft_' . $action . '_' . $post_id);
 
         $target_status = 'archive' === $action ? 'feuer_archived' : 'publish';
+        if ('archive' === $action && '' === $this->get_member_exit_year($post_id)) {
+            set_transient('feuer_mannschaft_workflow_notice_' . get_current_user_id(), 'Bitte zuerst das Endjahr neben dem Eintrittsjahr eintragen und dann archivieren.', 60);
+            wp_safe_redirect(add_query_arg('feuer_mannschaft_exit_year_missing', 1, get_edit_post_link($post_id, 'url')));
+            exit;
+        }
         if (! $this->update_member_status($post_id, $target_status)) {
             $missing_fields = get_transient('feuer_mannschaft_publish_validation_' . get_current_user_id());
             if ('unarchive' === $action && is_array($missing_fields) && $missing_fields) {
@@ -1347,7 +1368,7 @@ trait Feuer_Mannschaft_Plugin_Admin {
         );
         $links[] = sprintf(
             '<a href="%1$s" target="_blank" rel="noopener noreferrer">%2$s</a>',
-            esc_url('https://wdmin.com/plugins/feuer-mannschaft/'),
+            esc_url('https://wdmin.com/'),
             esc_html__('Dokumentation', 'feuer-mannschaft')
         );
 

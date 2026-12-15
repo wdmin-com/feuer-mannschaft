@@ -37,6 +37,7 @@ class Feuer_Mannschaft_Plugin {
     const SERVICE_HISTORY_META = '_feuer_mannschaft_service_history';
     const ARCHIVE_REASON_META = '_feuer_mannschaft_archive_reason';
     const SERVICE_END_DATE_META = '_feuer_mannschaft_service_end_date';
+    const EXIT_YEAR_META = '_feuer_mannschaft_exit_year';
     const META_PREFIX      = '_feuer_mannschaft_';
     /**
      * Capabilities used by the admin screens (one place, see DOKUMENTATION.md "Rechte").
@@ -331,6 +332,9 @@ class Feuer_Mannschaft_Plugin {
         if ($service_end_date && ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $service_end_date)) {
             $service_end_date = '';
         }
+        $exit_year = isset($_POST['feuer_mannschaft_exit_year'])
+            ? $this->normalize_entry_year(sanitize_text_field(wp_unslash($_POST['feuer_mannschaft_exit_year'])))
+            : (string) get_post_meta($post_id, self::EXIT_YEAR_META, true);
 
         $service_history = $before_service_history;
         if (
@@ -618,6 +622,7 @@ class Feuer_Mannschaft_Plugin {
 
         $archive_reason ? update_post_meta($post_id, self::ARCHIVE_REASON_META, $archive_reason) : delete_post_meta($post_id, self::ARCHIVE_REASON_META);
         $service_end_date ? update_post_meta($post_id, self::SERVICE_END_DATE_META, $service_end_date) : delete_post_meta($post_id, self::SERVICE_END_DATE_META);
+        $exit_year ? update_post_meta($post_id, self::EXIT_YEAR_META, $exit_year) : delete_post_meta($post_id, self::EXIT_YEAR_META);
 
         $this->purge_plugin_cache(
             'member_saved',
@@ -1706,6 +1711,45 @@ class Feuer_Mannschaft_Plugin {
         }
 
         return $initials ? $initials : 'M';
+    }
+
+    /**
+     * Endjahr eines Mitglieds. Ohne eigene Angabe gilt das Jahr des Dienstendes.
+     *
+     * @param int $post_id Profil-ID.
+     * @return string Jahr (JJJJ) oder leer.
+     */
+    public function get_member_exit_year($post_id) {
+        $year = $this->normalize_entry_year(get_post_meta($post_id, self::EXIT_YEAR_META, true));
+        if ('' === $year) {
+            $end_date = (string) get_post_meta($post_id, self::SERVICE_END_DATE_META, true);
+            if (preg_match('/^(\d{4})-\d{2}-\d{2}$/', $end_date, $matches)) {
+                $year = $matches[1];
+            }
+        }
+
+        return $year;
+    }
+
+    /**
+     * Endjahr aus dem gerade gesendeten Formular oder aus den gespeicherten Daten.
+     *
+     * @param int $post_id Profil-ID.
+     * @return string Jahr (JJJJ) oder leer.
+     */
+    public function get_requested_member_exit_year($post_id) {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce wird vom aufrufenden Speichervorgang geprüft.
+        if (isset($_POST['feuer_mannschaft_exit_year'])) {
+            $year = $this->normalize_entry_year(sanitize_text_field(wp_unslash($_POST['feuer_mannschaft_exit_year'])));
+            if ('' !== $year) {
+                return $year;
+            }
+            $end_date = isset($_POST['feuer_mannschaft_service_end_date']) ? sanitize_text_field(wp_unslash($_POST['feuer_mannschaft_service_end_date'])) : '';
+
+            return preg_match('/^(\d{4})-\d{2}-\d{2}$/', $end_date, $matches) ? $matches[1] : '';
+        }
+
+        return $this->get_member_exit_year($post_id);
     }
 
     private function format_entry_date($value) {

@@ -90,7 +90,7 @@ class Feuer_Mannschaft_Updater {
         $info->version       = (string) $metadata['version'];
         $info->author        = isset($metadata['author']) ? wp_kses_post($metadata['author']) : '<a href="https://wdmin.com">Walter Färber</a>';
         $info->author_profile = isset($metadata['author_profile']) ? esc_url_raw((string) $metadata['author_profile']) : 'https://wdmin.com';
-        $info->homepage      = isset($metadata['homepage']) ? esc_url_raw((string) $metadata['homepage']) : FEUER_MANNSCHAFT_UPDATE_BASE_URL;
+        $info->homepage      = isset($metadata['homepage']) ? esc_url_raw((string) $metadata['homepage']) : Feuer_Mannschaft_Plugin::AUTHOR_URI;
         $info->download_link = $this->get_package_url($metadata);
         $info->requires      = isset($metadata['requires']) ? (string) $metadata['requires'] : '';
         $info->requires_php  = isset($metadata['requires_php']) ? (string) $metadata['requires_php'] : '8.1';
@@ -242,31 +242,31 @@ class Feuer_Mannschaft_Updater {
             );
 
             if (is_wp_error($response)) {
-                $this->last_metadata_error = $response->get_error_message();
+                $this->last_metadata_error = 'Der Update-Server ist nicht erreichbar.';
                 continue;
             }
 
             $status_code = (int) wp_remote_retrieve_response_code($response);
             if (200 !== $status_code) {
-                $this->last_metadata_error = sprintf('HTTP %d für %s', $status_code, $metadata_url);
+                $this->last_metadata_error = sprintf('Der Update-Server antwortet mit HTTP %d.', $status_code);
                 continue;
             }
 
             $body = wp_remote_retrieve_body($response);
             if ('' === trim((string) $body)) {
-                $this->last_metadata_error = sprintf('Leere update.json unter %s', $metadata_url);
+                $this->last_metadata_error = 'Der Update-Server liefert keine Daten.';
                 continue;
             }
 
             $data = json_decode($body, true);
             if (! is_array($data)) {
-                $this->last_metadata_error = sprintf('Ungültiges JSON unter %s', $metadata_url);
+                $this->last_metadata_error = 'Der Update-Server liefert ungültige Daten.';
                 continue;
             }
 
             $metadata = $this->normalize_metadata($data);
             if (empty($metadata)) {
-                $this->last_metadata_error = sprintf('Ungültige Update-Metadaten unter %s', $metadata_url);
+                $this->last_metadata_error = 'Die Update-Informationen sind unvollständig.';
                 continue;
             }
 
@@ -311,7 +311,7 @@ class Feuer_Mannschaft_Updater {
         return array(
             'name'           => isset($data['name']) ? sanitize_text_field((string) $data['name']) : 'Mannschaft',
             'version'        => $version,
-            'homepage'       => isset($data['homepage']) ? esc_url_raw((string) $data['homepage']) : FEUER_MANNSCHAFT_UPDATE_BASE_URL,
+            'homepage'       => isset($data['homepage']) ? esc_url_raw((string) $data['homepage']) : Feuer_Mannschaft_Plugin::AUTHOR_URI,
             'download_url'   => $download_url,
             'package_sha256' => $package_sha256,
             'author'         => isset($data['author']) ? (string) $data['author'] : '<a href="https://wdmin.com">Walter Färber</a>',
@@ -329,7 +329,7 @@ class Feuer_Mannschaft_Updater {
         $payload->slug = $this->plugin_slug;
         $payload->plugin = $this->plugin_basename;
         $payload->new_version = $metadata['version'];
-        $payload->url = isset($metadata['homepage']) ? $metadata['homepage'] : FEUER_MANNSCHAFT_UPDATE_BASE_URL;
+        $payload->url = isset($metadata['homepage']) ? $metadata['homepage'] : Feuer_Mannschaft_Plugin::AUTHOR_URI;
         $payload->package = $this->get_package_url($metadata);
         $payload->requires = isset($metadata['requires']) ? $metadata['requires'] : '';
         $payload->tested = isset($metadata['tested']) ? $metadata['tested'] : '';
@@ -375,6 +375,7 @@ class Feuer_Mannschaft_Updater {
     private function get_metadata_urls() {
         $urls = array(
             FEUER_MANNSCHAFT_UPDATE_METADATA_URL,
+            // Bisherige Adressen als Rückfallebene während des Umzugs.
             'https://wdmin.com/plugins/feuer-mannschaft/update.json',
             'https://walterfaerber.eu/plugins/feuer-mannschaft/update.json',
         );

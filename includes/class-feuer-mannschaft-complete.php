@@ -64,6 +64,7 @@ final class Feuer_Mannschaft_Complete {
         add_action('admin_init', array($this, 'redirect_legacy_admin_page_urls'), 1);
         add_action('admin_menu', array($this, 'register_workflow_pages'), 110);
         add_action('add_meta_boxes', array($this, 'register_workflow_meta_box'), 100);
+        add_action('post_submitbox_misc_actions', array($this, 'render_status_in_submitbox'), 5);
         add_action('save_post_' . Feuer_Mannschaft_Plugin::POST_TYPE, array($this, 'capture_profile_before_save'), 1, 3);
         add_action('save_post_' . Feuer_Mannschaft_Plugin::POST_TYPE, array($this, 'save_workflow_data'), 110, 2);
         add_action('save_post_' . Feuer_Mannschaft_Plugin::POST_TYPE, array($this, 'audit_profile_after_save'), 130, 3);
@@ -144,9 +145,9 @@ final class Feuer_Mannschaft_Complete {
     }
 
     public function register_meta_boxes() {
-        add_meta_box('feuer-complete-structure', 'Struktur und Darstellung', array($this, 'render_structure_box'), Feuer_Mannschaft_Plugin::POST_TYPE, 'side', 'high');
-        add_meta_box('feuer-complete-visibility', 'Sichtbarkeit aller Felder', array($this, 'render_visibility_box'), Feuer_Mannschaft_Plugin::POST_TYPE, 'normal', 'default');
-        add_meta_box('feuer-complete-media', 'Profil- und Kartenbilder', array($this, 'render_media_box'), Feuer_Mannschaft_Plugin::POST_TYPE, 'normal', 'default');
+        add_meta_box('feuer-complete-structure', 'Organigramm', array($this, 'render_structure_box'), Feuer_Mannschaft_Plugin::POST_TYPE, 'side', 'low');
+        add_meta_box('feuer-complete-visibility', 'Sichtbarkeit der Felder', array($this, 'render_visibility_box'), Feuer_Mannschaft_Plugin::POST_TYPE, 'normal', 'default');
+        add_meta_box('feuer-complete-media', 'Bildausschnitt für Karte und Profil', array($this, 'render_media_box'), Feuer_Mannschaft_Plugin::POST_TYPE, 'normal', 'default');
         add_meta_box('feuer-complete-seo', 'SEO und soziale Netzwerke', array($this, 'render_seo_box'), Feuer_Mannschaft_Plugin::POST_TYPE, 'normal', 'default');
     }
 
@@ -154,12 +155,19 @@ final class Feuer_Mannschaft_Complete {
         $org = $this->org_data($post->ID);
         wp_nonce_field('feuer_complete_member_' . $post->ID, 'feuer_complete_member_nonce');
         ?>
-        <div class="feuer-extension-intro"><strong>Position im Organigramm</strong><p>Bestimmt Rolle, Sortierung und Hierarchie in der Organisationsansicht.</p></div>
-        <div class="feuer-extension-field-grid is-single-column">
-            <label class="feuer-extension-field" for="feuer-org-role"><span>Rolle</span><select class="widefat" id="feuer-org-role" name="feuer_complete_org[role]"><?php foreach (array('member' => 'Mitglied','leader' => 'Leitung','deputy' => 'Stellvertretung') as $value => $label):?><option value="<?php echo esc_attr($value);?>" <?php selected($org['role'], $value);?>><?php echo esc_html($label);?></option><?php endforeach;?></select><small>Legt die visuelle Ebene im Organigramm fest.</small></label>
-            <label class="feuer-extension-field" for="feuer-org-order"><span>Reihenfolge</span><input class="widefat" id="feuer-org-order" type="number" min="-9999" max="9999" name="feuer_complete_org[order]" value="<?php echo esc_attr($org['order']);?>"><small>Kleinere Werte werden weiter oben angezeigt.</small></label>
-            <label class="feuer-extension-field" for="feuer-org-parent"><span>Vorgesetztes Profil</span><select class="widefat" id="feuer-org-parent" name="feuer_complete_org[parent]"><option value="0">Keine übergeordnete Person</option><?php foreach ($this->members(array('exclude' => array($post->ID))) as $member):?><option value="<?php echo esc_attr($member->ID);?>" <?php selected($org['parent'], $member->ID);?>><?php echo esc_html($member->post_title);?></option><?php endforeach;?></select><small>Optional. Verknüpft dieses Profil mit einer übergeordneten Person.</small></label>
-        </div>
+        <p>
+            <label for="feuer-org-role">Rolle</label><br>
+            <select class="widefat" id="feuer-org-role" name="feuer_complete_org[role]"><?php foreach (array('member' => 'Mitglied','leader' => 'Leitung','deputy' => 'Stellvertretung') as $value => $label) : ?><option value="<?php echo esc_attr($value); ?>" <?php selected($org['role'], $value); ?>><?php echo esc_html($label); ?></option><?php endforeach; ?></select>
+        </p>
+        <p>
+            <label for="feuer-org-order">Reihenfolge</label><br>
+            <input class="small-text" id="feuer-org-order" type="number" min="-9999" max="9999" name="feuer_complete_org[order]" value="<?php echo esc_attr($org['order']); ?>">
+        </p>
+        <p>
+            <label for="feuer-org-parent">Vorgesetztes Profil</label><br>
+            <select class="widefat" id="feuer-org-parent" name="feuer_complete_org[parent]"><option value="0">— Keine —</option><?php foreach ($this->members(array('exclude' => array($post->ID))) as $member) : ?><option value="<?php echo esc_attr($member->ID); ?>" <?php selected($org['parent'], $member->ID); ?>><?php echo esc_html($member->post_title); ?></option><?php endforeach; ?></select>
+        </p>
+        <p class="description">Steuert Ebene und Reihenfolge in der Organigramm-Ansicht.</p>
         <?php
     }
 
@@ -176,15 +184,18 @@ final class Feuer_Mannschaft_Complete {
     public function render_visibility_box($post) {
         $saved = get_post_meta($post->ID, self::VISIBILITY_META, true);
         $saved = is_array($saved) ? $saved : array();
-        echo '<div class="feuer-extension-intro"><strong>Sichtbarkeit gezielt steuern</strong><p>Wählen Sie pro Datenbereich, wer die Angaben auf der Website sehen darf.</p></div><div class="feuer-visibility-grid">';
+        echo '<p class="description">Wer darf welche Angaben auf der Website sehen? Die Prüfung erfolgt serverseitig, verborgene Daten werden nicht ausgeliefert.</p>';
+        echo '<table class="form-table feuer-mannschaft-form-table feuer-mannschaft-visibility-table" role="presentation"><tbody>';
         foreach ($this->field_labels() as $key => $label) {
             $level = $saved[$key] ?? 'public';
-            echo '<label><span>' . esc_html($label) . '</span><select name="feuer_complete_visibility[' . esc_attr($key) . ']">';
+            $id    = 'feuer-visibility-' . $key;
+            echo '<tr><th scope="row"><label for="' . esc_attr($id) . '">' . esc_html($label) . '</label></th><td><select id="' . esc_attr($id) . '" name="feuer_complete_visibility[' . esc_attr($key) . ']">';
             foreach ($this->visibility_levels() as $value => $caption) {
                 echo '<option value="' . esc_attr($value) . '"' . selected($level, $value, false) . '>' . esc_html($caption) . '</option>';
-            } echo '</select></label>';
+            }
+            echo '</select></td></tr>';
         }
-        echo '</div><p class="description feuer-extension-security-note"><span class="dashicons dashicons-shield" aria-hidden="true"></span> Die Zugriffsprüfung erfolgt serverseitig; verborgene Daten werden nicht an den Browser ausgeliefert.</p>';
+        echo '</tbody></table>';
     }
 
     public function render_media_box($post) {
@@ -192,28 +203,74 @@ final class Feuer_Mannschaft_Complete {
         $history = get_post_meta($post->ID, self::MEDIA_HISTORY_META, true);
         $history = is_array($history) ? array_slice(array_reverse($history), 0, 10) : array();
         ?>
-        <div class="feuer-extension-intro"><strong>Bildausschnitt für Karte und Profil</strong><p>Wählen Sie getrennte Motive oder verwenden Sie dasselbe Bild. Der Fokus legt fest, welcher Bereich beim Zuschneiden sichtbar bleibt.</p></div>
-        <div class="feuer-media-grid">
-            <?php foreach (array('card_image' => 'Kartenbild','profile_image' => 'Profilbild') as $key => $label):$image_id = absint($media[$key]);
-                $src = $image_id ? wp_get_attachment_image_url($image_id, 'medium') : '';?><div class="feuer-media-picker" data-feuer-media-picker><strong><?php echo esc_html($label);?></strong><input type="hidden" name="feuer_complete_media[<?php echo esc_attr($key);?>]" value="<?php echo esc_attr($image_id);?>" data-feuer-media-id><div class="feuer-media-preview" data-feuer-media-preview><?php if ($src):?><img src="<?php echo esc_url($src);?>" alt=""><?php endif;?></div><p><button type="button" class="button" data-feuer-media-select>Bild auswählen</button> <button type="button" class="button-link-delete" data-feuer-media-remove <?php echo $image_id ? '' : 'hidden';?>>Entfernen</button></p></div><?php endforeach;?>
-            <label>Horizontaler Fokus (%)<input type="number" min="0" max="100" name="feuer_complete_media[x]" value="<?php echo esc_attr($media['x']);?>"><small>0 = links, 50 = Mitte, 100 = rechts</small></label>
-            <label>Vertikaler Fokus (%)<input type="number" min="0" max="100" name="feuer_complete_media[y]" value="<?php echo esc_attr($media['y']);?>"><small>0 = oben, 50 = Mitte, 100 = unten</small></label>
-            <label>Seitenverhältnis<select name="feuer_complete_media[ratio]"><?php foreach (array('3/4','4/5','1/1','16/9') as $ratio):?><option <?php selected($media['ratio'], $ratio);?>><?php echo esc_html($ratio);?></option><?php endforeach;?></select><small>Format der Bildfläche in Karten und Profilen</small></label>
-        </div>
-        <p><button type="button" class="button" data-feuer-detect-face>Gesicht lokal erkennen</button> <span class="description" data-feuer-face-status>Verwendet die FaceDetector-API des Browsers. Fehlt die API, können Sie den Fokus manuell festlegen.</span></p>
-        <?php if ($history):?><details><summary>Änderungsverlauf</summary><ul><?php foreach ($history as $item):?><li><?php echo esc_html(wp_date('d.m.Y H:i', (int)$item['time']) . ' — ' . $item['kind'] . ' #' . $item['from'] . ' → #' . $item['to']);?></li><?php endforeach;?></ul></details><?php endif;
+        <p class="description">Optional: eigene Motive für Karte und Profilseite. Der Fokus bestimmt, welcher Bereich beim Zuschneiden sichtbar bleibt.</p>
+        <table class="form-table feuer-mannschaft-form-table" role="presentation"><tbody>
+            <?php foreach (array('card_image' => 'Kartenbild','profile_image' => 'Profilbild') as $key => $label) : ?>
+                <?php
+                $image_id = absint($media[$key]);
+                $src      = $image_id ? wp_get_attachment_image_url($image_id, 'thumbnail') : '';
+                ?>
+                <tr>
+                    <th scope="row"><?php echo esc_html($label); ?></th>
+                    <td class="feuer-media-picker" data-feuer-media-picker>
+                        <input type="hidden" name="feuer_complete_media[<?php echo esc_attr($key); ?>]" value="<?php echo esc_attr($image_id); ?>" data-feuer-media-id>
+                        <div class="feuer-media-preview" data-feuer-media-preview><?php if ($src) : ?><img src="<?php echo esc_url($src); ?>" alt=""><?php endif; ?></div>
+                        <button type="button" class="button" data-feuer-media-select>Bild auswählen</button>
+                        <button type="button" class="button-link button-link-delete" data-feuer-media-remove <?php echo $image_id ? '' : 'hidden'; ?>>Entfernen</button>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            <tr>
+                <th scope="row">Fokus (%)</th>
+                <td>
+                    <label>Horizontal <input type="number" class="small-text" min="0" max="100" name="feuer_complete_media[x]" value="<?php echo esc_attr($media['x']); ?>"></label>
+                    &nbsp;
+                    <label>Vertikal <input type="number" class="small-text" min="0" max="100" name="feuer_complete_media[y]" value="<?php echo esc_attr($media['y']); ?>"></label>
+                    <button type="button" class="button" data-feuer-detect-face>Gesicht erkennen</button>
+                    <p class="description" data-feuer-face-status>50 / 50 = Mitte. Die Erkennung läuft lokal im Browser, falls er sie unterstützt.</p>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="feuer-complete-media-ratio">Seitenverhältnis</label></th>
+                <td><select id="feuer-complete-media-ratio" name="feuer_complete_media[ratio]"><?php foreach (array('3/4','4/5','1/1','16/9') as $ratio) : ?><option <?php selected($media['ratio'], $ratio); ?>><?php echo esc_html($ratio); ?></option><?php endforeach; ?></select></td>
+            </tr>
+        </tbody></table>
+        <?php if ($history) : ?>
+            <details><summary>Änderungsverlauf</summary><ul><?php foreach ($history as $item) : ?><li><?php echo esc_html(wp_date('d.m.Y H:i', (int) $item['time']) . ' — ' . $item['kind'] . ' #' . $item['from'] . ' → #' . $item['to']); ?></li><?php endforeach; ?></ul></details>
+        <?php endif; ?>
+        <?php
     }
 
     public function render_seo_box($post) {
-        $seo = $this->seo_data($post->ID);
-        $og_src = $seo['og_image'] ? wp_get_attachment_image_url($seo['og_image'], 'medium') : ''; ?>
-        <div class="feuer-extension-intro"><strong>Darstellung in Suchmaschinen und sozialen Netzwerken</strong><p>Leere Felder werden automatisch aus Profilname und Beschreibung erzeugt.</p></div>
-        <div class="feuer-extension-field-grid">
-            <label class="feuer-extension-field" for="feuer-complete-seo-title"><span>SEO-Titel</span><input id="feuer-complete-seo-title" class="widefat" maxlength="70" name="feuer_complete_seo[title]" value="<?php echo esc_attr($seo['title']);?>"><small>Empfohlen: höchstens 60–70 Zeichen.</small></label>
-            <label class="feuer-extension-field feuer-extension-field-full" for="feuer-complete-seo-description"><span>Meta-Beschreibung</span><textarea id="feuer-complete-seo-description" class="widefat" maxlength="180" name="feuer_complete_seo[description]" rows="3"><?php echo esc_textarea($seo['description']);?></textarea><small>Kurze Zusammenfassung für Suchergebnisse und geteilte Links.</small></label>
-            <div class="feuer-extension-field feuer-extension-field-full feuer-media-picker" data-feuer-media-picker><span>Vorschaubild beim Teilen</span><input type="hidden" name="feuer_complete_seo[og_image]" value="<?php echo esc_attr($seo['og_image']);?>" data-feuer-media-id><div class="feuer-media-preview" data-feuer-media-preview><?php if ($og_src):?><img src="<?php echo esc_url($og_src);?>" alt=""><?php endif;?></div><p><button type="button" class="button" data-feuer-media-select>Bild auswählen</button> <button type="button" class="button-link-delete" data-feuer-media-remove <?php echo $seo['og_image'] ? '' : 'hidden';?>>Entfernen</button></p><small>Optional. Ohne Auswahl wird das Profilbild verwendet.</small></div>
-            <label class="feuer-extension-check feuer-extension-field-full"><input type="checkbox" name="feuer_complete_seo[noindex]" value="1" <?php checked($seo['noindex']);?>><span><strong>Nicht in Suchmaschinen anzeigen</strong><small>Setzt <code>noindex</code> und entfernt das Profil aus der WordPress-Sitemap.</small></span></label>
-        </div><?php
+        $seo    = $this->seo_data($post->ID);
+        $og_src = $seo['og_image'] ? wp_get_attachment_image_url($seo['og_image'], 'thumbnail') : '';
+        ?>
+        <p class="description">Leere Felder werden automatisch aus Name und Beschreibung erzeugt.</p>
+        <table class="form-table feuer-mannschaft-form-table" role="presentation"><tbody>
+            <tr>
+                <th scope="row"><label for="feuer-complete-seo-title">SEO-Titel</label></th>
+                <td><input id="feuer-complete-seo-title" class="large-text" maxlength="70" name="feuer_complete_seo[title]" value="<?php echo esc_attr($seo['title']); ?>"><p class="description">Höchstens 60–70 Zeichen.</p></td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="feuer-complete-seo-description">Meta-Beschreibung</label></th>
+                <td><textarea id="feuer-complete-seo-description" class="large-text" maxlength="180" name="feuer_complete_seo[description]" rows="2"><?php echo esc_textarea($seo['description']); ?></textarea></td>
+            </tr>
+            <tr>
+                <th scope="row">Vorschaubild beim Teilen</th>
+                <td class="feuer-media-picker" data-feuer-media-picker>
+                    <input type="hidden" name="feuer_complete_seo[og_image]" value="<?php echo esc_attr($seo['og_image']); ?>" data-feuer-media-id>
+                    <div class="feuer-media-preview" data-feuer-media-preview><?php if ($og_src) : ?><img src="<?php echo esc_url($og_src); ?>" alt=""><?php endif; ?></div>
+                    <button type="button" class="button" data-feuer-media-select>Bild auswählen</button>
+                    <button type="button" class="button-link button-link-delete" data-feuer-media-remove <?php echo $seo['og_image'] ? '' : 'hidden'; ?>>Entfernen</button>
+                    <p class="description">Ohne Auswahl wird das Profilbild verwendet.</p>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row">Suchmaschinen</th>
+                <td><label><input type="checkbox" name="feuer_complete_seo[noindex]" value="1" <?php checked($seo['noindex']); ?>> Nicht in Suchmaschinen anzeigen (<code>noindex</code>, nicht in der Sitemap)</label></td>
+            </tr>
+        </tbody></table>
+        <?php
     }
 
     public function save_member_extensions($post_id, $post) {

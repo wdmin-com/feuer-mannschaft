@@ -1,4 +1,4 @@
-# Feuer-Mannschaft 2.7.19
+# Feuer-Mannschaft 2.7.20
 
 > Entwickelt von **Walter Färber** · [wdmin.com](https://wdmin.com/)
 
@@ -38,8 +38,7 @@ liegen als ZIP in `release/<version>` und als Quellstand in `Version/<version>`.
 ## Entwickler
 
 Feuer-Mannschaft wird von **Walter Färber** entwickelt und gepflegt.
-Website, Updates und Dokumentation: [wdmin.com](https://wdmin.com/) ·
-[wdmin.com/plugins/feuer-mannschaft](https://wdmin.com/plugins/feuer-mannschaft/)
+Website, Updates und Dokumentation: [wdmin.com](https://wdmin.com/)
 
 ## Lizenz
 

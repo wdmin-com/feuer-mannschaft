@@ -295,6 +295,7 @@ final class Feuer_Mannschaft_Deletion_Report {
             'qualification_expiries' => 'Gültigkeitsdaten von Qualifikationen',
             'job_title'              => 'Beruf',
             'entry_date'             => 'Eintrittsjahr',
+            'exit_year'              => 'Endjahr',
         );
         foreach ($fields as $key => $label) {
             $count = $filled(maybe_unserialize($meta($prefix . $key)));

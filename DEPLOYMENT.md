@@ -14,7 +14,7 @@ Die empfohlene Trennung ist:
 
 Der Update-Endpunkt ist aktuell fest auf diese Basis-URL vorbereitet:
 
-- `https://wdmin.com/plugins/feuer-mannschaft/`
+- `https://wdmin.com/projekt/plugins/feuer-mannschaft/`
 
 Auf dem Webserver sollten dort mindestens diese Dateien liegen:
 
@@ -64,7 +64,7 @@ powershell.exe -ExecutionPolicy Bypass -File .\tools\build-plugin-docs.ps1
 powershell.exe -ExecutionPolicy Bypass -File .\tools\build-release-package.ps1 -Version 2.3.62
 ```
 
-7. Diese Dateien auf `wdmin.com/plugins/feuer-mannschaft/` hochladen:
+7. Diese Dateien auf `wdmin.com/projekt/plugins/feuer-mannschaft/` hochladen:
    - `index.php`
    - `release/2.3.62/feuer-mannschaft.zip`
    - `release/latest/feuer-mannschaft.zip`
@@ -75,7 +75,14 @@ powershell.exe -ExecutionPolicy Bypass -File .\tools\build-release-package.ps1 -
    - `https://walterfaerber.eu/plugins/feuer-mannschaft/update.json`
    - `https://walterfaerber.eu/plugins/feuer-mannschaft/feuer-mannschaft.zip`
 
-   Dafür entweder die Dateien aus `release/legacy/` dort ablegen oder einen Redirect auf `https://wdmin.com/plugins/feuer-mannschaft/update.json` und `https://wdmin.com/plugins/feuer-mannschaft/release/latest/feuer-mannschaft.zip` setzen.
+   Dafür entweder die Dateien aus `release/legacy/` dort ablegen oder einen Redirect auf `https://wdmin.com/projekt/plugins/feuer-mannschaft/update.json` und `https://wdmin.com/projekt/plugins/feuer-mannschaft/release/latest/feuer-mannschaft.zip` setzen.
+
+8a. Umzug Dezember 2026: Bisher installierte Versionen (bis 2.7.19) fragen noch
+    `https://wdmin.com/plugins/feuer-mannschaft/update.json` ab und laden
+    `https://wdmin.com/plugins/feuer-mannschaft/release/latest/feuer-mannschaft.zip`.
+    Bis alle Websites aktualisiert sind, dort entweder dieselben Dateien ablegen
+    oder beide Adressen per Redirect (301) auf den neuen Ordner
+    `wdmin.com/projekt/plugins/feuer-mannschaft/` umleiten.
 
 9. Danach in einer WordPress-Testinstallation `Dashboard -> Aktualisierungen` oder `Plugins` aufrufen und prüfen, ob das Update angeboten wird.
 

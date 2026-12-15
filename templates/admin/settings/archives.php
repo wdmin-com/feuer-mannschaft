@@ -11,7 +11,7 @@ if (! defined('ABSPATH')) {
 }
 ?>
 <div class="feuer-mannschaft-settings-section">
-    <h2 class="feuer-admin-icon-heading"><span class="dashicons dashicons-archive feuer-admin-section-icon" aria-hidden="true"></span>Datenarchiv</h2>
+    <h2 class="feuer-admin-icon-heading">Datenarchiv</h2>
     <p>Hier können Sie pluginbezogene Daten sichern und wiederherstellen. Gesichert werden Einstellungen, Teilnehmer, Galerie-Dateien, Erwähnungs-Verknüpfungen und Protokolle. Wiederherstellen lässt sich das ganze Archiv oder – über „Vorschau / Profile wählen“ – jedes Profil einzeln.</p>
 
     <?php
@@ -21,7 +21,7 @@ if (! defined('ABSPATH')) {
     $fm_intervals     = array(1 => 'Täglich', 7 => 'Wöchentlich', 14 => 'Alle 14 Tage', 30 => 'Monatlich (alle 30 Tage)');
     ?>
     <div class="feuer-mannschaft-auto-backup">
-        <h3 class="feuer-admin-icon-heading"><span class="dashicons dashicons-backup feuer-admin-section-icon" aria-hidden="true"></span>Automatische Sicherung</h3>
+        <h3 class="feuer-admin-icon-heading">Automatische Sicherung</h3>
         <p class="feuer-mannschaft-auto-backup-status">
             <?php if (empty($fm_auto_settings['enabled'])) : ?>
                 <span class="feuer-mannschaft-badge is-warning">Ausgeschaltet</span>

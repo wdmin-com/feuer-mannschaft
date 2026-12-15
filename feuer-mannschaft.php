@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name: Feuer-Mannschaft
- * Plugin URI: https://wdmin.com/plugins/feuer-mannschaft/
+ * Plugin URI: https://wdmin.com/
  * Description: Mannschaft verwaltet Teilnehmerprofile als eigenen WordPress-Inhaltstyp mit Fotoverwaltung, Kategorien, Archivstatus und Frontend-Ausgabe.
- * Version: 2.7.19
+ * Version: 2.7.20
  * Author: Walter Färber
  * Author URI: https://wdmin.com/
  * License: Proprietär – nur mit persönlicher Genehmigung
@@ -15,18 +15,18 @@
  *
  * @package Feuer_Mannschaft
  * @author  Walter Färber <https://wdmin.com>
- * @link    https://wdmin.com/plugins/feuer-mannschaft/
+ * @link    https://wdmin.com/
  */
 
 if (! defined('ABSPATH')) {
     exit;
 }
 
-define('FEUER_MANNSCHAFT_VERSION', '2.7.19');
+define('FEUER_MANNSCHAFT_VERSION', '2.7.20');
 define('FEUER_MANNSCHAFT_PLUGIN_FILE', __FILE__);
 define('FEUER_MANNSCHAFT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('FEUER_MANNSCHAFT_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('FEUER_MANNSCHAFT_UPDATE_BASE_URL', 'https://wdmin.com/plugins/feuer-mannschaft/');
+define('FEUER_MANNSCHAFT_UPDATE_BASE_URL', 'https://wdmin.com/projekt/plugins/feuer-mannschaft/');
 define('FEUER_MANNSCHAFT_UPDATE_METADATA_URL', FEUER_MANNSCHAFT_UPDATE_BASE_URL . 'update.json');
 define('FEUER_MANNSCHAFT_UPDATE_PACKAGE_URL', FEUER_MANNSCHAFT_UPDATE_BASE_URL . 'release/latest/feuer-mannschaft.zip');
 function feuer_mannschaft_is_supported_php() {

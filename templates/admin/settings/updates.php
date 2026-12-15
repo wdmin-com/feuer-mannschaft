@@ -13,12 +13,11 @@ if (! defined('ABSPATH')) {
 $update_status = isset($update_status) && is_array($update_status) ? $update_status : array();
 $remote_version = isset($update_status['remote_version']) ? (string) $update_status['remote_version'] : '';
 $installed_version = isset($update_status['installed_version']) ? (string) $update_status['installed_version'] : FEUER_MANNSCHAFT_VERSION;
-$package_url = isset($update_status['package_url']) ? (string) $update_status['package_url'] : '';
 $has_update = ! empty($update_status['has_update']);
 ?>
 <div class="feuer-mannschaft-settings-section">
-    <h2 class="feuer-admin-icon-heading"><span class="dashicons dashicons-update feuer-admin-section-icon" aria-hidden="true"></span>Plugin-Updates</h2>
-    <p>Hier kann die Update-Prüfung manuell gestartet werden. Dabei wird der Cache gelöscht und <code>update.json</code> auf <code>wdmin.com</code> neu abgefragt.</p>
+    <h2 class="feuer-admin-icon-heading">Plugin-Updates</h2>
+    <p>Hier kann die Update-Prüfung manuell gestartet werden. Dabei wird der Cache gelöscht und der Update-Server auf wdmin.com neu abgefragt.</p>
     <p>Automatische Hintergrund-Updates können hier für dieses Plugin gezielt ein- oder ausgeschaltet werden. Bei Serverproblemen mit Dateibesitzern sollte diese Option deaktiviert bleiben.</p>
 
     <form method="post" action="options.php" class="feuer-mannschaft-update-settings-form">
@@ -63,12 +62,10 @@ $has_update = ! empty($update_status['has_update']);
                     <?php endif; ?>
                 </td>
             </tr>
-            <?php if ($package_url !== '') : ?>
-                <tr>
-                    <th scope="row">Download-Paket</th>
-                    <td><a href="<?php echo esc_url($package_url); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html($package_url); ?></a></td>
-                </tr>
-            <?php endif; ?>
+            <tr>
+                <th scope="row">Update-Server</th>
+                <td>wdmin.com</td>
+            </tr>
         </tbody>
     </table>
 
