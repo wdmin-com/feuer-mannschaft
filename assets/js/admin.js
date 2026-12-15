@@ -1,3 +1,4 @@
+/*! Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com */
 function initFeuerMannschaftAdmin() {
     var adminData = window.feuerMannschaftAdminData || {};
     var profileWizard = document.querySelector('[data-profile-wizard]');
@@ -784,7 +785,7 @@ function initFeuerMannschaftAdmin() {
 
             var text = document.createElement('p');
             text.className = 'description';
-            text.textContent = defaultImageTexts.emptyNotice || 'Noch kein Standardfoto ausgewaehlt.';
+            text.textContent = defaultImageTexts.emptyNotice || 'Noch kein Standardfoto ausgewählt.';
             defaultImagePreview.appendChild(text);
         };
 
@@ -826,7 +827,7 @@ function initFeuerMannschaftAdmin() {
             if (defaultImageSelect) {
                 defaultImageSelect.textContent = hasImage
                     ? (defaultImageTexts.replaceLabel || 'Standardfoto ersetzen')
-                    : (defaultImageTexts.chooseLabel || 'Standardfoto auswaehlen');
+                    : (defaultImageTexts.chooseLabel || 'Standardfoto auswählen');
             }
 
             if (defaultImageRemove) {
@@ -838,7 +839,7 @@ function initFeuerMannschaftAdmin() {
             defaultImageSelect.addEventListener('click', function () {
                 if (!mediaFrame) {
                     mediaFrame = wp.media({
-                        title: defaultImageTexts.frameTitle || 'Standardfoto auswaehlen',
+                        title: defaultImageTexts.frameTitle || 'Standardfoto auswählen',
                         button: {
                             text: defaultImageTexts.frameButton || 'Dieses Foto verwenden'
                         },

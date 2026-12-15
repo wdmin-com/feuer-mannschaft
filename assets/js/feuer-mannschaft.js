@@ -1,3 +1,4 @@
+/*! Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com */
 document.addEventListener('DOMContentLoaded', function () {
     var singlePage = document.querySelector('.feuer-mannschaft-single-page');
     var runtimeData = typeof feuerMannschaftData !== 'undefined' ? feuerMannschaftData : {};

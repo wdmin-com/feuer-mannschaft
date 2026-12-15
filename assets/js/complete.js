@@ -1,3 +1,4 @@
+/*! Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com */
 (function () {
     'use strict';
     function esc(value) {

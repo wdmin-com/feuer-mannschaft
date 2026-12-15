@@ -1,4 +1,10 @@
 <?php
+/**
+ * Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com
+ *
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
+ */
 
 if (! defined('ABSPATH')) {
     exit;
@@ -9,6 +15,26 @@ class Feuer_Mannschaft_Backup_Manager {
     const MAX_ARCHIVE_FILE_COUNT = 5000;
     const MAX_ARCHIVE_UNCOMPRESSED_BYTES = 268435456;
     const ARCHIVE_TOKEN_LENGTH = 16;
+
+    /** Automatic backups: settings, last-run state, WP-Cron hook and run lock. */
+    const AUTO_OPTION       = 'feuer_mannschaft_auto_backup';
+    const AUTO_STATE_OPTION = 'feuer_mannschaft_auto_backup_state';
+    const AUTO_HOOK         = 'feuer_mannschaft_auto_backup';
+    const AUTO_LOCK         = 'feuer_mannschaft_auto_backup_lock';
+    const AUTO_INTERVALS    = array(1, 7, 14, 30);
+    const AUTO_KEEP_MIN     = 1;
+    const AUTO_KEEP_MAX     = 50;
+    /** Safety archives written before every restore that are kept. */
+    const SAFETY_KEEP       = 5;
+    /** Archive file name prefix per archive type. */
+    const ARCHIVE_PREFIXES  = array(
+        'auto'   => 'feuer-mannschaft-auto-',
+        'safety' => 'feuer-mannschaft-safety-',
+        'upload' => 'feuer-mannschaft-upload-',
+        'manual' => 'feuer-mannschaft-backup-',
+    );
+    const RESTORE_COMPONENTS        = array('members', 'gallery', 'private_documents', 'mentions', 'settings', 'logs');
+    const MEMBER_RESTORE_COMPONENTS = array('members', 'gallery', 'private_documents', 'mentions');
 
     private $logger;
 
@@ -23,6 +49,267 @@ class Feuer_Mannschaft_Backup_Manager {
         add_action('admin_post_feuer_mannschaft_download_backup', array($this, 'handle_download_request'));
         add_action('admin_post_feuer_mannschaft_restore_backup', array($this, 'handle_restore_request'));
         add_action('admin_post_feuer_mannschaft_upload_backup', array($this, 'handle_upload_request'));
+        add_action('admin_post_feuer_mannschaft_save_auto_backup', array($this, 'handle_save_auto_backup_request'));
+        add_action('admin_init', array($this, 'schedule_auto_backup'));
+        add_action(self::AUTO_HOOK, array($this, 'run_auto_backup'));
+    }
+
+    /**
+     * Auto-backup settings with defaults: weekly, keep the last 8 automatic archives.
+     *
+     * @return array{enabled: bool, interval_days: int, keep: int}
+     */
+    public function get_auto_backup_settings() {
+        $stored = get_option(self::AUTO_OPTION, array());
+
+        return self::normalize_auto_backup_settings(is_array($stored) ? $stored : array());
+    }
+
+    /**
+     * @param array<string, mixed> $raw
+     * @return array{enabled: bool, interval_days: int, keep: int}
+     */
+    public static function normalize_auto_backup_settings($raw) {
+        $interval = isset($raw['interval_days']) ? absint($raw['interval_days']) : 7;
+        $keep     = isset($raw['keep']) ? absint($raw['keep']) : 8;
+
+        return array(
+            'enabled'       => ! array_key_exists('enabled', $raw) || ! empty($raw['enabled']),
+            'interval_days' => in_array($interval, self::AUTO_INTERVALS, true) ? $interval : 7,
+            'keep'          => max(self::AUTO_KEEP_MIN, min(self::AUTO_KEEP_MAX, $keep ? $keep : 8)),
+        );
+    }
+
+    /**
+     * Status data for the archive screen.
+     *
+     * @return array<string, mixed>
+     */
+    public function get_auto_backup_overview() {
+        $settings = $this->get_auto_backup_settings();
+        $state    = get_option(self::AUTO_STATE_OPTION, array());
+        $state    = is_array($state) ? $state : array();
+        $last     = isset($state['last_success']) ? (int) $state['last_success'] : 0;
+        $next_run = (int) wp_next_scheduled(self::AUTO_HOOK);
+        $due      = $last ? $last + $settings['interval_days'] * DAY_IN_SECONDS : 0;
+
+        return array(
+            'settings'       => $settings,
+            'last_success'   => $last,
+            'last_archive'   => isset($state['last_archive']) ? (string) $state['last_archive'] : '',
+            'last_error'     => isset($state['last_error']) ? (string) $state['last_error'] : '',
+            'last_error_at'  => isset($state['last_error_at']) ? (int) $state['last_error_at'] : 0,
+            'next_check'     => $next_run,
+            'next_due'       => $due,
+            'overdue'        => $settings['enabled'] && $last > 0 && time() > $last + 2 * $settings['interval_days'] * DAY_IN_SECONDS,
+            'cron_disabled'  => defined('DISABLE_WP_CRON') && DISABLE_WP_CRON,
+        );
+    }
+
+    /** Keeps the daily WP-Cron check scheduled while automatic backups are on. */
+    public function schedule_auto_backup() {
+        $settings  = $this->get_auto_backup_settings();
+        $scheduled = wp_next_scheduled(self::AUTO_HOOK);
+
+        if ($settings['enabled'] && ! $scheduled) {
+            wp_schedule_event(time() + HOUR_IN_SECONDS, 'daily', self::AUTO_HOOK);
+        } elseif (! $settings['enabled'] && $scheduled) {
+            wp_clear_scheduled_hook(self::AUTO_HOOK);
+        }
+    }
+
+    /**
+     * Daily cron callback: creates an automatic archive once the interval has passed
+     * and removes automatic archives beyond the configured number.
+     *
+     * @param bool $force Run regardless of the interval (used by "Jetzt sichern").
+     * @return string Archive name, or '' when nothing was created.
+     */
+    public function run_auto_backup($force = false) {
+        $settings = $this->get_auto_backup_settings();
+
+        if (! $force && ! $settings['enabled']) {
+            return '';
+        }
+
+        $state = get_option(self::AUTO_STATE_OPTION, array());
+        $state = is_array($state) ? $state : array();
+        $last  = isset($state['last_success']) ? (int) $state['last_success'] : 0;
+
+        // One hour of tolerance so a daily cron drifting by a few minutes does not skip a day.
+        if (! $force && $last > 0 && time() - $last < $settings['interval_days'] * DAY_IN_SECONDS - HOUR_IN_SECONDS) {
+            return '';
+        }
+
+        if (get_transient(self::AUTO_LOCK)) {
+            return '';
+        }
+
+        set_transient(self::AUTO_LOCK, time(), 30 * MINUTE_IN_SECONDS);
+
+        if (function_exists('wp_raise_memory_limit')) {
+            wp_raise_memory_limit('admin');
+        }
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(0); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+        }
+
+        try {
+            $archive_name = $this->create_archive('auto');
+            $state['last_success'] = time();
+            $state['last_archive'] = $archive_name;
+            unset($state['last_error'], $state['last_error_at']);
+            update_option(self::AUTO_STATE_OPTION, $state, false);
+            $this->prune_archives('auto', $settings['keep']);
+
+            return $archive_name;
+        } catch (Exception $exception) {
+            $state['last_error']    = $exception->getMessage();
+            $state['last_error_at'] = time();
+            update_option(self::AUTO_STATE_OPTION, $state, false);
+
+            if ($this->logger instanceof Feuer_Mannschaft_Logger) {
+                $this->logger->log(
+                    'backup_auto_failed',
+                    'backup',
+                    0,
+                    '',
+                    array(
+                        array(
+                            'message' => sprintf(__('Automatische Sicherung fehlgeschlagen: %s', 'feuer-mannschaft'), $exception->getMessage()),
+                        ),
+                    )
+                );
+            }
+
+            return '';
+        } finally {
+            delete_transient(self::AUTO_LOCK);
+        }
+    }
+
+    public function handle_save_auto_backup_request() {
+        $this->verify_manage_options_request('feuer_mannschaft_save_auto_backup');
+
+        $settings = self::normalize_auto_backup_settings(
+            array(
+                'enabled'       => ! empty($_POST['auto_backup_enabled']),
+                'interval_days' => isset($_POST['auto_backup_interval']) ? absint(wp_unslash($_POST['auto_backup_interval'])) : 7,
+                'keep'          => isset($_POST['auto_backup_keep']) ? absint(wp_unslash($_POST['auto_backup_keep'])) : 8,
+            )
+        );
+
+        update_option(self::AUTO_OPTION, $settings, true);
+        wp_clear_scheduled_hook(self::AUTO_HOOK);
+        $this->schedule_auto_backup();
+
+        if (! empty($_POST['auto_backup_run_now'])) {
+            $archive_name = $this->run_auto_backup(true);
+            $overview     = $this->get_auto_backup_overview();
+
+            if ('' === $archive_name) {
+                $this->redirect_with_notice(
+                    array(
+                        'feuer_mannschaft_settings_notice'  => 'backup_failed',
+                        'feuer_mannschaft_settings_message' => rawurlencode('' !== $overview['last_error'] ? $overview['last_error'] : __('Eine Sicherung läuft bereits. Bitte versuchen Sie es in einigen Minuten erneut.', 'feuer-mannschaft')),
+                    )
+                );
+            }
+
+            $this->redirect_with_notice(
+                array(
+                    'feuer_mannschaft_settings_notice' => 'backup_created',
+                    'archive'                          => rawurlencode($archive_name),
+                )
+            );
+        }
+
+        $this->redirect_with_notice(array('feuer_mannschaft_settings_notice' => 'auto_backup_saved'));
+    }
+
+    /**
+     * Archive type from its file name: auto, safety, upload or manual.
+     */
+    public static function get_archive_type($filename) {
+        $filename = (string) $filename;
+
+        foreach (self::ARCHIVE_PREFIXES as $type => $prefix) {
+            if (0 === strpos($filename, $prefix)) {
+                return $type;
+            }
+        }
+
+        return 'manual';
+    }
+
+    public static function get_archive_type_label($type) {
+        $labels = array(
+            'auto'   => 'Automatisch',
+            'safety' => 'Sicherheitsarchiv',
+            'upload' => 'Hochgeladen',
+            'manual' => 'Manuell',
+        );
+
+        return isset($labels[$type]) ? $labels[$type] : $labels['manual'];
+    }
+
+    /**
+     * Names of archives of one type that exceed the number to keep (newest first input).
+     *
+     * @param array<int, array<string, mixed>> $archives Archives sorted newest first.
+     * @return string[]
+     */
+    public static function select_archives_to_prune($archives, $type, $keep) {
+        $keep    = max(1, (int) $keep);
+        $matched = 0;
+        $prune   = array();
+
+        foreach ($archives as $archive) {
+            if (empty($archive['name']) || self::get_archive_type($archive['name']) !== $type) {
+                continue;
+            }
+
+            $matched++;
+
+            if ($matched > $keep) {
+                $prune[] = (string) $archive['name'];
+            }
+        }
+
+        return $prune;
+    }
+
+    /** Deletes the oldest archives of one type beyond $keep. Manual and uploaded archives are never pruned. */
+    public function prune_archives($type, $keep) {
+        if (! in_array($type, array('auto', 'safety'), true)) {
+            return 0;
+        }
+
+        $deleted = 0;
+
+        foreach (self::select_archives_to_prune($this->get_archives(), $type, $keep) as $name) {
+            $path = $this->get_archive_path($name);
+
+            if ($path && unlink($path)) {
+                $deleted++;
+            }
+        }
+
+        if ($deleted > 0 && $this->logger instanceof Feuer_Mannschaft_Logger) {
+            $this->logger->log(
+                'backup_pruned',
+                'backup',
+                0,
+                self::get_archive_type_label($type),
+                array(
+                    array(
+                        'message' => sprintf(__('%1$d ältere Archive (%2$s) wurden automatisch entfernt.', 'feuer-mannschaft'), $deleted, self::get_archive_type_label($type)),
+                    ),
+                )
+            );
+        }
+
+        return $deleted;
     }
 
     public function ensure_storage($force = false) {
@@ -71,13 +358,23 @@ class Feuer_Mannschaft_Backup_Manager {
             return array();
         }
 
-        rsort($files, SORT_NATURAL);
+        // Newest first by modification time: name order mixes archive types.
+        usort(
+            $files,
+            static function ($a, $b) {
+                $diff = (int) filemtime($b) - (int) filemtime($a);
+                return 0 !== $diff ? $diff : strnatcmp($b, $a);
+            }
+        );
 
         $archives = array();
 
         foreach ($files as $file) {
+            $type = self::get_archive_type(wp_basename($file));
             $archives[] = array(
                 'name'         => wp_basename($file),
+                'type'         => $type,
+                'type_label'   => self::get_archive_type_label($type),
                 'size'         => size_format((int) filesize($file), 2),
                 'size_bytes'   => (int) filesize($file),
                 'modified'     => filemtime($file),
@@ -113,7 +410,7 @@ class Feuer_Mannschaft_Backup_Manager {
     public function handle_delete_request() {
         $this->verify_manage_options_request('feuer_mannschaft_delete_backup');
 
-        $filename = isset($_REQUEST['archive']) ? wp_unslash($_REQUEST['archive']) : '';
+        $filename = isset($_REQUEST['archive']) && is_string($_REQUEST['archive']) ? wp_unslash($_REQUEST['archive']) : '';
         $path     = $this->get_archive_path($filename);
 
         if (! $path) {
@@ -146,7 +443,7 @@ class Feuer_Mannschaft_Backup_Manager {
     public function handle_download_request() {
         $this->verify_manage_options_request('feuer_mannschaft_download_backup');
 
-        $filename = isset($_GET['archive']) ? wp_unslash($_GET['archive']) : '';
+        $filename = isset($_GET['archive']) && is_string($_GET['archive']) ? wp_unslash($_GET['archive']) : '';
         $path     = $this->get_archive_path($filename);
 
         if (! $path) {
@@ -257,45 +554,60 @@ class Feuer_Mannschaft_Backup_Manager {
     public function handle_restore_request() {
         $this->verify_manage_options_request('feuer_mannschaft_restore_backup');
 
-        $filename = isset($_REQUEST['archive']) ? wp_unslash($_REQUEST['archive']) : '';
+        $filename = isset($_REQUEST['archive']) && is_string($_REQUEST['archive']) ? wp_unslash($_REQUEST['archive']) : '';
         $path     = $this->get_archive_path($filename);
 
         if (! $path) {
             $this->redirect_with_notice(array('feuer_mannschaft_settings_notice' => 'backup_missing'));
         }
 
+        // Single-profile restore: only the selected profiles, never settings or the log.
+        $member_ids = isset($_POST['members']) ? array_values(array_unique(array_filter(array_map('absint', (array) wp_unslash($_POST['members']))))) : array();
+        $is_member_restore = isset($_POST['restore_mode']) && 'members' === sanitize_key(wp_unslash($_POST['restore_mode']));
+        $allowed_components = $is_member_restore ? self::MEMBER_RESTORE_COMPONENTS : self::RESTORE_COMPONENTS;
+
         try {
-            $this->validate_archive_file($path);
-            $safety_archive = $this->create_archive();
+            if ($is_member_restore && empty($member_ids)) {
+                throw new Exception(__('Wählen Sie mindestens ein Profil für die Wiederherstellung aus.', 'feuer-mannschaft'));
+            }
+
             $components = isset($_POST['components'])
-                ? array_values(array_intersect(array_map('sanitize_key', (array) wp_unslash($_POST['components'])), array('members', 'gallery', 'private_documents', 'mentions', 'settings', 'logs')))
-                : array('members', 'gallery', 'private_documents', 'mentions', 'settings', 'logs');
+                ? array_values(array_intersect(array_map('sanitize_key', (array) wp_unslash($_POST['components'])), $allowed_components))
+                : $allowed_components;
             if (empty($components)) {
                 throw new Exception(__('Wählen Sie mindestens einen Datenbereich für die Wiederherstellung aus.', 'feuer-mannschaft'));
             }
 
-            $summary = $this->restore_archive($path, $components);
+            $this->validate_archive_file($path);
+            $safety_archive = $this->create_archive('safety');
+            $summary = $this->restore_archive($path, $components, $is_member_restore ? $member_ids : array());
+            $this->prune_archives('safety', self::SAFETY_KEEP);
 
             if ($this->logger instanceof Feuer_Mannschaft_Logger) {
-                $this->logger->log(
-                    'backup_restored',
-                    'backup',
-                    0,
-                    wp_basename($path),
+                $details = array(
                     array(
-                        array(
-                            'message' => sprintf(
+                        'message' => $is_member_restore
+                            ? sprintf(
+                                __('Einzelne Profile wiederhergestellt: %1$d von %2$d ausgewählten (%3$s).', 'feuer-mannschaft'),
+                                (int) $summary['members_touched'],
+                                count($member_ids),
+                                implode(', ', $summary['member_titles'])
+                            )
+                            : sprintf(
                                 __('Wiederhergestellt: %1$d Teilnehmer, %2$d Verknüpfungen, %3$d Logeinträge.', 'feuer-mannschaft'),
                                 (int) $summary['members'],
                                 (int) $summary['mentions'],
                                 (int) $summary['logs']
                             ),
-                        ),
-                        array(
-                            'message' => sprintf(__('Sicherungsarchiv vor Wiederherstellung: %s', 'feuer-mannschaft'), $safety_archive),
-                        ),
-                    )
+                    ),
+                    array(
+                        'message' => sprintf(__('Bereiche: %s', 'feuer-mannschaft'), implode(', ', $components)),
+                    ),
+                    array(
+                        'message' => sprintf(__('Sicherungsarchiv vor Wiederherstellung: %s', 'feuer-mannschaft'), $safety_archive),
+                    ),
                 );
+                $this->logger->log('backup_restored', 'backup', 0, wp_basename($path), $details);
             }
 
             if (! empty($summary['failed_members']) || ! empty($summary['unmatched_members'])) {
@@ -305,8 +617,23 @@ class Feuer_Mannschaft_Backup_Manager {
                         'feuer_mannschaft_settings_message' => rawurlencode(
                             sprintf(
                                 __('Teilweise wiederhergestellt: %1$d Profile importiert, %2$d Profile fehlgeschlagen oder nicht zugeordnet. Das Sicherheitsarchiv wurde erstellt.', 'feuer-mannschaft'),
-                                (int) $summary['members'],
+                                (int) $summary['members_touched'],
                                 (int) $summary['failed_members'] + (int) $summary['unmatched_members']
+                            )
+                        ),
+                    )
+                );
+            }
+
+            if ($is_member_restore) {
+                $this->redirect_with_notice(
+                    array(
+                        'feuer_mannschaft_settings_notice'  => 'backup_restored_members',
+                        'feuer_mannschaft_settings_message' => rawurlencode(
+                            sprintf(
+                                __('%1$d Profil(e) aus dem Archiv wiederhergestellt: %2$s. Vorher wurde ein Sicherheitsarchiv erstellt.', 'feuer-mannschaft'),
+                                (int) $summary['members_touched'],
+                                implode(', ', $summary['member_titles'])
                             )
                         ),
                     )
@@ -324,8 +651,13 @@ class Feuer_Mannschaft_Backup_Manager {
         }
     }
 
-    public function create_archive() {
-        $this->ensure_storage();
+    /**
+     * @param string $type manual, auto or safety: decides the file name prefix.
+     */
+    public function create_archive($type = 'manual') {
+        // Forced: automatic backups run from WP-Cron, outside wp-admin.
+        $this->ensure_storage(true);
+        $type = in_array($type, array('manual', 'auto', 'safety'), true) ? $type : 'manual';
 
         $temp_directory = $this->create_temp_directory();
         $files_directory = trailingslashit($temp_directory) . 'files';
@@ -345,7 +677,7 @@ class Feuer_Mannschaft_Backup_Manager {
 
             require_once ABSPATH . 'wp-admin/includes/class-pclzip.php';
 
-            $archive_name = 'feuer-mannschaft-backup-' . gmdate('Ymd-His') . '-' . $this->generate_archive_token() . '.zip';
+            $archive_name = self::ARCHIVE_PREFIXES[$type] . gmdate('Ymd-His') . '-' . $this->generate_archive_token() . '.zip';
             $archive_path = trailingslashit($this->get_backup_dir()) . $archive_name;
             $archive      = new PclZip($archive_path);
             $result       = $archive->create($temp_directory, PCLZIP_OPT_REMOVE_PATH, $temp_directory);
@@ -362,7 +694,7 @@ class Feuer_Mannschaft_Backup_Manager {
                     $archive_name,
                     array(
                         array(
-                            'message' => __('Archiv der Plugin-Daten wurde erstellt.', 'feuer-mannschaft'),
+                            'message' => sprintf(__('Archiv der Plugin-Daten wurde erstellt (%s).', 'feuer-mannschaft'), self::get_archive_type_label($type)),
                         ),
                     )
                 );
@@ -398,10 +730,28 @@ class Feuer_Mannschaft_Backup_Manager {
 
             $photos = 0;
             $private_documents = 0;
+            $member_list = array();
             foreach (isset($manifest['members']) && is_array($manifest['members']) ? $manifest['members'] : array() as $member) {
-                $photos += isset($member['gallery']) && is_array($member['gallery']) ? count($member['gallery']) : 0;
-                $private_documents += isset($member['private_documents']) && is_array($member['private_documents']) ? count($member['private_documents']) : 0;
+                $member_photos = isset($member['gallery']) && is_array($member['gallery']) ? count($member['gallery']) : 0;
+                $member_documents = isset($member['private_documents']) && is_array($member['private_documents']) ? count($member['private_documents']) : 0;
+                $photos += $member_photos;
+                $private_documents += $member_documents;
+                $existing_id = $this->find_existing_member_id($member['post']);
+                $member_list[] = array(
+                    'old_id'      => (int) $member['old_id'],
+                    'title'       => isset($member['post']['post_title']) ? sanitize_text_field((string) $member['post']['post_title']) : '',
+                    'status'      => isset($member['post']['post_status']) ? sanitize_key((string) $member['post']['post_status']) : '',
+                    'photos'      => $member_photos,
+                    'documents'   => $member_documents,
+                    'existing_id' => (int) $existing_id,
+                );
             }
+            usort(
+                $member_list,
+                static function ($a, $b) {
+                    return strnatcasecmp($a['title'], $b['title']);
+                }
+            );
 
             return array(
                 'name'     => wp_basename($archive_path),
@@ -411,6 +761,8 @@ class Feuer_Mannschaft_Backup_Manager {
                 'mentions' => isset($manifest['mentions']) && is_array($manifest['mentions']) ? count($manifest['mentions']) : 0,
                 'logs'     => isset($manifest['logs']) && is_array($manifest['logs']) ? count($manifest['logs']) : 0,
                 'settings' => ! empty($manifest['settings']) && is_array($manifest['settings']),
+                'generated_at' => isset($manifest['generated_at']) ? sanitize_text_field((string) $manifest['generated_at']) : '',
+                'member_list'  => $member_list,
             );
         } catch (Exception $exception) {
             return array('error' => $exception->getMessage());
@@ -421,8 +773,17 @@ class Feuer_Mannschaft_Backup_Manager {
         }
     }
 
-    public function restore_archive($archive_path, $components = array('members', 'gallery', 'private_documents', 'mentions', 'settings', 'logs')) {
-        $components = array_values(array_intersect(array_map('sanitize_key', (array) $components), array('members', 'gallery', 'private_documents', 'mentions', 'settings', 'logs')));
+    /**
+     * @param string        $archive_path
+     * @param string[]      $components
+     * @param int[]         $member_ids   Archive IDs (old_id) of single profiles to restore. Empty: whole archive.
+     *                                    With a selection, settings and log entries are never touched and
+     *                                    mentions are merged instead of replaced.
+     */
+    public function restore_archive($archive_path, $components = self::RESTORE_COMPONENTS, $member_ids = array()) {
+        $member_ids = array_values(array_unique(array_filter(array_map('absint', (array) $member_ids))));
+        $selective  = ! empty($member_ids);
+        $components = array_values(array_intersect(array_map('sanitize_key', (array) $components), $selective ? self::MEMBER_RESTORE_COMPONENTS : self::RESTORE_COMPONENTS));
         $restore_members  = in_array('members', $components, true);
         $restore_gallery  = in_array('gallery', $components, true);
         $restore_private_documents = in_array('private_documents', $components, true);
@@ -476,6 +837,16 @@ class Feuer_Mannschaft_Backup_Manager {
             $mention_records = isset($manifest['mentions']) && is_array($manifest['mentions']) ? $manifest['mentions'] : array();
             $log_records     = isset($manifest['logs']) && is_array($manifest['logs']) ? $manifest['logs'] : array();
 
+            if ($selective) {
+                $member_records = self::filter_member_records($member_records, $member_ids);
+
+                if (empty($member_records)) {
+                    throw new Exception(__('Die ausgewählten Profile sind in diesem Archiv nicht enthalten.', 'feuer-mannschaft'));
+                }
+            }
+
+            $member_titles = array();
+
             foreach ($member_records as $member) {
                 if ($restore_members && ! $restore_private_documents && isset($member['meta']) && is_array($member['meta'])) {
                     unset($member['meta']['_feuer_mannschaft_private_documents']);
@@ -494,6 +865,7 @@ class Feuer_Mannschaft_Backup_Manager {
                 }
 
                 $member_map[(int) $member['old_id']] = (int) $new_member_id;
+                $member_titles[] = isset($member['post']['post_title']) ? sanitize_text_field((string) $member['post']['post_title']) : '#' . (int) $new_member_id;
                 if ($restore_members) {
                     $member_count++;
                 }
@@ -513,12 +885,12 @@ class Feuer_Mannschaft_Backup_Manager {
             }
 
             foreach ($restore_mentions ? $mention_records : array() as $mention_record) {
-                if ($this->restore_mention_record($mention_record, $member_map)) {
+                if ($this->restore_mention_record($mention_record, $member_map, $selective)) {
                     $mention_count++;
                 }
             }
 
-            if ($restore_logs && $this->logger instanceof Feuer_Mannschaft_Logger && ! empty($log_records)) {
+            if (! $selective && $restore_logs && $this->logger instanceof Feuer_Mannschaft_Logger && ! empty($log_records)) {
                 foreach ($log_records as $log_record) {
                     $details = isset($log_record['details']) && is_array($log_record['details']) ? $log_record['details'] : array();
                     $this->logger->log(
@@ -534,7 +906,7 @@ class Feuer_Mannschaft_Backup_Manager {
                 }
             }
 
-            if ($restore_settings && is_array($restored_settings)) {
+            if (! $selective && $restore_settings && is_array($restored_settings)) {
                 update_option(Feuer_Mannschaft_Plugin::OPTION_KEY, $restored_settings, false);
             }
 
@@ -544,6 +916,8 @@ class Feuer_Mannschaft_Backup_Manager {
 
             return array(
                 'members'        => $member_count,
+                'members_touched' => count($member_map),
+                'member_titles'  => $member_titles,
                 'failed_members' => $failed_member_count,
                 'unmatched_members' => $unmatched_member_count,
                 'mentions'       => $mention_count,
@@ -552,6 +926,50 @@ class Feuer_Mannschaft_Backup_Manager {
         } finally {
             $this->delete_directory($temp_directory);
         }
+    }
+
+    /**
+     * Keeps only the archive member records whose old_id is selected.
+     *
+     * @param array<int, mixed> $member_records
+     * @param int[]             $member_ids
+     * @return array<int, array<string, mixed>>
+     */
+    public static function filter_member_records($member_records, $member_ids) {
+        $member_ids = array_map('absint', (array) $member_ids);
+        $filtered   = array();
+
+        foreach ((array) $member_records as $member) {
+            if (is_array($member) && isset($member['old_id']) && in_array(absint($member['old_id']), $member_ids, true)) {
+                $filtered[] = $member;
+            }
+        }
+
+        return $filtered;
+    }
+
+    /**
+     * New list of mentioned member IDs for a post.
+     * Replace mode (whole archive): exactly the archived mentions that could be mapped.
+     * Merge mode (single profiles): current mentions stay; mapped archived ones are added.
+     *
+     * @param string[]       $current      Member IDs stored on the post now.
+     * @param array<int,int> $archived_ids Old member IDs from the archive record.
+     * @param array<int,int> $member_map   Old ID => new ID of restored members.
+     * @return string[]
+     */
+    public static function merge_mention_ids($current, $archived_ids, $member_map, $merge) {
+        $new_ids = $merge ? array_map('strval', array_filter(array_map('absint', (array) $current))) : array();
+
+        foreach ((array) $archived_ids as $old_member_id) {
+            $old_member_id = absint($old_member_id);
+
+            if (! empty($member_map[$old_member_id])) {
+                $new_ids[] = (string) $member_map[$old_member_id];
+            }
+        }
+
+        return array_values(array_unique(array_filter($new_ids)));
     }
 
     private function build_manifest($files_directory) {
@@ -977,7 +1395,7 @@ class Feuer_Mannschaft_Backup_Manager {
         $this->sync_member_default_thumbnail($member_id);
     }
 
-    private function restore_mention_record($record, $member_map) {
+    private function restore_mention_record($record, $member_map, $merge = false) {
         if (empty($record['post_type']) || empty($record['mentioned_persons']) || ! is_array($record['mentioned_persons'])) {
             return false;
         }
@@ -1006,17 +1424,12 @@ class Feuer_Mannschaft_Backup_Manager {
             return false;
         }
 
-        $new_ids = array();
+        $current = $merge ? get_post_meta($target_post->ID, Feuer_Mannschaft_Mentions::META_KEY, true) : array();
+        $new_ids = self::merge_mention_ids(is_array($current) ? $current : array(), $record['mentioned_persons'], $member_map, $merge);
 
-        foreach ($record['mentioned_persons'] as $old_member_id) {
-            $old_member_id = absint($old_member_id);
-
-            if (! empty($member_map[$old_member_id])) {
-                $new_ids[] = (string) $member_map[$old_member_id];
-            }
+        if ($merge && $new_ids === array_values(array_unique(array_map('strval', array_filter(array_map('absint', is_array($current) ? $current : array())))))) {
+            return false;
         }
-
-        $new_ids = array_values(array_unique(array_filter($new_ids)));
 
         if (empty($new_ids)) {
             delete_post_meta($target_post->ID, Feuer_Mannschaft_Mentions::META_KEY);
@@ -1139,7 +1552,7 @@ class Feuer_Mannschaft_Backup_Manager {
 
     private function verify_manage_options_request($nonce_action) {
         if (! current_user_can('manage_options')) {
-            wp_die(esc_html__('Sie haben keine Berechtigung fuer diese Aktion.', 'feuer-mannschaft'));
+            wp_die(esc_html__('Sie haben keine Berechtigung für diese Aktion.', 'feuer-mannschaft'));
         }
 
         check_admin_referer($nonce_action);
@@ -1392,11 +1805,19 @@ class Feuer_Mannschaft_Backup_Manager {
                 Feuer_Mannschaft_Plugin::META_PREFIX . 'lehrgang',
                 Feuer_Mannschaft_Plugin::META_PREFIX . 'contact_fields',
                 Feuer_Mannschaft_Plugin::META_PREFIX . 'custom_fields',
+                Feuer_Mannschaft_Plugin::META_PREFIX . 'qualification_expiries',
+                Feuer_Mannschaft_Plugin::META_PREFIX . 'qualification_expiry_reminders',
+                Feuer_Mannschaft_Plugin::META_PREFIX . 'reviewed_on',
+                Feuer_Mannschaft_Plugin::META_PREFIX . 'review_reminded_on',
+                Feuer_Mannschaft_Plugin::META_PREFIX . 'service_end_reminded_on',
+                Feuer_Mannschaft_Plugin::META_PREFIX . 'onboarding_notified',
                 Feuer_Mannschaft_Plugin::META_PREFIX . 'sort_order',
                 Feuer_Mannschaft_Plugin::META_PREFIX . 'description',
                 Feuer_Mannschaft_Plugin::SERVICE_HISTORY_META,
                 Feuer_Mannschaft_Plugin::ARCHIVE_REASON_META,
                 Feuer_Mannschaft_Plugin::SERVICE_END_DATE_META,
+                Feuer_Mannschaft_Plugin::META_PREFIX . 'lifecycle',
+                Feuer_Mannschaft_Plugin::META_PREFIX . 'archived_on',
                 Feuer_Mannschaft_Plugin::META_PREFIX . 'legacy_source_id',
                 Feuer_Mannschaft_Plugin::DEFAULT_IMAGE_MANAGED_META,
                 Feuer_Mannschaft_Plugin::DEFAULT_IMAGE_OPT_OUT_META,
@@ -1423,7 +1844,18 @@ class Feuer_Mannschaft_Backup_Manager {
                 return sanitize_textarea_field((string) $value);
 
             case Feuer_Mannschaft_Plugin::SERVICE_END_DATE_META:
+            case Feuer_Mannschaft_Plugin::META_PREFIX . 'reviewed_on':
+            case Feuer_Mannschaft_Plugin::META_PREFIX . 'review_reminded_on':
+            case Feuer_Mannschaft_Plugin::META_PREFIX . 'service_end_reminded_on':
+            case Feuer_Mannschaft_Plugin::META_PREFIX . 'archived_on':
                 return preg_match('/\A\d{4}-\d{2}-\d{2}\z/', (string) $value) ? (string) $value : null;
+
+            case Feuer_Mannschaft_Plugin::META_PREFIX . 'onboarding_notified':
+                return preg_match('/\A\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\z/', (string) $value) ? (string) $value : null;
+
+            case Feuer_Mannschaft_Plugin::META_PREFIX . 'lifecycle':
+                $state = sanitize_key((string) $value);
+                return in_array($state, array('onboarding', 'active', 'offboarding', 'archived'), true) ? $state : null;
 
             case Feuer_Mannschaft_Plugin::META_PREFIX . 'description':
                 return wp_kses_post((string) $value);
@@ -1439,6 +1871,8 @@ class Feuer_Mannschaft_Backup_Manager {
 
             case Feuer_Mannschaft_Plugin::META_PREFIX . 'contact_fields':
             case Feuer_Mannschaft_Plugin::META_PREFIX . 'custom_fields':
+            case Feuer_Mannschaft_Plugin::META_PREFIX . 'qualification_expiries':
+            case Feuer_Mannschaft_Plugin::META_PREFIX . 'qualification_expiry_reminders':
             case Feuer_Mannschaft_Plugin::SERVICE_HISTORY_META:
                 return $this->sanitize_restored_array($value);
 
@@ -1511,7 +1945,7 @@ class Feuer_Mannschaft_Backup_Manager {
             : array();
 
         if (is_array($checked) && (empty($checked['ext']) || empty($checked['type']))) {
-            throw new Exception(sprintf(__('Galeriedatei %s stimmt nicht mit einem erlaubten Bildtyp ueberein.', 'feuer-mannschaft'), sanitize_file_name($filename)));
+            throw new Exception(sprintf(__('Galeriedatei %s stimmt nicht mit einem erlaubten Bildtyp überein.', 'feuer-mannschaft'), sanitize_file_name($filename)));
         }
 
         $detected_mime = $this->detect_mime_type($source_path);

@@ -2,6 +2,8 @@
 /**
  * Template Name: Kompaktprofil
  * Beschreibung: Kompakter Bootstrap-Aufbau mit Meta-Karten und reduzierter Darstellung.
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
  */
 
 if (! defined('ABSPATH')) {
@@ -33,7 +35,7 @@ if (! defined('ABSPATH')) {
                         </button>
                         <button class="feuer-mannschaft-carousel-control feuer-mannschaft-carousel-control-next" type="button" data-feuer-mannschaft-carousel-target="mannschaftCompactCarousel-<?php echo esc_attr($post_id); ?>" data-feuer-mannschaft-carousel-action="next">
                             <span class="feuer-mannschaft-carousel-control-icon" aria-hidden="true"></span>
-                            <span class="visually-hidden">Naechstes Bild</span>
+                            <span class="visually-hidden">Nächstes Bild</span>
                         </button>
                     </div>
                 <?php else : ?>
@@ -92,12 +94,12 @@ if (! defined('ABSPATH')) {
                     <?php echo $this->render_mentions_block($post_id); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                     <?php if (! empty($settings['single_navigation_enabled'])) : ?>
                     <div class="d-flex flex-wrap gap-2 mt-4">
-                        <a class="btn btn-outline-secondary feuer-mannschaft-back-link" href="<?php echo esc_url($back_url); ?>" data-default-url="<?php echo esc_url($back_url); ?>">Zurueck zur Uebersicht</a>
+                        <a class="btn btn-outline-secondary feuer-mannschaft-back-link" href="<?php echo esc_url($back_url); ?>" data-default-url="<?php echo esc_url($back_url); ?>">Zurück zur Übersicht</a>
                         <?php if (! empty($nav['prev'])) : ?>
                             <a class="btn btn-outline-secondary" href="<?php echo esc_url($this->get_member_permalink($nav['prev'], $single_template)); ?>">&larr; Vorheriger</a>
                         <?php endif; ?>
                         <?php if (! empty($nav['next'])) : ?>
-                            <a class="btn btn-outline-secondary" href="<?php echo esc_url($this->get_member_permalink($nav['next'], $single_template)); ?>">Naechster &rarr;</a>
+                            <a class="btn btn-outline-secondary" href="<?php echo esc_url($this->get_member_permalink($nav['next'], $single_template)); ?>">Nächster &rarr;</a>
                         <?php endif; ?>
                     </div>
                     <?php endif; ?>

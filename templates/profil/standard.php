@@ -2,6 +2,8 @@
 /**
  * Template Name: Standardprofil
  * Beschreibung: Schlichtes Bootstrap-Profil mit Bild links und Profiltext rechts.
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
  */
 
 if (! defined('ABSPATH')) {

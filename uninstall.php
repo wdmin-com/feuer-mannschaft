@@ -1,6 +1,8 @@
 <?php
 /**
  * Uninstall routine for Feuer-Mannschaft.
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
  */
 
 if (! defined('WP_UNINSTALL_PLUGIN')) {
@@ -294,6 +296,11 @@ feuer_mannschaft_delete_option('feuer_mannschaft_complete_settings');
 feuer_mannschaft_delete_option('feuer_mannschaft_complete_audit');
 feuer_mannschaft_delete_option('feuer_mannschaft_roles_version');
 feuer_mannschaft_delete_option('feuer_mannschaft_archived_status_migrated');
+feuer_mannschaft_delete_option('feuer_mannschaft_auto_backup');
+feuer_mannschaft_delete_option('feuer_mannschaft_auto_backup_state');
+feuer_mannschaft_delete_option('feuer_mannschaft_privacy');
+feuer_mannschaft_delete_option('feuer_mannschaft_deletion_records');
+feuer_mannschaft_delete_matching_options('feuer_mannschaft_auto_backup_lock');
 feuer_mannschaft_delete_matching_options(FEUER_MANNSCHAFT_FIELD_REPLACEMENT_TRANSIENT);
 feuer_mannschaft_delete_matching_options('feuer_mannschaft_csv_rollback_');
 feuer_mannschaft_delete_matching_options('feuer_mannschaft_import_preview_');
@@ -302,6 +309,7 @@ feuer_mannschaft_delete_matching_options('feuer_mannschaft_import_rollback_');
 wp_clear_scheduled_hook('feuer_mannschaft_daily_audit');
 wp_clear_scheduled_hook('feuer_mannschaft_weekly_report');
 wp_clear_scheduled_hook('feuer_mannschaft_prune_logs');
+wp_clear_scheduled_hook('feuer_mannschaft_auto_backup');
 $administrator = get_role('administrator');
 if ($administrator) {
     foreach (array('manage_feuer_members','edit_feuer_member','read_feuer_member','delete_feuer_member','edit_feuer_members','edit_others_feuer_members','publish_feuer_members','read_private_feuer_members','delete_feuer_members','delete_private_feuer_members','delete_published_feuer_members','delete_others_feuer_members','edit_private_feuer_members','edit_published_feuer_members','edit_feuer_mentions','view_feuer_editor_fields','view_feuer_internal','delete_feuer_members_permanently') as $capability) {

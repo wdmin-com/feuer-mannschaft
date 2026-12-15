@@ -1,4 +1,10 @@
 <?php
+/**
+ * Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com
+ *
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
+ */
 
 if (! defined('ABSPATH')) {
     exit;
@@ -306,12 +312,16 @@ class Feuer_Mannschaft_Logger {
             'backup_restored'     => 'Archiv wiederhergestellt',
             'backup_deleted'      => 'Archiv gelöscht',
             'backup_downloaded'   => 'Archiv heruntergeladen',
+            'backup_pruned'       => 'Alte Archive entfernt',
+            'backup_auto_failed'  => 'Automatische Sicherung fehlgeschlagen',
             'field_values_reset'  => 'Listenfelder zurückgesetzt',
             'mentions_updated'    => 'Verknüpfungen geändert',
             'member_profile_changed' => 'Profilangaben geändert',
             'member_status_changed' => 'Mitgliedsphase geändert',
             'member_document_added' => 'Interner Nachweis hinzugefügt',
             'member_document_removed' => 'Interner Nachweis entfernt',
+            'member_deletion_recorded' => 'Löschprotokoll angelegt',
+            'deletion_confirmation_created' => 'Löschbestätigung erstellt',
         );
 
         return isset($labels[$action]) ? $labels[$action] : ucwords(str_replace('_', ' ', (string) $action));
@@ -352,6 +362,30 @@ class Feuer_Mannschaft_Logger {
         }
 
         return implode("\n", $lines);
+    }
+
+    /**
+     * Keeps the history entries of a deleted record but removes the name and the
+     * changed values (used when a person's data is deleted on request).
+     *
+     * @return int Number of anonymized entries.
+     */
+    public function anonymize_entity($entity_type, $entity_id, $label) {
+        $entity_id = absint($entity_id);
+        if ($entity_id <= 0 || ! $this->table_exists($this->table_name)) {
+            return 0;
+        }
+
+        $updated = $this->wpdb->query(
+            $this->wpdb->prepare(
+                'UPDATE ' . $this->quote_table_name($this->table_name) . ' SET entity_label = %s, details = NULL WHERE entity_type = %s AND entity_id = %d',
+                sanitize_text_field((string) $label),
+                sanitize_key((string) $entity_type),
+                $entity_id
+            )
+        );
+
+        return is_int($updated) ? $updated : 0;
     }
 
     public function get_table_name() {
