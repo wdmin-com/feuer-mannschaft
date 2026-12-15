@@ -1,4 +1,10 @@
 <?php
+/**
+ * Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com
+ *
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
+ */
 
 if (! defined('ABSPATH')) {
     exit;
@@ -64,7 +70,7 @@ $show_job_title = ! empty($card_options['show_job_title']);
                         </div>
                         <div class="col-md-7">
                             <div class="p-4">
-                                <button type="button" class="btn-close float-end" data-feuer-mannschaft-modal-close aria-label="Schliessen"></button>
+                                <button type="button" class="btn-close float-end" data-feuer-mannschaft-modal-close aria-label="Schließen"></button>
                                 <h3 class="h2 mb-2" id="<?php echo esc_attr($modal_title_id); ?>"><?php echo esc_html($name); ?></h3>
                                 <?php if ($meta['rank']) : ?>
                                     <p class="text-muted mb-3"><?php echo esc_html($meta['rank']); ?></p>
@@ -82,7 +88,7 @@ $show_job_title = ! empty($card_options['show_job_title']);
                                 <?php if ($description) : ?>
                                     <p class="mb-3"><?php echo esc_html($description); ?></p>
                                 <?php endif; ?>
-                                <a class="btn btn-primary js-feuer-mannschaft-profile-link" href="<?php echo esc_url($profile_url); ?>">Profil oeffnen</a>
+                                <a class="btn btn-primary js-feuer-mannschaft-profile-link" href="<?php echo esc_url($profile_url); ?>">Profil öffnen</a>
                             </div>
                         </div>
                     </div>

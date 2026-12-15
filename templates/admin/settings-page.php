@@ -1,4 +1,10 @@
 <?php
+/**
+ * Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com
+ *
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
+ */
 
 if (! defined('ABSPATH')) {
     exit;
@@ -8,13 +14,13 @@ if (! defined('ABSPATH')) {
     <?php
     $settings_help = array(
         'general' => array('title' => 'Listen und Profile', 'text' => 'Lege die Standardvorlagen fest und prüfe die Vorschau. Änderungen werden erst nach dem Speichern auf der Website verwendet.', 'link' => home_url('/mannschaft/'), 'link_label' => 'Mannschaftsseite ansehen'),
-        'mentions' => array('title' => 'Erwähnungen', 'text' => 'Wähle, in welchen Beitragsarten Erwähnungen erkannt und auf Profilseiten angezeigt werden.', 'link' => 'https://wdmin.com/plugins/feuer-mannschaft/', 'link_label' => 'Dokumentation öffnen'),
+        'mentions' => array('title' => 'Erwähnungen', 'text' => 'Wähle, in welchen Beitragsarten Erwähnungen erkannt und auf Profilseiten angezeigt werden.', 'link' => 'https://wdmin.com/projekt/plugins/feuer-mannschaft/', 'link_label' => 'Dokumentation öffnen'),
         'fields' => array('title' => 'Profilfelder', 'text' => 'Listenwerte erscheinen in der Profilbearbeitung. Entfernte Werte, die noch verwendet werden, benötigen eine Ersetzung.', 'link' => admin_url('post-new.php?post_type=' . Feuer_Mannschaft_Plugin::POST_TYPE), 'link_label' => 'Neues Profil anlegen'),
-        'archives' => array('title' => 'Datensicherung', 'text' => 'Erstelle regelmäßig ein Archiv. Beim Wiederherstellen kannst du die zu importierenden Bereiche auswählen.', 'link' => 'https://wdmin.com/plugins/feuer-mannschaft/', 'link_label' => 'Hinweise zur Sicherung'),
-        'updates' => array('title' => 'Updates', 'text' => 'Automatische Updates werden von WordPress installiert. Die manuelle Prüfung aktualisiert den Update-Status dieses Plugins.', 'link' => 'https://wdmin.com/plugins/feuer-mannschaft/', 'link_label' => 'Versionshinweise ansehen'),
-        'logs' => array('title' => 'Aktivitätsprotokoll', 'text' => 'Filtere die Ereignisse nach Administrator, Aktion und Zeitraum. Der CSV-Export übernimmt die aktuellen Filter.', 'link' => 'https://wdmin.com/plugins/feuer-mannschaft/', 'link_label' => 'Protokoll-Dokumentation'),
-        'health' => array('title' => 'Systemdiagnose', 'text' => 'Die Prüfungen lesen den aktuellen Zustand aus und ändern keine Einstellungen oder Dateien.', 'link' => 'https://wdmin.com/plugins/feuer-mannschaft/', 'link_label' => 'Fehlerbehebung öffnen'),
-        'media' => array('title' => 'Mitgliederfotos', 'text' => 'Jedes zugeordnete Foto öffnet direkt das Profil des jeweiligen Mitglieds. Nicht verwendete Dateien werden getrennt angezeigt.', 'link' => 'https://wdmin.com/plugins/feuer-mannschaft/', 'link_label' => 'Medienhinweise ansehen'),
+        'archives' => array('title' => 'Datensicherung', 'text' => 'Erstelle regelmäßig ein Archiv. Beim Wiederherstellen kannst du die zu importierenden Bereiche auswählen.', 'link' => 'https://wdmin.com/projekt/plugins/feuer-mannschaft/', 'link_label' => 'Hinweise zur Sicherung'),
+        'updates' => array('title' => 'Updates', 'text' => 'Automatische Updates werden von WordPress installiert. Die manuelle Prüfung aktualisiert den Update-Status dieses Plugins.', 'link' => 'https://wdmin.com/projekt/plugins/feuer-mannschaft/', 'link_label' => 'Versionshinweise ansehen'),
+        'logs' => array('title' => 'Aktivitätsprotokoll', 'text' => 'Filtere die Ereignisse nach Administrator, Aktion und Zeitraum. Der CSV-Export übernimmt die aktuellen Filter.', 'link' => 'https://wdmin.com/projekt/plugins/feuer-mannschaft/', 'link_label' => 'Protokoll-Dokumentation'),
+        'health' => array('title' => 'Systemdiagnose', 'text' => 'Die Prüfungen lesen den aktuellen Zustand aus und ändern keine Einstellungen oder Dateien.', 'link' => 'https://wdmin.com/projekt/plugins/feuer-mannschaft/', 'link_label' => 'Fehlerbehebung öffnen'),
+        'media' => array('title' => 'Mitgliederfotos', 'text' => 'Jedes zugeordnete Foto öffnet direkt das Profil des jeweiligen Mitglieds. Nicht verwendete Dateien werden getrennt angezeigt.', 'link' => 'https://wdmin.com/projekt/plugins/feuer-mannschaft/', 'link_label' => 'Medienhinweise ansehen'),
     );
     $settings_help = isset($settings_help[$current_tab]) ? $settings_help[$current_tab] : $settings_help['general'];
     $tab_icons = array(

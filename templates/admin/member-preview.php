@@ -1,4 +1,10 @@
 <?php
+/**
+ * Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com
+ *
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
+ */
 
 if (! defined('ABSPATH')) {
     exit;
@@ -46,7 +52,7 @@ foreach (array('name', 'category', 'photo') as $completion_key) {
             <span class="feuer-mannschaft-badge is-muted">Archiviert</span>
         <?php endif; ?>
         <?php if ($is_excluded) : ?>
-            <span class="feuer-mannschaft-badge is-warning" data-preview-excluded>Ohne Zaehler</span>
+            <span class="feuer-mannschaft-badge is-warning" data-preview-excluded>Ohne Zähler</span>
         <?php else : ?>
             <span class="feuer-mannschaft-badge is-ok" data-preview-excluded>Wird mitgezählt</span>
         <?php endif; ?>

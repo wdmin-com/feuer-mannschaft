@@ -1,55 +1,55 @@
-# Feuer-Mannschaft Proprietary License
+# Feuer-Mannschaft – Proprietäre Lizenz
 
-Copyright (c) 2026 Walter Faerber.
+Copyright (c) 2026 Walter Färber.
 
-All rights reserved.
+Alle Rechte vorbehalten.
 
-## 1. No Open-Source License
+## 1. Keine Open-Source-Lizenz
 
-This software is proprietary software. It is not released under an open-source license.
+Diese Software ist proprietäre Software. Sie wird nicht unter einer Open-Source-Lizenz veröffentlicht.
 
-Publication of the source code, including publication on GitHub or any other public or private repository host, does not grant permission to use, copy, modify, distribute, sublicense, sell, host, deploy, install, or create derivative works from this software.
+Die Veröffentlichung des Quellcodes, auch auf GitHub oder bei einem anderen öffentlichen oder privaten Repository-Anbieter, erteilt keine Erlaubnis, die Software zu nutzen, zu kopieren, zu verändern, zu verbreiten, unterzulizenzieren, zu verkaufen, zu hosten, bereitzustellen, zu installieren oder abgeleitete Werke daraus zu erstellen.
 
-## 2. Permission Required
+## 2. Erforderliche Genehmigung
 
-The plugin may be used only by persons, organizations, or websites that have received explicit personal permission from the developer, Walter Faerber.
+Das Plugin darf nur von Personen, Organisationen oder Websites genutzt werden, die eine ausdrückliche persönliche Genehmigung des Entwicklers Walter Färber erhalten haben.
 
-Permission must be granted directly by the developer. Access to the repository, a downloaded ZIP file, a fork, a clone, or a copy of the source code is not permission to use the plugin.
+Die Genehmigung muss direkt vom Entwickler erteilt werden. Der Zugriff auf das Repository, eine heruntergeladene ZIP-Datei, ein Fork, ein Klon oder eine Kopie des Quellcodes stellt keine Nutzungserlaubnis dar.
 
-## 3. Restrictions
+## 3. Einschränkungen
 
-Unless the developer has granted explicit written permission, you may not:
+Sofern der Entwickler keine ausdrückliche schriftliche Genehmigung erteilt hat, ist es nicht gestattet:
 
-- install or activate the plugin on any website;
-- copy, publish, mirror, redistribute, sell, rent, sublicense, or transfer the plugin;
-- modify the plugin or create derivative works;
-- remove copyright, author, license, update, or attribution notices;
-- use the plugin to provide services to third parties;
-- include the plugin in another product, package, theme, bundle, marketplace listing, or hosted service.
+- das Plugin auf einer Website zu installieren oder zu aktivieren;
+- das Plugin zu kopieren, zu veröffentlichen, zu spiegeln, weiterzuverbreiten, zu verkaufen, zu vermieten, unterzulizenzieren oder zu übertragen;
+- das Plugin zu verändern oder abgeleitete Werke zu erstellen;
+- Urheberrechts-, Autoren-, Lizenz-, Update- oder Namensnennungshinweise zu entfernen;
+- das Plugin zur Erbringung von Leistungen für Dritte zu verwenden;
+- das Plugin in ein anderes Produkt, Paket, Theme, Bundle, einen Marktplatz-Eintrag oder einen gehosteten Dienst aufzunehmen.
 
-## 4. Authorized Users
+## 4. Berechtigte Nutzer
 
-Authorized users may use the plugin only within the scope agreed personally with the developer.
+Berechtigte Nutzer dürfen das Plugin nur in dem mit dem Entwickler persönlich vereinbarten Umfang verwenden.
 
-Any permission may be limited by website, organization, duration, domain, project, or other agreed conditions.
+Jede Genehmigung kann auf eine Website, Organisation, Dauer, Domain, ein Projekt oder andere vereinbarte Bedingungen beschränkt sein.
 
-## 5. Contributions
+## 5. Beiträge
 
-Contributions are accepted only if the developer explicitly agrees to review them.
+Beiträge werden nur angenommen, wenn der Entwickler ausdrücklich zustimmt, sie zu prüfen.
 
-By submitting a contribution, you confirm that you have the right to submit it and that you grant the developer a perpetual, worldwide, royalty-free right to use, modify, distribute, and sublicense the contribution as part of this proprietary software.
+Mit dem Einreichen eines Beitrags bestätigen Sie, dass Sie zur Einreichung berechtigt sind, und räumen dem Entwickler ein zeitlich unbegrenztes, weltweites und unentgeltliches Recht ein, den Beitrag als Teil dieser proprietären Software zu nutzen, zu verändern, zu verbreiten und unterzulizenzieren.
 
-Submitting a contribution does not give you any right to use the plugin.
+Das Einreichen eines Beitrags begründet kein Recht zur Nutzung des Plugins.
 
-## 6. No Warranty
+## 6. Keine Gewährleistung
 
-The software is provided without warranty of any kind unless a separate written agreement states otherwise.
+Die Software wird ohne jegliche Gewährleistung bereitgestellt, sofern eine gesonderte schriftliche Vereinbarung nichts anderes bestimmt.
 
-The developer is not liable for damages, data loss, downtime, security incidents, lost profit, or other claims arising from unauthorized or permitted use of the software, to the maximum extent allowed by applicable law.
+Der Entwickler haftet, soweit gesetzlich zulässig, nicht für Schäden, Datenverlust, Ausfallzeiten, Sicherheitsvorfälle, entgangenen Gewinn oder sonstige Ansprüche, die aus einer unbefugten oder genehmigten Nutzung der Software entstehen.
 
-## 7. Contact
+## 7. Kontakt
 
-Permission requests and license questions must be addressed directly to the developer:
+Anfragen zur Genehmigung und Fragen zur Lizenz sind direkt an den Entwickler zu richten:
 
-Walter Faerber  
+Walter Färber  
 https://wdmin.com/

@@ -1,7 +1,10 @@
+﻿# Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com
 param(
     [Parameter(Mandatory = $true)]
     [string]$Version,
-    [string]$OutputDirectory = 'release'
+    [string]$OutputDirectory = 'release',
+    # Skip php -l, tests and PHPStan (tools/check-plugin.ps1). Not recommended.
+    [switch]$SkipChecks
 )
 
 Set-StrictMode -Version Latest
@@ -20,6 +23,7 @@ $metadataPath = Join-Path $root 'update.json'
 $includeItems = @(
     'assets',
     'includes',
+    'languages',
     'snippets',
     'templates',
     'tools',
@@ -71,7 +75,7 @@ function Get-ReleaseFiles {
         $entry = Get-Item -LiteralPath $source
         if ($entry.PSIsContainer) {
             Get-ChildItem -LiteralPath $source -Recurse -File | Where-Object {
-                $_.Extension -ne '.zip'
+                $_.Extension -ne '.zip' -and $_.FullName -notmatch '\\\.cache\\'
             } | ForEach-Object {
                 $files.Add($_)
             }
@@ -137,7 +141,7 @@ function Update-ReleaseMetadata {
 
     $metadata = Get-Content -LiteralPath $MetadataPath -Raw -Encoding UTF8 | ConvertFrom-Json
     $metadata.version = $Version
-    $metadata.download_url = "https://wdmin.com/plugins/feuer-mannschaft/release/$Version/feuer-mannschaft.zip"
+    $metadata.download_url = "https://wdmin.com/projekt/plugins/feuer-mannschaft/feuer-mannschaft.zip"
     $metadata.last_updated = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
 
     if (-not ($metadata.PSObject.Properties.Name -contains 'package_sha256')) {
@@ -169,16 +173,16 @@ function Test-ReleaseInputs {
     $pluginContent = Get-Content -LiteralPath $pluginFile -Raw
 
     if ($pluginContent -notmatch "Version:\s*$([regex]::Escape($Version))") {
-        throw "Plugin-Header-Version stimmt nicht mit $Version ueberein."
+        throw "Plugin-Header-Version stimmt nicht mit $Version überein."
     }
 
     if ($pluginContent -notmatch "FEUER_MANNSCHAFT_VERSION',\s*'$([regex]::Escape($Version))'") {
-        throw "FEUER_MANNSCHAFT_VERSION stimmt nicht mit $Version ueberein."
+        throw "FEUER_MANNSCHAFT_VERSION stimmt nicht mit $Version überein."
     }
 
     $zipFiles = @(Get-ChildItem -LiteralPath (Join-Path $ProjectRoot 'assets') -Recurse -File -Filter '*.zip')
     if ($zipFiles.Count -gt 0) {
-        Write-Warning "ZIP-Dateien in assets werden nicht in das Release uebernommen."
+        Write-Warning "ZIP-Dateien in assets werden nicht in das Release übernommen."
     }
 }
 
@@ -209,6 +213,10 @@ if (Test-Path -LiteralPath $legacyMetadataPath) {
 }
 
 Test-ReleaseInputs -ProjectRoot $root -Version $Version
+
+if (-not $SkipChecks) {
+    & (Join-Path $PSScriptRoot 'check-plugin.ps1')
+}
 Update-ReleaseMetadata -MetadataPath $metadataPath -Version $Version -PackageSha256 ''
 
 $releaseFiles = Get-ReleaseFiles -ProjectRoot $root -Items $includeItems

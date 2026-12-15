@@ -1,3 +1,4 @@
+/*! Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com */
 (function($){'use strict';
 $(document).on('click','[data-feuer-media-select]',function(){var root=this.closest('[data-feuer-media-picker]'),frame=wp.media({title:'Profilbild auswählen',button:{text:'Bild verwenden'},library:{type:'image'},multiple:false});frame.on('select',function(){var item=frame.state().get('selection').first().toJSON(),url=(item.sizes&&item.sizes.medium?item.sizes.medium.url:item.url);root.querySelector('[data-feuer-media-id]').value=item.id;root.querySelector('[data-feuer-media-preview]').innerHTML='<img src="'+url+'" alt="">';root.querySelector('[data-feuer-media-remove]').hidden=false;});frame.open();});
 $(document).on('click','[data-feuer-media-remove]',function(){var root=this.closest('[data-feuer-media-picker]');root.querySelector('[data-feuer-media-id]').value='0';root.querySelector('[data-feuer-media-preview]').innerHTML='';this.hidden=true;});
