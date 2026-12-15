@@ -1,10 +1,14 @@
 <?php
-/** Admin screens and publication/profile relations. */
-if (! defined('ABSPATH')) { exit; }
+/** Admin screens and publication/profile relations. · @author Walter Färber <https://wdmin.com> */
+if (! defined('ABSPATH')) {
+    exit;
+}
 
 trait Feuer_Mannschaft_Complete_Admin {
     public function register_mention_visibility_box() {
-        if (! current_user_can('edit_feuer_mentions')) { return; }
+        if (! current_user_can('edit_feuer_mentions')) {
+            return;
+        }
         $types = get_post_types(array('public' => true), 'names');
         unset($types[Feuer_Mannschaft_Plugin::POST_TYPE], $types['attachment']);
         foreach ($types as $type) {
@@ -17,63 +21,352 @@ trait Feuer_Mannschaft_Complete_Admin {
         $hidden = array_values(array_filter(array_map('absint', (array) get_post_meta($post->ID, self::HIDDEN_MENTIONS_META, true))));
         wp_nonce_field('feuer_hidden_mentions_' . $post->ID, 'feuer_hidden_mentions_nonce');
         echo '<p class="description">Der Beitrag bleibt verknüpft. Aktivierte Personen zeigen diesen Beitrag jedoch nicht im Profil.</p>';
-        if (! $linked) { echo '<p>Erst Teilnehmer im Feld „Erwähnte Personen“ auswählen.</p>'; return; }
+        if (! $linked) {
+            echo '<p>Erst Teilnehmer im Feld „Erwähnte Personen“ auswählen.</p>';
+            return;
+        }
         foreach ($linked as $id) {
             printf('<label class="feuer-check-row"><input type="checkbox" name="feuer_hidden_mentions[]" value="%1$d" %2$s> %3$s</label>', $id, checked(in_array($id, $hidden, true), true, false), esc_html(get_the_title($id)));
         }
     }
 
     public function save_hidden_mentions($post_id, $post) {
-        if (! $post instanceof WP_Post || Feuer_Mannschaft_Plugin::POST_TYPE === $post->post_type || wp_is_post_revision($post_id)) { return; }
-        if (! isset($_POST['feuer_hidden_mentions_nonce']) || ! wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['feuer_hidden_mentions_nonce'])), 'feuer_hidden_mentions_' . $post_id) || ! current_user_can('edit_post', $post_id)) { return; }
+        if (! $post instanceof WP_Post || Feuer_Mannschaft_Plugin::POST_TYPE === $post->post_type || wp_is_post_revision($post_id)) {
+            return;
+        }
+        if (! isset($_POST['feuer_hidden_mentions_nonce']) || ! wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['feuer_hidden_mentions_nonce'])), 'feuer_hidden_mentions_' . $post_id) || ! current_user_can('edit_post', $post_id)) {
+            return;
+        }
         $linked = array_values(array_filter(array_map('absint', (array) get_post_meta($post_id, Feuer_Mannschaft_Mentions::META_KEY, true))));
         $requested = isset($_POST['feuer_hidden_mentions']) ? array_map('absint', (array) wp_unslash($_POST['feuer_hidden_mentions'])) : array();
         update_post_meta($post_id, self::HIDDEN_MENTIONS_META, array_values(array_intersect($linked, $requested)));
     }
 
     public function replace_admin_pages() {
-        $parent = 'edit.php?post_type=' . Feuer_Mannschaft_Plugin::POST_TYPE;
-        remove_submenu_page($parent, 'feuer-mannschaft-csv');
-        remove_submenu_page($parent, 'feuer-mannschaft-quality');
-        remove_submenu_page($parent, 'feuer-mannschaft-automation');
-        add_submenu_page($parent, 'Import / Export', 'Import / Export', 'manage_feuer_members', 'feuer-mannschaft-csv', array($this, 'render_import_page'));
-        add_submenu_page($parent, 'Datenqualität', 'Datenqualität', 'manage_feuer_members', 'feuer-mannschaft-quality', array($this, 'render_quality_page'));
-        add_submenu_page($parent, 'Automatisierung', 'Automatisierung', 'manage_feuer_members', 'feuer-mannschaft-automation', array($this, 'render_automation_page'));
+        // The member post type has no own admin menu (show_in_menu=false), so the
+        // tool pages are attached to the visible Mannschaft menu.
+        $parent = 'feuer-mannschaft';
+        add_submenu_page($parent, 'Import / Export', 'Import / Export', Feuer_Mannschaft_Plugin::CAP_MANAGE, 'feuer-mannschaft-csv', array($this, 'render_import_page'));
+        add_submenu_page($parent, 'Datenqualität', 'Datenqualität', Feuer_Mannschaft_Plugin::CAP_MANAGE, 'feuer-mannschaft-quality', array($this, 'render_quality_page'));
+        add_submenu_page($parent, 'Automatisierung', 'Automatisierung', Feuer_Mannschaft_Plugin::CAP_MANAGE, 'feuer-mannschaft-automation', array($this, 'render_automation_page'));
+    }
+
+    /** Shared WordPress-style page header for the Mannschaft tool pages. */
+    private function render_tool_header($eyebrow, $title, $lede, $actions = array()) {
+        unset($eyebrow);
+        ?>
+        <h1 class="wp-heading-inline"><?php echo esc_html($title); ?></h1>
+        <?php foreach ($actions as $action) : ?>
+            <a class="page-title-action" href="<?php echo esc_url($action['url']); ?>"><?php echo esc_html($action['label']); ?></a>
+        <?php endforeach; ?>
+        <hr class="wp-header-end">
+        <?php if ('' !== $lede) : ?>
+            <p class="description fm-lede"><?php echo esc_html($lede); ?></p>
+        <?php endif; ?>
+        <?php
     }
 
     public function render_import_page() {
-        if (! current_user_can('manage_feuer_members')) { return; }
-        $preview = get_transient(self::IMPORT_TRANSIENT . get_current_user_id());
-        $result = get_transient(self::IMPORT_TRANSIENT . get_current_user_id() . '_result');
-        ?><div class="wrap feuer-complete-admin"><h1>Import / Export</h1>
-        <?php $this->render_admin_result($result); ?>
-        <div class="feuer-admin-cards"><section class="card feuer-admin-card"><h2>1. CSV prüfen</h2><p>UTF-8, maximal 5 MB und 2.000 Datensätze. Trennzeichen werden automatisch erkannt.</p><form enctype="multipart/form-data" method="post" action="<?php echo esc_url(admin_url('admin-post.php'));?>"><input type="hidden" name="action" value="feuer_complete_import_preview"><?php wp_nonce_field('feuer_complete_import_preview');?><input type="file" name="csv" accept=".csv,text/csv" required><?php submit_button('Vorschau erstellen','primary','submit',false);?></form></section>
-        <section class="card feuer-admin-card"><h2>Vollständiger Export</h2><p>ZIP mit CSV, Beziehungen, Manifest und vorhandenen Bildern.</p><a class="button button-secondary" href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=feuer_complete_export'),'feuer_complete_export'));?>">ZIP herunterladen</a><?php if(get_transient(self::IMPORT_ROLLBACK_TRANSIENT.get_current_user_id())):?><p><a class="button" href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=feuer_complete_import_rollback'),'feuer_complete_import_rollback'));?>">Letzten Import zurückrollen</a></p><?php endif;?></section></div>
-        <?php if (is_array($preview)) { $this->render_import_mapping($preview); } ?></div><?php
+        if (! current_user_can(Feuer_Mannschaft_Plugin::CAP_MANAGE)) {
+            return;
+        }
+        $preview      = get_transient(self::IMPORT_TRANSIENT . get_current_user_id());
+        $result       = get_transient(self::IMPORT_TRANSIENT . get_current_user_id() . '_result');
+        $has_rollback = (bool) get_transient(self::IMPORT_ROLLBACK_TRANSIENT . get_current_user_id());
+        ?>
+        <div class="wrap feuer-mannschaft-dashboard feuer-complete-admin">
+            <div class="fm-dash">
+                <?php $this->render_tool_header('Mannschaft', 'Import / Export', 'Profile per CSV einlesen oder den vollständigen Datenbestand als ZIP sichern.'); ?>
+                <?php $this->render_admin_result($result); ?>
+                <div class="fm-dash-grid fm-dash-grid-even">
+                    <section class="fm-panel" aria-labelledby="fm-import-check">
+                        <header class="fm-panel-head">
+                            <h2 id="fm-import-check">1. CSV prüfen</h2>
+                        </header>
+                        <p class="fm-muted">UTF-8, maximal 5 MB und 2.000 Datensätze. Trennzeichen werden automatisch erkannt. Die Vorschau verändert keine Daten.</p>
+                        <form class="fm-upload" enctype="multipart/form-data" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                            <input type="hidden" name="action" value="feuer_complete_import_preview">
+                            <?php wp_nonce_field('feuer_complete_import_preview'); ?>
+                            <label class="screen-reader-text" for="fm-import-file">CSV-Datei auswählen</label>
+                            <input id="fm-import-file" type="file" name="csv" accept=".csv,text/csv" required>
+                            <?php submit_button('Vorschau erstellen', 'primary', 'submit', false); ?>
+                        </form>
+                    </section>
+
+                    <section class="fm-panel" aria-labelledby="fm-import-export">
+                        <header class="fm-panel-head">
+                            <h2 id="fm-import-export">Vollständiger Export</h2>
+                        </header>
+                        <p class="fm-muted">ZIP mit CSV, Beziehungen, Manifest und vorhandenen Bildern.</p>
+                        <p>
+                            <a class="button button-secondary" href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=feuer_complete_export'), 'feuer_complete_export')); ?>">ZIP herunterladen</a>
+                        </p>
+                        <?php if ($has_rollback) : ?>
+                            <div class="notice notice-info inline">
+                                <p>Der letzte Import kann 24 Stunden lang zurückgenommen werden. <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=feuer_complete_import_rollback'), 'feuer_complete_import_rollback')); ?>">Letzten Import zurückrollen</a></p>
+                            </div>
+                        <?php endif; ?>
+                    </section>
+                </div>
+                <?php
+                if (is_array($preview)) {
+                    $this->render_import_mapping($preview);
+                }
+                ?>
+            </div>
+        </div>
+        <?php
     }
 
     private function render_import_mapping($preview) {
         $targets = $this->import_targets();
-        ?><section class="card feuer-import-preview"><h2>2. Zuordnung und Ausführung</h2><p><?php echo esc_html(count($preview['rows']));?> Datensätze erkannt. Die Vorschau verändert keine Daten.</p><form method="post" action="<?php echo esc_url(admin_url('admin-post.php'));?>"><input type="hidden" name="action" value="feuer_complete_import_execute"><?php wp_nonce_field('feuer_complete_import_execute');?><table class="widefat striped"><thead><tr><th>Zielfeld</th><th>CSV-Spalte</th></tr></thead><tbody><?php foreach($targets as $key=>$label):?><tr><th><?php echo esc_html($label);?></th><td><select name="mapping[<?php echo esc_attr($key);?>]"><option value="">— nicht importieren —</option><?php foreach($preview['header'] as $column):?><option value="<?php echo esc_attr($column);?>" <?php selected($this->auto_map_column($key,$preview['header']),$column);?>><?php echo esc_html($column);?></option><?php endforeach;?></select></td></tr><?php endforeach;?></tbody></table><p><label><input type="checkbox" name="dry_run" value="1" checked> Nur prüfen (Dry Run)</label></p><?php submit_button('Import prüfen / ausführen');?></form><h3>Beispieldaten</h3><div class="feuer-table-scroll"><table class="widefat striped"><thead><tr><?php foreach($preview['header'] as $h):?><th><?php echo esc_html($h);?></th><?php endforeach;?></tr></thead><tbody><?php foreach(array_slice($preview['rows'],0,10) as $row):?><tr><?php foreach($preview['header'] as $h):?><td><?php echo esc_html($row[$h]??'');?></td><?php endforeach;?></tr><?php endforeach;?></tbody></table></div></section><?php
+        $header  = isset($preview['header']) && is_array($preview['header']) ? $preview['header'] : array();
+        $rows    = isset($preview['rows']) && is_array($preview['rows']) ? $preview['rows'] : array();
+        ?>
+        <section class="fm-panel fm-panel-spaced" aria-labelledby="fm-import-mapping">
+            <header class="fm-panel-head">
+                <h2 id="fm-import-mapping">2. Zuordnung und Ausführung</h2>
+                <span class="fm-muted"><?php echo esc_html(sprintf('%d Datensätze erkannt', count($rows))); ?></span>
+            </header>
+            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                <input type="hidden" name="action" value="feuer_complete_import_execute">
+                <?php wp_nonce_field('feuer_complete_import_execute'); ?>
+                <div class="fm-mapping">
+                    <?php foreach ($targets as $key => $label) : ?>
+                        <label class="fm-mapping-row">
+                            <span><?php echo esc_html($label); ?></span>
+                            <select name="mapping[<?php echo esc_attr($key); ?>]">
+                                <option value="">— nicht importieren —</option>
+                                <?php foreach ($header as $column) : ?>
+                                    <option value="<?php echo esc_attr($column); ?>" <?php selected($this->auto_map_column($key, $header), $column); ?>><?php echo esc_html($column); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+                <p><label><input type="checkbox" name="dry_run" value="1" checked> Nur prüfen (Dry Run), keine Daten ändern</label></p>
+                <?php submit_button('Import prüfen / ausführen', 'primary', 'submit', false); ?>
+            </form>
+
+            <h3 class="fm-subhead">Beispieldaten</h3>
+            <div class="feuer-table-scroll">
+                <table class="widefat striped fm-table">
+                    <thead><tr><?php foreach ($header as $column) : ?><th><?php echo esc_html($column); ?></th><?php endforeach; ?></tr></thead>
+                    <tbody>
+                        <?php foreach (array_slice($rows, 0, 10) as $row) : ?>
+                            <tr><?php foreach ($header as $column) : ?><td><?php echo esc_html($row[$column] ?? ''); ?></td><?php endforeach; ?></tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <?php
     }
 
     public function render_quality_page() {
-        if (! current_user_can('manage_feuer_members')) { return; }
-        $audit = $this->build_integrity_audit();
-        $result = get_transient(self::IMPORT_TRANSIENT . get_current_user_id() . '_result');
-        ?><div class="wrap feuer-complete-admin"><h1>Datenqualität und Integrität</h1><?php $this->render_admin_result($result);?><p><a class="button button-primary" href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=feuer_complete_run_audit'),'feuer_complete_run_audit'));?>">Prüfung erneut ausführen</a> <a class="button" href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=feuer_complete_media_process'),'feuer_complete_media_process'));?>">Bildvarianten aktualisieren</a></p><div class="feuer-audit-score"><strong><?php echo esc_html($audit['score']);?>/100</strong><span>Qualitätswert · <?php echo esc_html($audit['profiles']);?> Profile · <?php echo esc_html($audit['issues']);?> Hinweise</span></div><table class="widefat striped"><thead><tr><th>Profil</th><th>Status</th><th>Hinweise</th><th></th></tr></thead><tbody><?php foreach($audit['rows'] as $row):?><tr><td><?php echo esc_html($row['name']);?></td><td><?php echo esc_html($row['score']);?>%</td><td><?php echo esc_html(implode(', ',$row['issues']));?></td><td><a href="<?php echo esc_url(get_edit_post_link($row['id']));?>">Bearbeiten</a></td></tr><?php endforeach;?></tbody></table><?php if($audit['broken_mentions']):?><div class="notice notice-warning inline"><p><?php echo esc_html($audit['broken_mentions']);?> ungültige Publikationsverknüpfungen gefunden.</p></div><?php endif;?><?php if(!empty($audit['legacy_profiles'])):?><div class="notice notice-warning inline"><p><?php echo esc_html($audit['legacy_profiles']);?> nicht migrierte Altprofile gefunden.</p></div><?php endif;?></div><?php
+        if (! current_user_can(Feuer_Mannschaft_Plugin::CAP_MANAGE)) {
+            return;
+        }
+        $audit    = $this->get_dashboard_audit();
+        $result   = get_transient(self::IMPORT_TRANSIENT . get_current_user_id() . '_result');
+        $rows     = isset($audit['rows']) && is_array($audit['rows']) ? $audit['rows'] : array();
+        $issue    = isset($_GET['issue']) ? sanitize_text_field(wp_unslash($_GET['issue'])) : '';
+        $counts   = array();
+        foreach ($rows as $row) {
+            foreach ((array) $row['issues'] as $row_issue) {
+                $counts[$row_issue] = ($counts[$row_issue] ?? 0) + 1;
+            }
+        }
+        arsort($counts);
+        if ('' !== $issue) {
+            $rows = array_values(array_filter($rows, static function ($row) use ($issue) {
+                return in_array($issue, (array) $row['issues'], true);
+            }));
+        } else {
+            $rows = array_values(array_filter($rows, static function ($row) {
+                return ! empty($row['issues']);
+            }));
+        }
+        $per_page = 50;
+        $pages    = max(1, (int) ceil(count($rows) / $per_page));
+        $paged    = min($pages, max(1, absint($_GET['paged'] ?? 1)));
+        $visible  = array_slice($rows, ($paged - 1) * $per_page, $per_page);
+        $base_url = admin_url('admin.php?page=feuer-mannschaft-quality');
+        $score    = max(0, min(100, (int) ($audit['score'] ?? 0)));
+        ?>
+        <div class="wrap feuer-mannschaft-dashboard feuer-complete-admin">
+            <div class="fm-dash">
+                <?php
+                $this->render_tool_header(
+                    'Mannschaft',
+                    'Datenqualität',
+                    ! empty($audit['time']) ? sprintf('Zuletzt geprüft am %s', wp_date(get_option('date_format') . ', ' . get_option('time_format'), (int) $audit['time'])) : 'Noch nicht geprüft',
+                    array(
+                        array('label' => 'Bildvarianten aktualisieren', 'url' => wp_nonce_url(admin_url('admin-post.php?action=feuer_complete_media_process'), 'feuer_complete_media_process'), 'icon' => 'images-alt2'),
+                        array('label' => 'Prüfung erneut ausführen', 'url' => wp_nonce_url(admin_url('admin-post.php?action=feuer_complete_run_audit'), 'feuer_complete_run_audit'), 'icon' => 'update', 'primary' => true),
+                    )
+                );
+                $this->render_admin_result($result);
+                ?>
+                <ul class="subsubsub fm-summary">
+                    <li>Qualitätswert: <strong><?php echo esc_html($score); ?>/100</strong> |</li>
+                    <li>Geprüfte Profile: <strong><?php echo esc_html(number_format_i18n((int) ($audit['profiles'] ?? 0))); ?></strong> |</li>
+                    <li>Hinweise: <strong><?php echo esc_html(number_format_i18n((int) ($audit['issues'] ?? 0))); ?></strong> |</li>
+                    <li>Ungültige Verknüpfungen: <strong><?php echo esc_html(number_format_i18n((int) ($audit['broken_mentions'] ?? 0))); ?></strong><?php if (! empty($audit['legacy_profiles'])) : ?> (<?php echo esc_html(sprintf('%d nicht migrierte Altprofile', (int) $audit['legacy_profiles'])); ?>)<?php endif; ?></li>
+                </ul>
+                <br class="clear">
+
+                <section class="fm-panel" aria-labelledby="fm-quality-list">
+                    <header class="fm-panel-head">
+                        <h2 id="fm-quality-list">Profile mit Hinweisen</h2>
+                        <span class="fm-muted"><?php echo esc_html(sprintf('%d Profile', count($rows))); ?></span>
+                    </header>
+                    <?php if ($counts) : ?>
+                        <ul class="subsubsub">
+                            <li><a class="<?php echo '' === $issue ? 'current' : ''; ?>" href="<?php echo esc_url($base_url); ?>">Alle</a></li>
+                            <?php foreach ($counts as $label => $count) : ?>
+                                <li>| <a class="<?php echo $label === $issue ? 'current' : ''; ?>" href="<?php echo esc_url(add_query_arg('issue', rawurlencode($label), $base_url)); ?>"><?php echo esc_html($label); ?> <span class="count">(<?php echo esc_html((string) $count); ?>)</span></a></li>
+                            <?php endforeach; ?>
+                        </ul>
+                        <br class="clear">
+                    <?php endif; ?>
+                    <?php if ($visible) : ?>
+                        <table class="widefat striped fm-table">
+                            <thead><tr><th>Profil</th><th>Hinweise</th><th class="num">Wert</th></tr></thead>
+                            <tbody>
+                                <?php foreach ($visible as $row) : ?>
+                                    <?php $edit_url = (string) get_edit_post_link((int) $row['id'], 'url'); ?>
+                                    <tr>
+                                        <td><a href="<?php echo esc_url($edit_url); ?>"><strong><?php echo esc_html($row['name']); ?></strong></a></td>
+                                        <td><?php echo esc_html(implode(', ', array_map('strval', (array) $row['issues']))); ?></td>
+                                        <td class="num"><?php echo esc_html((int) $row['score']); ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                        <?php $this->render_pagination($paged, $pages, '' !== $issue ? add_query_arg('issue', rawurlencode($issue), $base_url) : $base_url); ?>
+                    <?php else : ?>
+                        <p>Alles gepflegt. Kein Profil braucht gerade Aufmerksamkeit.</p>
+                    <?php endif; ?>
+                </section>
+            </div>
+        </div>
+        <?php
+    }
+
+    private function render_pagination($paged, $pages, $base_url) {
+        if ($pages <= 1) {
+            return;
+        }
+        $links = paginate_links(
+            array(
+                'base'      => add_query_arg('paged', '%#%', $base_url),
+                'format'    => '',
+                'current'   => $paged,
+                'total'     => $pages,
+                'prev_text' => '‹',
+                'next_text' => '›',
+            )
+        );
+        if ($links) {
+            echo '<nav class="fm-pagination" aria-label="Seiten">' . wp_kses_post($links) . '</nav>';
+        }
+    }
+
+    private function automation_task_labels() {
+        return array(
+            'notify_errors'            => array('Integritätsfehler melden', 'Mail, sobald die tägliche Prüfung Hinweise findet.'),
+            'weekly_email'             => array('Wochenbericht senden', 'Kurze Zusammenfassung mit Qualitätswert.'),
+            'weekly_backup'            => array('Wöchentliches Backup', 'Erstellt jede Woche automatisch ein Archiv, falls die automatische Sicherung unter Einstellungen › Archive ausgeschaltet ist.'),
+            'backup_reminder'          => array('An fehlendes Backup erinnern', 'Hinweis im Admin und Mail, wenn das letzte Archiv älter als 14 Tage ist.'),
+            'missing_photo'            => array('Fehlende Fotos melden', 'Teil des Wochenberichts.'),
+            'anniversaries'            => array('Dienstjubiläen melden', 'Runde Dienstjahre (5, 10, 15 …) im Wochenbericht.'),
+            'bulk_notifications'       => array('Archivierung/Wiederherstellung melden', 'Mail bei Statuswechseln von Profilen.'),
+            'annual_review'            => array('Jährliche Prüfung erinnern', 'Erinnert an Profile, deren Prüfung über ein Jahr zurückliegt.'),
+            'qualification_expiries'   => array('Ablaufende Qualifikationen melden', 'Fristen aus den internen Lehrgangsangaben.'),
+            'service_end_reminders'    => array('Dienstende prüfen', 'Profile mit erreichtem Dienstende zur Archivierung vorschlagen.'),
+            'onboarding_notifications' => array('Neue Entwürfe melden', 'Mail, wenn ein neues Profil zur Prüfung bereitsteht.'),
+            'change_report'            => array('Wöchentliche Änderungen zusammenfassen', 'Liste der geänderten Profile der letzten Woche.'),
+        );
     }
 
     public function render_automation_page() {
-        if (! current_user_can('manage_feuer_members')) { return; }
-        $s = $this->automation_settings(); $audit = get_option(self::AUDIT_OPTION,array());
-        ?><div class="wrap feuer-complete-admin"><h1>Automatisierung</h1><form method="post" action="<?php echo esc_url(admin_url('admin-post.php'));?>"><input type="hidden" name="action" value="feuer_complete_save_automation"><?php wp_nonce_field('feuer_complete_save_automation');?><table class="form-table"><tr><th><label for="feuer-auto-email">Empfänger</label></th><td><input id="feuer-auto-email" class="regular-text" type="email" name="email" value="<?php echo esc_attr($s['email']);?>"></td></tr><tr><th>Aufgaben</th><td><?php foreach(array('notify_errors'=>'Integritätsfehler melden','weekly_email'=>'Wochenbericht senden','weekly_backup'=>'Wöchentliches Backup','missing_photo'=>'Fehlende Fotos melden','anniversaries'=>'Dienstjubiläen melden','bulk_notifications'=>'Archivierung/Wiederherstellung melden','annual_review'=>'Jährliche Prüfung der Profildaten erinnern','qualification_expiries'=>'Ablaufende Qualifikationen melden','service_end_reminders'=>'Dienstende zur Archivierung prüfen','onboarding_notifications'=>'Neue Entwürfe zur Prüfung melden','change_report'=>'Wöchentliche Profiländerungen zusammenfassen') as $key=>$label):?><label class="feuer-check-row"><input type="checkbox" name="<?php echo esc_attr($key);?>" value="1" <?php checked($s[$key]);?>> <?php echo esc_html($label);?></label><?php endforeach;?></td></tr><tr><th>Log-Aufbewahrung</th><td><input type="number" min="7" max="3650" name="log_days" value="<?php echo esc_attr($s['log_days']);?>"> Tage</td></tr><tr><th>Maximale Profilbildgröße</th><td><input type="number" min="1" max="32" name="image_max_mb" value="<?php echo esc_attr($s['image_max_mb']);?>"> MB</td></tr></table><?php submit_button('Einstellungen speichern');?></form><p><strong>Letzte Integritätsprüfung:</strong> <?php echo !empty($audit['time'])?esc_html(wp_date('d.m.Y H:i',$audit['time'])):'noch nicht ausgeführt';?></p></div><?php
+        if (! current_user_can(Feuer_Mannschaft_Plugin::CAP_MANAGE)) {
+            return;
+        }
+        $s     = $this->automation_settings();
+        $audit = get_option(self::AUDIT_OPTION, array());
+        $saved = ! empty($_GET['saved']);
+        $next_daily  = wp_next_scheduled('feuer_mannschaft_daily_audit');
+        $next_weekly = wp_next_scheduled('feuer_mannschaft_weekly_report');
+        $format      = get_option('date_format') . ', ' . get_option('time_format');
+        ?>
+        <div class="wrap feuer-mannschaft-dashboard feuer-complete-admin">
+            <div class="fm-dash">
+                <?php $this->render_tool_header('Mannschaft', 'Automatisierung', 'Regelmäßige Prüfungen, Berichte und Sicherungen. Alle Aufgaben sind freiwillig (Opt-in).'); ?>
+                <?php if ($saved) : ?>
+                    <div class="notice notice-success is-dismissible"><p>Einstellungen gespeichert.</p></div>
+                <?php endif; ?>
+                <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                    <input type="hidden" name="action" value="feuer_complete_save_automation">
+                    <?php wp_nonce_field('feuer_complete_save_automation'); ?>
+                    <h2 class="title">Aufgaben</h2>
+                    <table class="form-table" role="presentation"><tbody>
+                        <?php foreach ($this->automation_task_labels() as $key => $label) : ?>
+                            <tr>
+                                <th scope="row"><?php echo esc_html($label[0]); ?></th>
+                                <td><label><input type="checkbox" name="<?php echo esc_attr($key); ?>" value="1" <?php checked(! empty($s[$key])); ?>> <?php echo esc_html($label[1]); ?></label></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody></table>
+
+                    <h2 class="title">Einstellungen</h2>
+                    <table class="form-table" role="presentation"><tbody>
+                        <tr><th scope="row"><label for="feuer-auto-email">Empfänger</label></th><td><input id="feuer-auto-email" class="regular-text" type="email" name="email" value="<?php echo esc_attr($s['email']); ?>"></td></tr>
+                        <tr><th scope="row"><label for="feuer-auto-log-days">Log-Aufbewahrung</label></th><td><input id="feuer-auto-log-days" class="small-text" type="number" min="7" max="3650" name="log_days" value="<?php echo esc_attr($s['log_days']); ?>"> Tage</td></tr>
+                        <tr><th scope="row"><label for="feuer-auto-image-mb">Maximale Profilbildgröße</label></th><td><input id="feuer-auto-image-mb" class="small-text" type="number" min="1" max="32" name="image_max_mb" value="<?php echo esc_attr($s['image_max_mb']); ?>"> MB</td></tr>
+                    </tbody></table>
+
+                    <h2 class="title">Zeitplan</h2>
+                    <table class="form-table" role="presentation"><tbody>
+                        <tr><th scope="row">Letzte Integritätsprüfung</th><td><?php echo ! empty($audit['time']) ? esc_html(wp_date($format, (int) $audit['time'])) : 'Noch nicht ausgeführt'; ?></td></tr>
+                        <tr><th scope="row">Nächste tägliche Prüfung</th><td><?php echo $next_daily ? esc_html(wp_date($format, (int) $next_daily)) : 'Nicht geplant'; ?></td></tr>
+                        <tr><th scope="row">Nächster Wochenlauf</th><td><?php echo $next_weekly ? esc_html(wp_date($format, (int) $next_weekly)) : 'Nicht geplant'; ?></td></tr>
+                    </tbody></table>
+                    <?php submit_button('Einstellungen speichern'); ?>
+                </form>
+            </div>
+        </div>
+        <?php
+    }
+
+    /** Old bookmarks and redirects used edit.php?post_type=…&page=…; forward them to the visible menu pages. */
+    public function redirect_legacy_admin_page_urls() {
+        global $pagenow;
+        if ('edit.php' !== $pagenow || empty($_GET['page'])) {
+            return;
+        }
+        $page = sanitize_key(wp_unslash($_GET['page']));
+        if (! in_array($page, array('feuer-mannschaft-csv', 'feuer-mannschaft-quality', 'feuer-mannschaft-automation', 'feuer-mannschaft-readiness'), true)) {
+            return;
+        }
+        $args = array_map('sanitize_text_field', array_filter(wp_unslash($_GET), 'is_scalar'));
+        unset($args['post_type']);
+        wp_safe_redirect(add_query_arg(array_map('rawurlencode', $args), admin_url('admin.php')));
+        exit;
     }
 
     private function render_admin_result($result) {
-        if (! is_array($result)) { return; }
+        if (! is_array($result)) {
+            return;
+        }
         delete_transient(self::IMPORT_TRANSIENT . get_current_user_id() . '_result');
-        printf('<div class="notice notice-%s is-dismissible"><p>%s</p></div>', empty($result['error'])?'success':'error', esc_html($result['message']??''));
-        if (! empty($result['details'])) { echo '<details><summary>Details</summary><ul>'; foreach($result['details'] as $detail) echo '<li>'.esc_html($detail).'</li>'; echo '</ul></details>'; }
+        printf('<div class="notice notice-%s is-dismissible"><p>%s</p></div>', empty($result['error']) ? 'success' : 'error', esc_html($result['message'] ?? ''));
+        if (! empty($result['details'])) {
+            echo '<details><summary>Details</summary><ul>';
+            foreach ($result['details'] as $detail) {
+                echo '<li>' . esc_html($detail) . '</li>';
+            } echo '</ul></details>';
+        }
     }
 }

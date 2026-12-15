@@ -1,3 +1,4 @@
+﻿# Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com
 [CmdletBinding()]
 param(
     [string]$OutputPath = ''
@@ -50,20 +51,20 @@ try {
                 post_date_gmt = '2026-01-10 08:00:00'
                 post_title    = 'Anna Beispiel'
                 post_name     = 'anna-beispiel'
-                post_excerpt  = 'Gruppenfuehrerin der Einsatzabteilung.'
-                post_content  = '<p>Dies ist ein fiktives Demo-Profil. Die Angaben koennen nach dem Import direkt im Profil-Editor angepasst werden.</p>'
+                post_excerpt  = 'Gruppenführerin der Einsatzabteilung.'
+                post_content  = '<p>Dies ist ein fiktives Demo-Profil. Die Angaben können nach dem Import direkt im Profil-Editor angepasst werden.</p>'
                 post_status   = 'publish'
             }
             meta         = [ordered]@{
                 _feuer_mannschaft_first_name = 'Anna'
                 _feuer_mannschaft_last_name  = 'Beispiel'
-                _feuer_mannschaft_job_title  = 'Gruppenfuehrerin'
+                _feuer_mannschaft_job_title  = 'Gruppenführerin'
                 _feuer_mannschaft_entry_date = '2016'
                 _feuer_mannschaft_rank       = 'Brandmeister'
-                _feuer_mannschaft_function   = @('Wehrfuehrer-Vertreter')
-                _feuer_mannschaft_education  = @('Gruppenfuehrer', 'Atemschutzgeraetetraeger')
+                _feuer_mannschaft_function   = @('Wehrführer-Vertreter')
+                _feuer_mannschaft_education  = @('Gruppenführer', 'Atemschutzgeräteträger')
                 _feuer_mannschaft_sort_order = 10
-                _feuer_mannschaft_description = '<p>Fiktives Demo-Profil fuer die Vorschau von Mannschaftskarten und Einzelprofilen.</p>'
+                _feuer_mannschaft_description = '<p>Fiktives Demo-Profil für die Vorschau von Mannschaftskarten und Einzelprofilen.</p>'
             }
             category_ids = @()
             categories   = @()
@@ -87,19 +88,19 @@ try {
                 post_date_gmt = '2026-01-11 08:00:00'
                 post_title    = 'Leon Muster'
                 post_name     = 'leon-muster'
-                post_excerpt  = 'Atemschutzgeraetetraeger.'
+                post_excerpt  = 'Atemschutzgeräteträger.'
                 post_content  = '<p>Dies ist ein fiktives Demo-Profil ohne personenbezogene Kontaktdaten.</p>'
                 post_status   = 'publish'
             }
             meta         = [ordered]@{
                 _feuer_mannschaft_first_name = 'Leon'
                 _feuer_mannschaft_last_name  = 'Muster'
-                _feuer_mannschaft_job_title  = 'Atemschutzgeraetetraeger'
+                _feuer_mannschaft_job_title  = 'Atemschutzgeräteträger'
                 _feuer_mannschaft_entry_date = '2020'
                 _feuer_mannschaft_rank       = 'Oberfeuerwehrmann'
-                _feuer_mannschaft_education  = @('Atemschutzgeraetetraeger', 'Maschinist')
+                _feuer_mannschaft_education  = @('Atemschutzgeräteträger', 'Maschinist')
                 _feuer_mannschaft_sort_order = 20
-                _feuer_mannschaft_description = '<p>Fiktives Demo-Profil fuer die Kartenansicht.</p>'
+                _feuer_mannschaft_description = '<p>Fiktives Demo-Profil für die Kartenansicht.</p>'
             }
             category_ids = @()
             categories   = @()
@@ -124,7 +125,7 @@ try {
                 post_title    = 'Sofia Demo'
                 post_name     = 'sofia-demo'
                 post_excerpt  = 'Betreuung der Jugendfeuerwehr.'
-                post_content  = '<p>Dieses Profil dient ausschliesslich als Beispieldatensatz fuer die Demo-Installation.</p>'
+                post_content  = '<p>Dieses Profil dient ausschließlich als Beispieldatensatz für die Demo-Installation.</p>'
                 post_status   = 'publish'
             }
             meta         = [ordered]@{
@@ -134,7 +135,7 @@ try {
                 _feuer_mannschaft_entry_date = '2022'
                 _feuer_mannschaft_rank       = 'Feuerwehrfrau'
                 _feuer_mannschaft_function   = @('Jugendfeuerwehrwart')
-                _feuer_mannschaft_education  = @('Truppfuehrer')
+                _feuer_mannschaft_education  = @('Truppführer')
                 _feuer_mannschaft_sort_order = 30
                 _feuer_mannschaft_description = '<p>Fiktives Demo-Profil, das die Funktion und Ausbildung im Einzelprofil zeigt.</p>'
             }
@@ -161,7 +162,7 @@ try {
                 post_title    = 'Erik Platzhalter'
                 post_name     = 'erik-platzhalter'
                 post_excerpt  = 'Maschinist der Einsatzabteilung.'
-                post_content  = '<p>Fiktiver Beispieldatensatz. Er kann nach dem Import geloescht oder durch ein echtes Profil ersetzt werden.</p>'
+                post_content  = '<p>Fiktiver Beispieldatensatz. Er kann nach dem Import gelöscht oder durch ein echtes Profil ersetzt werden.</p>'
                 post_status   = 'publish'
             }
             meta         = [ordered]@{
@@ -172,7 +173,7 @@ try {
                 _feuer_mannschaft_rank       = 'Feuerwehrmann'
                 _feuer_mannschaft_education  = @('Maschinist')
                 _feuer_mannschaft_sort_order = 40
-                _feuer_mannschaft_description = '<p>Fiktives Demo-Profil fuer die Darstellung weiterer Karten.</p>'
+                _feuer_mannschaft_description = '<p>Fiktives Demo-Profil für die Darstellung weiterer Karten.</p>'
             }
             category_ids = @()
             categories   = @()
@@ -192,7 +193,7 @@ try {
 
     $additionalProfiles = @(
         'Mara Fischer', 'David Klein', 'Nina Hoffmann', 'Jonas Berger', 'Lena Wagner', 'Tobias Schmitt', 'Amira Braun',
-        'Felix Richter', 'Carla Neumann', 'Omar Wolf', 'Sarah Becker', 'Martin Krueger', 'Elena Vogt', 'Noah Werner',
+        'Felix Richter', 'Carla Neumann', 'Omar Wolf', 'Sarah Becker', 'Martin Krüger', 'Elena Vogt', 'Noah Werner',
         'Julia Franke', 'Daniel Sommer', 'Paula Brandt', 'Milan Krause', 'Laura Seidel', 'Kevin Winter', 'Yasmin Lorenz'
     )
 
@@ -213,7 +214,7 @@ try {
                 post_title    = $fullName
                 post_name     = 'demo-member-{0:D2}' -f $memberNumber
                 post_excerpt  = 'Fiktives Mitglied der Demo-Mannschaft.'
-                post_content  = '<p>Fiktives Demo-Profil fuer die Vorschau der Mannschaftskarten.</p>'
+                post_content  = '<p>Fiktives Demo-Profil für die Vorschau der Mannschaftskarten.</p>'
                 post_status   = 'publish'
             }
             meta         = [ordered]@{
@@ -222,7 +223,7 @@ try {
                 _feuer_mannschaft_job_title  = 'Einsatzabteilung'
                 _feuer_mannschaft_entry_date = (2015 + ($index % 10)).ToString()
                 _feuer_mannschaft_rank       = if ($index % 3 -eq 0) { 'Feuerwehrfrau' } elseif ($index % 3 -eq 1) { 'Feuerwehrmann' } else { 'Oberfeuerwehrmann' }
-                _feuer_mannschaft_education  = @('Truppfuehrer')
+                _feuer_mannschaft_education  = @('Truppführer')
                 _feuer_mannschaft_sort_order = $memberNumber * 10
                 _feuer_mannschaft_description = '<p>Fiktives Profil mit einem KI-generierten Demo-Portrait.</p>'
             }
@@ -235,7 +236,7 @@ try {
                     title             = $fullName
                     caption           = ''
                     description       = ''
-                    alt               = 'Fiktives Feuerwehr-Portrait fuer die Demo-Mannschaft'
+                    alt               = 'Fiktives Feuerwehr-Portrait für die Demo-Mannschaft'
                     mime_type         = 'image/png'
                 }
             )

@@ -1,3 +1,4 @@
+﻿# Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com
 param(
     [string]$OutputPath = 'DOKUMENTATION.md'
 )
@@ -30,9 +31,9 @@ function Convert-FunctionNameToDescription {
 
     switch ($Name) {
         'instance' { return 'Liefert die Singleton-Instanz der Klasse.' }
-        'activate' { return 'Fuehrt Aktivierungsroutinen des Plugins aus.' }
-        'deactivate' { return 'Fuehrt Deaktivierungsroutinen des Plugins aus.' }
-        '__construct' { return 'Initialisiert Abhaengigkeiten und registriert Hooks.' }
+        'activate' { return 'Führt Aktivierungsroutinen des Plugins aus.' }
+        'deactivate' { return 'Führt Deaktivierungsroutinen des Plugins aus.' }
+        '__construct' { return 'Initialisiert Abhängigkeiten und registriert Hooks.' }
     }
 
     $parts = $Name -split '_'
@@ -47,7 +48,7 @@ function Convert-FunctionNameToDescription {
     }
 
     switch ($prefix) {
-        'add' { return "Fuegt $subject hinzu." }
+        'add' { return "Fügt $subject hinzu." }
         'apply' { return "Wendet $subject an." }
         'archive' { return "Archiviert $subject." }
         'build' { return "Erzeugt $subject." }
@@ -58,19 +59,19 @@ function Convert-FunctionNameToDescription {
         'display' { return "Zeigt $subject an." }
         'enable' { return "Aktiviert $subject." }
         'ensure' { return "Stellt sicher, dass $subject vorhanden ist." }
-        'enqueue' { return "Laedt Assets oder Ressourcen fuer $subject." }
+        'enqueue' { return "Lädt Assets oder Ressourcen für $subject." }
         'export' { return "Exportiert $subject." }
         'filter' { return "Filtert oder passt $subject an." }
         'format' { return "Formatiert $subject." }
         'get' { return "Liest oder ermittelt $subject." }
         'handle' { return "Verarbeitet $subject." }
-        'has' { return "Prueft, ob $subject vorhanden ist." }
+        'has' { return "Prüft, ob $subject vorhanden ist." }
         'import' { return "Importiert $subject." }
-        'is' { return "Prueft, ob $subject zutrifft." }
-        'load' { return "Laedt $subject." }
+        'is' { return "Prüft, ob $subject zutrifft." }
+        'load' { return "Lädt $subject." }
         'log' { return "Protokolliert $subject." }
         'map' { return "Ordnet $subject zu." }
-        'maybe' { return "Fuehrt $subject nur bei Bedarf aus." }
+        'maybe' { return "Führt $subject nur bei Bedarf aus." }
         'migrate' { return "Migriert $subject." }
         'normalize' { return "Normalisiert $subject." }
         'persist' { return "Schreibt $subject dauerhaft in den Speicher." }
@@ -79,16 +80,16 @@ function Convert-FunctionNameToDescription {
         'register' { return "Registriert $subject." }
         'render' { return "Rendert $subject." }
         'replace' { return "Ersetzt $subject." }
-        'resolve' { return "Loest $subject auf." }
+        'resolve' { return "Löst $subject auf." }
         'restore' { return "Stellt $subject wieder her." }
         'sanitize' { return "Bereinigt und validiert $subject." }
         'save' { return "Speichert $subject." }
-        'shortcode' { return "Rendert den Shortcode fuer $subject." }
+        'shortcode' { return "Rendert den Shortcode für $subject." }
         'sync' { return "Synchronisiert $subject." }
         'tune' { return "Optimiert $subject." }
         'unarchive' { return "Entarchiviert $subject." }
         'update' { return "Aktualisiert $subject." }
-        default { return "Interne Funktion fuer $subject." }
+        default { return "Interne Funktion für $subject." }
     }
 }
 
@@ -99,36 +100,36 @@ function Get-FileDescription {
 
     switch -Regex ($RelativePath) {
         '^feuer-mannschaft\.php$' { return 'Plugin-Bootstrap mit Konstanten, Aktivierungs-/Deaktivierungslogik und Laden der Kernklassen.' }
-        '^uninstall\.php$' { return 'Entfernt Plugin-Daten und bereinigt Inhalte waehrend der Deinstallation.' }
-        '^ANLEITUNG\.md$' { return 'Anwenderdokumentation fuer Installation, Bedienung und Einsatz im WordPress-Backend.' }
-        '^HISTORIE\.md$' { return 'Chronologische Aenderungshistorie aller Plugin-Versionen.' }
+        '^uninstall\.php$' { return 'Entfernt Plugin-Daten und bereinigt Inhalte während der Deinstallation.' }
+        '^ANLEITUNG\.md$' { return 'Anwenderdokumentation für Installation, Bedienung und Einsatz im WordPress-Backend.' }
+        '^HISTORIE\.md$' { return 'Chronologische Änderungshistorie aller Plugin-Versionen.' }
         '^DOKUMENTATION\.md$' { return 'Automatisch erzeugte Dokumentation mit Dateikarte und Funktionsindex.' }
-        '^DEPLOYMENT\.md$' { return 'Anleitung fuer Release-Builds, Update-Bereitstellung und Serverablage.' }
-        '^README\.md$' { return 'GitHub-Startdokument mit Projektueberblick, Entwicklungshinweisen und Release-Ablauf.' }
-        '^update\.json$' { return 'Remote-Manifest fuer die benutzerdefinierte WordPress-Updatepruefung.' }
-        '^\.gitignore$' { return 'Git-Regeln fuer lokale und generierte Dateien, die nicht versioniert werden sollen.' }
-        '^\.gitattributes$' { return 'Git-Attribute fuer Zeilenenden und Export-Verhalten bei GitHub-Archiven.' }
-        '^assets/css/admin\.css$' { return 'Styles fuer die Plugin-Administration, Einstellungen und Metaboxen.' }
-        '^assets/css/feuer-mannschaft\.css$' { return 'Styles fuer Archiv-, Karten- und Profilansichten im Frontend.' }
-        '^assets/js/admin\.js$' { return 'Admin-JavaScript fuer wiederholbare Felder, Uploads und Einstellungsoberflaechen.' }
-        '^assets/js/feuer-mannschaft\.js$' { return 'Frontend-JavaScript fuer Slider, Modalansichten und Interaktionen.' }
-        '^includes/class-feuer-mannschaft-plugin\.php$' { return 'Zentrale Plugin-Klasse fuer Backend, Frontend, Settings, Templates und Mitgliederdaten.' }
+        '^DEPLOYMENT\.md$' { return 'Anleitung für Release-Builds, Update-Bereitstellung und Serverablage.' }
+        '^README\.md$' { return 'GitHub-Startdokument mit Projektüberblick, Entwicklungshinweisen und Release-Ablauf.' }
+        '^update\.json$' { return 'Remote-Manifest für die benutzerdefinierte WordPress-Updateprüfung.' }
+        '^\.gitignore$' { return 'Git-Regeln für lokale und generierte Dateien, die nicht versioniert werden sollen.' }
+        '^\.gitattributes$' { return 'Git-Attribute für Zeilenenden und Export-Verhalten bei GitHub-Archiven.' }
+        '^assets/css/admin\.css$' { return 'Styles für die Plugin-Administration, Einstellungen und Metaboxen.' }
+        '^assets/css/feuer-mannschaft\.css$' { return 'Styles für Archiv-, Karten- und Profilansichten im Frontend.' }
+        '^assets/js/admin\.js$' { return 'Admin-JavaScript für wiederholbare Felder, Uploads und Einstellungsoberflächen.' }
+        '^assets/js/feuer-mannschaft\.js$' { return 'Frontend-JavaScript für Slider, Modalansichten und Interaktionen.' }
+        '^includes/class-feuer-mannschaft-plugin\.php$' { return 'Zentrale Plugin-Klasse für Backend, Frontend, Settings, Templates und Mitgliederdaten.' }
         '^includes/class-feuer-mannschaft-backup-manager\.php$' { return 'Sichert und stellt Plugin-Daten, Medien und Einstellungen aus Archiven wieder her.' }
-        '^includes/class-feuer-mannschaft-logger\.php$' { return 'Kapselt Log-Tabelle, Schema-Updates und Protokollschreibvorgaenge.' }
-        '^includes/class-feuer-mannschaft-mentions\.php$' { return 'Verwaltet Erwahnungen, Verknuepfungen und Frontend-Ausgabe dazu.' }
-        '^includes/class-feuer-mannschaft-updater\.php$' { return 'Prueft remote auf neue Versionen und bindet Custom-Updates in WordPress ein.' }
-        '^templates/archive-feuer-mannschaft-member\.php$' { return 'WordPress-Archiv-Wrapper fuer Mannschaftslisten.' }
-        '^templates/page-feuer-mannschaft-profile\.php$' { return 'Spezielle Seitenvorlage fuer Profilseiten oder Shortcode-Ausgaben.' }
-        '^templates/single-feuer-mannschaft-member\.php$' { return 'WordPress-Single-Wrapper fuer Einzelprofile.' }
-        '^templates/admin/settings/.*\.php$' { return 'Teilvorlage fuer einzelne Bereiche der Einstellungsseite.' }
-        '^templates/admin/.*\.php$' { return 'Admin-Teilvorlage fuer Metaboxen, Hinweise und Einstellungen.' }
-        '^templates/frontend/.*\.php$' { return 'Wiederverwendbare Frontend-Teilvorlage fuer Detailwerte, Karten oder Platzhalter.' }
-        '^templates/profil/.*\.php$' { return 'Frontend-Template fuer die Einzelansicht eines Mitglieds.' }
-        '^templates/uebersicht/.*\.php$' { return 'Frontend-Template fuer Listen-, Karten- und Rasteransichten der Mannschaft.' }
-        '^tools/create-version-snapshot\.ps1$' { return 'Erzeugt einen Versions-Snapshot unter Version/<version>/ fuer den aktuellen Stand.' }
+        '^includes/class-feuer-mannschaft-logger\.php$' { return 'Kapselt Log-Tabelle, Schema-Updates und Protokollschreibvorgänge.' }
+        '^includes/class-feuer-mannschaft-mentions\.php$' { return 'Verwaltet Erwahnungen, Verknüpfungen und Frontend-Ausgabe dazu.' }
+        '^includes/class-feuer-mannschaft-updater\.php$' { return 'Prüft remote auf neue Versionen und bindet Custom-Updates in WordPress ein.' }
+        '^templates/archive-feuer-mannschaft-member\.php$' { return 'WordPress-Archiv-Wrapper für Mannschaftslisten.' }
+        '^templates/page-feuer-mannschaft-profile\.php$' { return 'Spezielle Seitenvorlage für Profilseiten oder Shortcode-Ausgaben.' }
+        '^templates/single-feuer-mannschaft-member\.php$' { return 'WordPress-Single-Wrapper für Einzelprofile.' }
+        '^templates/admin/settings/.*\.php$' { return 'Teilvorlage für einzelne Bereiche der Einstellungsseite.' }
+        '^templates/admin/.*\.php$' { return 'Admin-Teilvorlage für Metaboxen, Hinweise und Einstellungen.' }
+        '^templates/frontend/.*\.php$' { return 'Wiederverwendbare Frontend-Teilvorlage für Detailwerte, Karten oder Platzhalter.' }
+        '^templates/profil/.*\.php$' { return 'Frontend-Template für die Einzelansicht eines Mitglieds.' }
+        '^templates/uebersicht/.*\.php$' { return 'Frontend-Template für Listen-, Karten- und Rasteransichten der Mannschaft.' }
+        '^tools/create-version-snapshot\.ps1$' { return 'Erzeugt einen Versions-Snapshot unter Version/<version>/ für den aktuellen Stand.' }
         '^tools/build-plugin-docs\.ps1$' { return 'Erzeugt die Funktions- und Dateidokumentation automatisch aus dem Projektstand.' }
-        '^tools/build-release-package\.ps1$' { return 'Erstellt ein auslieferbares ZIP-Paket fuer Server oder GitHub-Releases.' }
-        '^Version/.*$' { return 'Versions-Snapshot eines frueheren Plugin-Stands.' }
+        '^tools/build-release-package\.ps1$' { return 'Erstellt ein auslieferbares ZIP-Paket für Server oder GitHub-Releases.' }
+        '^Version/.*$' { return 'Versions-Snapshot eines früheren Plugin-Stands.' }
         '^feuer-mannschaft/README\.md$' { return 'Zusatz-README in einem Unterordner, aktuell ohne inhaltliche Dokumentation.' }
         default { return 'Projektdatei des Plugins.' }
     }
@@ -186,6 +187,8 @@ $content = [System.Collections.Generic.List[string]]::new()
 
 $content.Add('# Feuer-Mannschaft Dokumentation')
 $content.Add('')
+$content.Add("> Entwickelt von **Walter Färber** · [wdmin.com](https://wdmin.com/)")
+$content.Add("")
 $content.Add("Automatisch erzeugt am $generatedAt.")
 $content.Add('')
 $content.Add('## Zweck')
@@ -205,7 +208,7 @@ foreach ($file in $projectFiles) {
 $content.Add('')
 $content.Add('## PHP-Funktionsindex')
 $content.Add('')
-$content.Add('Die folgenden Tabellen werden direkt aus den PHP-Dateien erzeugt. Dadurch bleiben Dateipfade und Zeilennummern fuer Wartung, Reviews und GitHub-Navigation nachvollziehbar.')
+$content.Add('Die folgenden Tabellen werden direkt aus den PHP-Dateien erzeugt. Dadurch bleiben Dateipfade und Zeilennummern für Wartung, Reviews und GitHub-Navigation nachvollziehbar.')
 
 foreach ($fileEntry in $functionIndex) {
     $content.Add('')

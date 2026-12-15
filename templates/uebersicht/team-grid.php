@@ -2,6 +2,8 @@
 /**
  * Template Name: Team Raster
  * Beschreibung: Schlichte Team-Übersicht mit Foto, Name und Funktion in drei Spalten.
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
  */
 
 if (! defined('ABSPATH')) {

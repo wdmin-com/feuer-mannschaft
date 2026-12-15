@@ -1,27 +1,32 @@
 <?php
 /**
  * Plugin Name: Feuer-Mannschaft
- * Plugin URI: https://wdmin.com/plugins/feuer-mannschaft/
+ * Plugin URI: https://wdmin.com/
  * Description: Mannschaft verwaltet Teilnehmerprofile als eigenen WordPress-Inhaltstyp mit Fotoverwaltung, Kategorien, Archivstatus und Frontend-Ausgabe.
- * Version: 2.7.16
- * Author: Walter Faerber
+ * Version: 2.7.20
+ * Author: Walter Färber
  * Author URI: https://wdmin.com/
- * License: Proprietary - personal permission required
+ * License: Proprietär – nur mit persönlicher Genehmigung
  * Requires at least: 7.1
  * Tested up to: 7.1.3
  * Requires PHP: 8.1
  * Text Domain: feuer-mannschaft
+ * Domain Path: /languages
+ *
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
+ * @link    https://wdmin.com/
  */
 
 if (! defined('ABSPATH')) {
     exit;
 }
 
-define('FEUER_MANNSCHAFT_VERSION', '2.7.16');
+define('FEUER_MANNSCHAFT_VERSION', '2.7.20');
 define('FEUER_MANNSCHAFT_PLUGIN_FILE', __FILE__);
 define('FEUER_MANNSCHAFT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('FEUER_MANNSCHAFT_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('FEUER_MANNSCHAFT_UPDATE_BASE_URL', 'https://wdmin.com/plugins/feuer-mannschaft/');
+define('FEUER_MANNSCHAFT_UPDATE_BASE_URL', 'https://wdmin.com/projekt/plugins/feuer-mannschaft/');
 define('FEUER_MANNSCHAFT_UPDATE_METADATA_URL', FEUER_MANNSCHAFT_UPDATE_BASE_URL . 'update.json');
 define('FEUER_MANNSCHAFT_UPDATE_PACKAGE_URL', FEUER_MANNSCHAFT_UPDATE_BASE_URL . 'release/latest/feuer-mannschaft.zip');
 function feuer_mannschaft_is_supported_php() {
@@ -35,7 +40,7 @@ function feuer_mannschaft_render_php_notice() {
 
     printf(
         '<div class="notice notice-error"><p>%s</p></div>',
-        esc_html(sprintf('Mannschaft benoetigt PHP 8.1 oder hoeher. Aktuell installiert: %s.', PHP_VERSION))
+        esc_html(sprintf('Mannschaft benötigt PHP 8.1 oder höher. Aktuell installiert: %s.', PHP_VERSION))
     );
 }
 
@@ -48,6 +53,8 @@ require_once FEUER_MANNSCHAFT_PLUGIN_DIR . 'includes/class-feuer-mannschaft-logg
 require_once FEUER_MANNSCHAFT_PLUGIN_DIR . 'includes/class-feuer-mannschaft-mentions.php';
 require_once FEUER_MANNSCHAFT_PLUGIN_DIR . 'includes/class-feuer-mannschaft-backup-manager.php';
 require_once FEUER_MANNSCHAFT_PLUGIN_DIR . 'includes/class-feuer-mannschaft-updater.php';
+require_once FEUER_MANNSCHAFT_PLUGIN_DIR . 'includes/class-feuer-mannschaft-pdf.php';
+require_once FEUER_MANNSCHAFT_PLUGIN_DIR . 'includes/class-feuer-mannschaft-deletion-report.php';
 require_once FEUER_MANNSCHAFT_PLUGIN_DIR . 'includes/class-feuer-mannschaft-plugin.php';
 require_once FEUER_MANNSCHAFT_PLUGIN_DIR . 'includes/class-feuer-mannschaft-toolkit.php';
 require_once FEUER_MANNSCHAFT_PLUGIN_DIR . 'includes/class-feuer-mannschaft-complete.php';
@@ -65,8 +72,8 @@ function feuer_mannschaft_activate() {
         deactivate_plugins(plugin_basename(__FILE__));
 
         wp_die(
-            esc_html(sprintf('Mannschaft benoetigt PHP 8.1 oder hoeher. Aktuell installiert: %s.', PHP_VERSION)),
-            esc_html__('PHP-Version nicht unterstuetzt', 'feuer-mannschaft')
+            esc_html(sprintf('Mannschaft benötigt PHP 8.1 oder höher. Aktuell installiert: %s.', PHP_VERSION)),
+            esc_html__('PHP-Version nicht unterstützt', 'feuer-mannschaft')
         );
     }
 
@@ -105,6 +112,12 @@ function feuer_mannschaft_cleanup_removed_usage_registry() {
 
     update_option('feuer_mannschaft_usage_registry_removed', time(), false);
 }
+
+function feuer_mannschaft_load_textdomain() {
+    load_plugin_textdomain('feuer-mannschaft', false, dirname(plugin_basename(__FILE__)) . '/languages');
+}
+
+add_action('init', 'feuer_mannschaft_load_textdomain', 1);
 
 register_activation_hook(__FILE__, 'feuer_mannschaft_activate');
 register_deactivation_hook(__FILE__, 'feuer_mannschaft_deactivate');

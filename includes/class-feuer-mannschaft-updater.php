@@ -1,4 +1,10 @@
 <?php
+/**
+ * Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com
+ *
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
+ */
 
 if (! defined('ABSPATH')) {
     exit;
@@ -82,9 +88,9 @@ class Feuer_Mannschaft_Updater {
         $info->slug          = $this->plugin_slug;
         $info->plugin        = $this->plugin_basename;
         $info->version       = (string) $metadata['version'];
-        $info->author        = isset($metadata['author']) ? wp_kses_post($metadata['author']) : '<a href="https://wdmin.com">Walter Faerber</a>';
+        $info->author        = isset($metadata['author']) ? wp_kses_post($metadata['author']) : '<a href="https://wdmin.com">Walter Färber</a>';
         $info->author_profile = isset($metadata['author_profile']) ? esc_url_raw((string) $metadata['author_profile']) : 'https://wdmin.com';
-        $info->homepage      = isset($metadata['homepage']) ? esc_url_raw((string) $metadata['homepage']) : FEUER_MANNSCHAFT_UPDATE_BASE_URL;
+        $info->homepage      = isset($metadata['homepage']) ? esc_url_raw((string) $metadata['homepage']) : Feuer_Mannschaft_Plugin::AUTHOR_URI;
         $info->download_link = $this->get_package_url($metadata);
         $info->requires      = isset($metadata['requires']) ? (string) $metadata['requires'] : '';
         $info->requires_php  = isset($metadata['requires_php']) ? (string) $metadata['requires_php'] : '8.1';
@@ -116,7 +122,7 @@ class Feuer_Mannschaft_Updater {
         if (empty($metadata['package_sha256'])) {
             return new WP_Error(
                 'feuer_mannschaft_update_checksum_missing',
-                __('Das Mannschaft-Update wurde abgebrochen, weil keine ZIP-Pruefsumme veroeffentlicht wurde.', 'feuer-mannschaft')
+                __('Das Mannschaft-Update wurde abgebrochen, weil keine ZIP-Prüfsumme veröffentlicht wurde.', 'feuer-mannschaft')
             );
         }
 
@@ -124,7 +130,7 @@ class Feuer_Mannschaft_Updater {
         if (esc_url_raw((string) $package) !== esc_url_raw((string) $expected_package)) {
             return new WP_Error(
                 'feuer_mannschaft_update_package_mismatch',
-                __('Das Mannschaft-Update wurde abgebrochen, weil die Paket-URL nicht zu den veroeffentlichten Metadaten passt.', 'feuer-mannschaft')
+                __('Das Mannschaft-Update wurde abgebrochen, weil die Paket-URL nicht zu den veröffentlichten Metadaten passt.', 'feuer-mannschaft')
             );
         }
 
@@ -145,7 +151,7 @@ class Feuer_Mannschaft_Updater {
 
             return new WP_Error(
                 'feuer_mannschaft_update_checksum_failed',
-                __('Das Mannschaft-Update wurde abgebrochen, weil die ZIP-Pruefsumme nicht mit den veroeffentlichten Metadaten uebereinstimmt.', 'feuer-mannschaft')
+                __('Das Mannschaft-Update wurde abgebrochen, weil die ZIP-Prüfsumme nicht mit den veröffentlichten Metadaten übereinstimmt.', 'feuer-mannschaft')
             );
         }
 
@@ -205,9 +211,9 @@ class Feuer_Mannschaft_Updater {
         $plugins_url = admin_url('plugins.php');
         printf(
             '<div class="notice notice-info"><p>%s <a href="%s">%s</a></p></div>',
-            esc_html(sprintf('Fuer Mannschaft ist Version %1$s verfuegbar. Installiert ist aktuell %2$s.', $metadata['version'], FEUER_MANNSCHAFT_VERSION)),
+            esc_html(sprintf('Für Mannschaft ist Version %1$s verfügbar. Installiert ist aktuell %2$s.', $metadata['version'], FEUER_MANNSCHAFT_VERSION)),
             esc_url($plugins_url),
-            esc_html__('Zur Plugin-Uebersicht', 'feuer-mannschaft')
+            esc_html__('Zur Plugin-Übersicht', 'feuer-mannschaft')
         );
     }
 
@@ -236,31 +242,31 @@ class Feuer_Mannschaft_Updater {
             );
 
             if (is_wp_error($response)) {
-                $this->last_metadata_error = $response->get_error_message();
+                $this->last_metadata_error = 'Der Update-Server ist nicht erreichbar.';
                 continue;
             }
 
             $status_code = (int) wp_remote_retrieve_response_code($response);
             if (200 !== $status_code) {
-                $this->last_metadata_error = sprintf('HTTP %d fuer %s', $status_code, $metadata_url);
+                $this->last_metadata_error = sprintf('Der Update-Server antwortet mit HTTP %d.', $status_code);
                 continue;
             }
 
             $body = wp_remote_retrieve_body($response);
             if ('' === trim((string) $body)) {
-                $this->last_metadata_error = sprintf('Leere update.json unter %s', $metadata_url);
+                $this->last_metadata_error = 'Der Update-Server liefert keine Daten.';
                 continue;
             }
 
             $data = json_decode($body, true);
             if (! is_array($data)) {
-                $this->last_metadata_error = sprintf('Ungueltiges JSON unter %s', $metadata_url);
+                $this->last_metadata_error = 'Der Update-Server liefert ungültige Daten.';
                 continue;
             }
 
             $metadata = $this->normalize_metadata($data);
             if (empty($metadata)) {
-                $this->last_metadata_error = sprintf('Ungueltige Update-Metadaten unter %s', $metadata_url);
+                $this->last_metadata_error = 'Die Update-Informationen sind unvollständig.';
                 continue;
             }
 
@@ -271,7 +277,7 @@ class Feuer_Mannschaft_Updater {
         }
 
         if ('' === $this->last_metadata_error) {
-            $this->last_metadata_error = 'Keine Update-Metadaten verfuegbar.';
+            $this->last_metadata_error = 'Keine Update-Metadaten verfügbar.';
         }
 
         return array();
@@ -305,10 +311,10 @@ class Feuer_Mannschaft_Updater {
         return array(
             'name'           => isset($data['name']) ? sanitize_text_field((string) $data['name']) : 'Mannschaft',
             'version'        => $version,
-            'homepage'       => isset($data['homepage']) ? esc_url_raw((string) $data['homepage']) : FEUER_MANNSCHAFT_UPDATE_BASE_URL,
+            'homepage'       => isset($data['homepage']) ? esc_url_raw((string) $data['homepage']) : Feuer_Mannschaft_Plugin::AUTHOR_URI,
             'download_url'   => $download_url,
             'package_sha256' => $package_sha256,
-            'author'         => isset($data['author']) ? (string) $data['author'] : '<a href="https://wdmin.com">Walter Faerber</a>',
+            'author'         => isset($data['author']) ? (string) $data['author'] : '<a href="https://wdmin.com">Walter Färber</a>',
             'author_profile' => isset($data['author_profile']) ? esc_url_raw((string) $data['author_profile']) : 'https://wdmin.com',
             'requires'       => isset($data['requires']) ? sanitize_text_field((string) $data['requires']) : '',
             'tested'         => isset($data['tested']) ? sanitize_text_field((string) $data['tested']) : '',
@@ -323,7 +329,7 @@ class Feuer_Mannschaft_Updater {
         $payload->slug = $this->plugin_slug;
         $payload->plugin = $this->plugin_basename;
         $payload->new_version = $metadata['version'];
-        $payload->url = isset($metadata['homepage']) ? $metadata['homepage'] : FEUER_MANNSCHAFT_UPDATE_BASE_URL;
+        $payload->url = isset($metadata['homepage']) ? $metadata['homepage'] : Feuer_Mannschaft_Plugin::AUTHOR_URI;
         $payload->package = $this->get_package_url($metadata);
         $payload->requires = isset($metadata['requires']) ? $metadata['requires'] : '';
         $payload->tested = isset($metadata['tested']) ? $metadata['tested'] : '';
@@ -369,6 +375,7 @@ class Feuer_Mannschaft_Updater {
     private function get_metadata_urls() {
         $urls = array(
             FEUER_MANNSCHAFT_UPDATE_METADATA_URL,
+            // Bisherige Adressen als Rückfallebene während des Umzugs.
             'https://wdmin.com/plugins/feuer-mannschaft/update.json',
             'https://walterfaerber.eu/plugins/feuer-mannschaft/update.json',
         );

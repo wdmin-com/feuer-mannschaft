@@ -46,3 +46,15 @@ wp-config.php
 # Note: If you wish to whitelist themes,
 # uncomment the next line
 #/wp-content/themes
+
+# Local tool downloads (PHPStan, WordPress stubs)
+/tools/.cache/
+
+# Eingebettete Git-Repositories in alten Snapshots
+Version/2.3.34/feuer-mannschaft/
+Version/2.3.35/feuer-mannschaft/
+Version/2.3.28/feuer-mannschaft/
+Version/2.3.29/feuer-mannschaft/
+Version/2.3.30/feuer-mannschaft/
+Version/2.3.31/feuer-mannschaft/
+Version/2.3.32/feuer-mannschaft/

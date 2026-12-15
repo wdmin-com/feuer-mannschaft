@@ -1,5 +1,7 @@
 # Feuer-Mannschaft Plugin Anleitung
 
+> Entwickelt von **Walter Färber** · [wdmin.com](https://wdmin.com/)
+
 ## Übersicht
 
 `Feuer-Mannschaft` ist ein WordPress-Plugin zur Verwaltung von Mannschaftsprofilen.
@@ -37,9 +39,9 @@ Voraussetzung: WordPress `7.1` oder neuer sowie PHP `8.1` oder neuer. Getestet m
 Bei der Aktivierung erstellt das Plugin automatisch:
 
 - die Standard-Option `feuer_mannschaft_settings`
-- den Upload-Ordner `uploads/feuer-mannschaft` fuer Profilbilder
-- den geschuetzten Backup-Ordner `uploads/feuer-mannschaft-backups`
-- die Log-Tabelle `wp_feuer_mannschaft_logs` mit dem aktuellen Tabellenpraefix der Installation
+- den Upload-Ordner `uploads/feuer-mannschaft` für Profilbilder
+- den geschützten Backup-Ordner `uploads/feuer-mannschaft-backups`
+- die Log-Tabelle `wp_feuer_mannschaft_logs` mit dem aktuellen Tabellenpräfix der Installation
 
 1. Plugin-Datei `Feuer-Mannschaft.zip` in WordPress hochladen
 2. Plugin aktivieren
@@ -53,6 +55,7 @@ Nach der Aktivierung stehen diese Bereiche zur Verfügung:
 - `Feuer-Mannschaft -> Alle Profile`
 - `Feuer-Mannschaft -> Neu hinzufügen`
 - `Feuer-Mannschaft -> Einstellungen`
+- `Feuer-Mannschaft -> Löschbestätigungen`
 
 ## Einstellungen
 
@@ -179,8 +182,8 @@ Für Zähler und Kartenblöcke stehen zusätzliche Shortcodes zur Verfügung:
 [feuer_mannschaft_karten random="1" count="8" template="list"]
 ```
 
-Fuer Verlinkungen auf einzelne Teilnehmer innerhalb normaler Beitraege steht
-zusaetzlich dieser Kurzcode zur Verfuegung:
+Für Verlinkungen auf einzelne Teilnehmer innerhalb normaler Beiträge steht
+zusätzlich dieser Kurzcode zur Verfügung:
 
 ```text
 [feuer_mannschaft_person id="123"]
@@ -209,9 +212,23 @@ Alte markierte Beiträge und Einträge vom früheren Post Type
 `feuer_mannschaft_member` werden idempotent in `feuer_mannschaft` übernommen.
 Profil-IDs, Erwähnungen und Medienbeziehungen bleiben dabei erhalten.
 
+## Datenlöschung auf Antrag (Art. 17 DSGVO)
+
+1. Unter `Mannschaft -> Löschbestätigungen` einmalig Website, Bereich der
+   Website, Link zum Bereich, Absender, Kontakt und Unterzeichner eintragen.
+2. Das Profil in den Papierkorb verschieben und dort endgültig löschen.
+   Dabei werden Profilfoto und Galeriebilder (sofern nicht an anderer Stelle
+   verwendet), interne Nachweise, Verknüpfungen in Beiträgen und Revisionen
+   entfernt; Einträge im Änderungsprotokoll werden anonymisiert.
+3. Für jedes endgültig gelöschte Profil entsteht ein Löschprotokoll. Es
+   enthält nur den Namen und die Datenkategorien, keine Inhalte.
+4. Unter `Löschbestätigungen` optional das Antragsdatum eintragen und
+   `PDF herunterladen` wählen. Das PDF nennt Website, Bereich, Link,
+   Löschdatum und alle gelöschten Datenkategorien.
+
 ## Hinweise
 
-- Frontend-Slider und Modalfenster werden ueber die Plugin-eigenen Assets
+- Frontend-Slider und Modalfenster werden über die Plugin-eigenen Assets
   gesteuert
 - Die Plugin-Texte und Verwaltungsbereiche sind auf Deutsch gehalten
 - Die PHP-Bildfunktionen müssen auf dem Server verfügbar sein, wenn das
@@ -224,7 +241,7 @@ Profil-IDs, Erwähnungen und Medienbeziehungen bleiben dabei erhalten.
 Bei der vollständigen Löschung über WordPress entfernt `uninstall.php` automatisch:
 
 - alle Mannschaftsprofile des Plugins
-- alte Eintraege vom Typ `feuer_mannschaft_member`
+- alte Einträge vom Typ `feuer_mannschaft_member`
 - zugehörige Galerie-Anhänge und hochgeladene Dateien
 - Erwähnungs-Metadaten `mentioned_persons`
 - Plugin-Optionen und temporäre Transients
@@ -236,12 +253,13 @@ Bei der vollständigen Löschung über WordPress entfernt `uninstall.php` automa
 Ab Version `2.1.14` wird jeder gesicherte Stand in einem eigenen Ordner unter
 `Version/x.y.z` abgelegt.
 
-- jeder Versionsordner enthaelt eine vollständige Kopie des Plugins
+- jeder Versionsordner enthält eine vollständige Kopie des Plugins
 - beim Erstellen eines Snapshots werden `Version`, `release` und Repository-Metadaten nicht rekursiv kopiert
-- neue Snapshots lassen sich ueber `tools/create-version-snapshot.ps1` erzeugen
+- neue Snapshots lassen sich über `tools/create-version-snapshot.ps1` erzeugen
 
 ## Autor
 
-- Autor: Walter Faerber
+- Autor: Walter Färber
 - Website: https://wdmin.com
-- Plugin-Version: 2.4.0
+- Plugin-Seite: https://wdmin.com/plugins/feuer-mannschaft/
+- Plugin-Version: 2.7.20

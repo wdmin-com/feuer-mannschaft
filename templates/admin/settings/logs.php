@@ -1,11 +1,17 @@
 <?php
+/**
+ * Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com
+ *
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
+ */
 
 if (! defined('ABSPATH')) {
     exit;
 }
 ?>
 <div class="feuer-mannschaft-settings-section">
-    <h2 class="feuer-admin-icon-heading"><span class="dashicons dashicons-media-text feuer-admin-section-icon" aria-hidden="true"></span>Aktivitätsprotokoll</h2>
+    <h2 class="feuer-admin-icon-heading">Aktivitätsprotokoll</h2>
     <p>Die Einträge werden seitenweise angezeigt. Über den Filter können Sie Aktionen je Administrator eingrenzen.</p>
 
     <form method="get" action="<?php echo esc_url(admin_url('admin.php')); ?>" class="feuer-mannschaft-log-filter">

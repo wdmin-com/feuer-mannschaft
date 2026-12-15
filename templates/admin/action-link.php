@@ -1,3 +1,4 @@
+<?php /* Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com */ ?>
 <a
     href="<?php echo esc_url($url); ?>"
     <?php echo '' !== $class_name ? 'class="' . esc_attr($class_name) . '"' : ''; ?>

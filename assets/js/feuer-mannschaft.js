@@ -1,3 +1,4 @@
+/*! Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com */
 document.addEventListener('DOMContentLoaded', function () {
     var singlePage = document.querySelector('.feuer-mannschaft-single-page');
     var runtimeData = typeof feuerMannschaftData !== 'undefined' ? feuerMannschaftData : {};
@@ -178,8 +179,30 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
+        var counter = null;
+
+        if (items.length > 1) {
+            counter = document.createElement('div');
+            counter.className = 'feuer-mannschaft-carousel-counter';
+            counter.setAttribute('aria-live', 'polite');
+            carousel.appendChild(counter);
+
+            if (!carousel.hasAttribute('tabindex')) {
+                carousel.setAttribute('tabindex', '0');
+            }
+
+            carousel.setAttribute('aria-roledescription', 'Bildergalerie');
+        }
+
+        var updateCounter = function (index) {
+            if (counter) {
+                counter.textContent = 'Bild ' + (index + 1) + ' von ' + items.length;
+            }
+        };
+
         var render = function (nextIndex) {
             currentIndex = (nextIndex + items.length) % items.length;
+            updateCounter(currentIndex);
 
             Array.prototype.forEach.call(items, function (item, index) {
                 var isActive = index === currentIndex;
@@ -212,6 +235,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
+            updateCounter(nextIndex);
             isAnimating = true;
             window.clearTimeout(transitionFallbackId);
 
@@ -295,6 +319,47 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
             }
         );
+
+        if (items.length > 1) {
+            var touchStartX = 0;
+            var touchStartY = 0;
+            var touchActive = false;
+
+            carousel.addEventListener('touchstart', function (event) {
+                if (1 !== event.touches.length) {
+                    touchActive = false;
+                    return;
+                }
+
+                touchActive = true;
+                touchStartX = event.touches[0].clientX;
+                touchStartY = event.touches[0].clientY;
+                stopAutoplay();
+            }, { passive: true });
+
+            carousel.addEventListener('touchend', function (event) {
+                if (!touchActive || !event.changedTouches.length) {
+                    return;
+                }
+
+                var deltaX = event.changedTouches[0].clientX - touchStartX;
+                var deltaY = event.changedTouches[0].clientY - touchStartY;
+                touchActive = false;
+
+                if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
+                    move(deltaX < 0 ? 1 : -1);
+                }
+
+                startAutoplay();
+            }, { passive: true });
+
+            carousel.addEventListener('keydown', function (event) {
+                if ('ArrowLeft' === event.key || 'ArrowRight' === event.key) {
+                    event.preventDefault();
+                    move('ArrowLeft' === event.key ? -1 : 1);
+                }
+            });
+        }
 
         carousel.addEventListener('mouseenter', stopAutoplay);
         carousel.addEventListener('mouseleave', startAutoplay);

@@ -1,4 +1,6 @@
-# Feuer-Mannschaft 2.7.12
+# Feuer-Mannschaft 2.7.20
+
+> Entwickelt von **Walter Färber** · [wdmin.com](https://wdmin.com/)
 
 WordPress-Plugin für Teilnehmerprofile mit Medien, Taxonomien, Archivierung,
 Organisationsstruktur, Erwähnungen, Import und Export.
@@ -32,6 +34,11 @@ die QR-Grafik entsteht lokal im Browser.
 
 Systemziel: WordPress 7.1.3 oder neuer und PHP 8.1 oder neuer. Alle Releases
 liegen als ZIP in `release/<version>` und als Quellstand in `Version/<version>`.
+
+## Entwickler
+
+Feuer-Mannschaft wird von **Walter Färber** entwickelt und gepflegt.
+Website, Updates und Dokumentation: [wdmin.com](https://wdmin.com/)
 
 ## Lizenz
 

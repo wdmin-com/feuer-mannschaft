@@ -1,3 +1,4 @@
+/*! Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com */
 function initFeuerMannschaftAdmin() {
     var adminData = window.feuerMannschaftAdminData || {};
     var profileWizard = document.querySelector('[data-profile-wizard]');
@@ -784,7 +785,7 @@ function initFeuerMannschaftAdmin() {
 
             var text = document.createElement('p');
             text.className = 'description';
-            text.textContent = defaultImageTexts.emptyNotice || 'Noch kein Standardfoto ausgewaehlt.';
+            text.textContent = defaultImageTexts.emptyNotice || 'Noch kein Standardfoto ausgewählt.';
             defaultImagePreview.appendChild(text);
         };
 
@@ -826,7 +827,7 @@ function initFeuerMannschaftAdmin() {
             if (defaultImageSelect) {
                 defaultImageSelect.textContent = hasImage
                     ? (defaultImageTexts.replaceLabel || 'Standardfoto ersetzen')
-                    : (defaultImageTexts.chooseLabel || 'Standardfoto auswaehlen');
+                    : (defaultImageTexts.chooseLabel || 'Standardfoto auswählen');
             }
 
             if (defaultImageRemove) {
@@ -838,7 +839,7 @@ function initFeuerMannschaftAdmin() {
             defaultImageSelect.addEventListener('click', function () {
                 if (!mediaFrame) {
                     mediaFrame = wp.media({
-                        title: defaultImageTexts.frameTitle || 'Standardfoto auswaehlen',
+                        title: defaultImageTexts.frameTitle || 'Standardfoto auswählen',
                         button: {
                             text: defaultImageTexts.frameButton || 'Dieses Foto verwenden'
                         },
@@ -1275,4 +1276,75 @@ if (document.readyState === 'loading') {
         fields[key].addEventListener('change', update);
     });
     update();
+}());
+/* Endjahr: Pflicht, sobald ein Mitglied ausscheidet oder archiviert wird. */
+(function () {
+    'use strict';
+
+    var exitInput = document.querySelector('[data-feuer-exit-year]');
+    if (!exitInput) {
+        return;
+    }
+
+    var errorBox = document.querySelector('[data-feuer-exit-year-error]');
+    var lifecycle = document.getElementById('feuer-member-lifecycle');
+    var archiveButton = document.querySelector('[data-feuer-archive-button]');
+    var publishButton = document.getElementById('publish');
+    var initiallyRequired = exitInput.required;
+    var leavingStates = ['archived', 'offboarding'];
+
+    var showError = function (show) {
+        if (errorBox) {
+            errorBox.hidden = !show;
+        }
+        exitInput.setAttribute('aria-invalid', show ? 'true' : 'false');
+        if (show) {
+            exitInput.focus();
+        }
+    };
+
+    var isLeaving = function () {
+        return !!lifecycle && leavingStates.indexOf(lifecycle.value) !== -1;
+    };
+
+    var syncRequired = function () {
+        exitInput.required = initiallyRequired || isLeaving();
+        if (!exitInput.required || exitInput.value) {
+            showError(false);
+        }
+    };
+
+    if (lifecycle) {
+        lifecycle.addEventListener('change', function () {
+            syncRequired();
+            if (isLeaving() && !exitInput.value) {
+                showError(true);
+            }
+        });
+    }
+
+    exitInput.addEventListener('input', function () {
+        if (exitInput.value) {
+            showError(false);
+        }
+    });
+
+    exitInput.addEventListener('invalid', function () {
+        showError(true);
+    });
+
+    if (archiveButton && lifecycle && publishButton) {
+        archiveButton.addEventListener('click', function (event) {
+            event.preventDefault();
+            if (!exitInput.value) {
+                showError(true);
+                return;
+            }
+            lifecycle.value = 'archived';
+            syncRequired();
+            publishButton.click();
+        });
+    }
+
+    syncRequired();
 }());

@@ -1,3 +1,4 @@
+﻿# Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com
 param(
     [string]$Version = ''
 )
@@ -25,7 +26,7 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
 
 $Version = $Version.Trim()
 if ($Version -notmatch '^\d+(?:\.\d+)+$') {
-    throw "Ungueltige Versionsnummer: $Version"
+    throw "Ungültige Versionsnummer: $Version"
 }
 
 $versionsRoot = Join-Path $pluginRoot 'Version'

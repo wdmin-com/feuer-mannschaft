@@ -1,11 +1,17 @@
 <?php
+/**
+ * Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com
+ *
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
+ */
 
 if (! defined('ABSPATH')) {
     exit;
 }
 ?>
 <section class="feuer-mannschaft-settings-section" aria-labelledby="feuer-mannschaft-health-title">
-    <h2 id="feuer-mannschaft-health-title" class="feuer-admin-icon-heading"><span class="dashicons dashicons-heart feuer-admin-section-icon" aria-hidden="true"></span>Systemdiagnose</h2>
+    <h2 id="feuer-mannschaft-health-title" class="feuer-admin-icon-heading">Systemdiagnose</h2>
     <p>Diese Prüfungen sind lesend und ändern keine Einstellungen oder Dateien.</p>
     <table class="widefat striped">
         <thead>

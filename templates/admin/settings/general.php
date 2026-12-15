@@ -1,4 +1,10 @@
 <?php
+/**
+ * Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com
+ *
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
+ */
 
 if (! defined('ABSPATH')) {
     exit;
@@ -18,14 +24,9 @@ $card_styles = array(
     'editorial'           => 'Editorial-Karte',
 );
 ?>
-<div class="feuer-settings-intro">
-    <p>Lege fest, wie Mannschaftslisten und Profile auf der Website aussehen. Die Vorschauen reagieren direkt auf Änderungen.</p>
-    <span class="feuer-settings-intro-badge">Wird nach dem Speichern übernommen</span>
-</div>
-
 <section class="feuer-mannschaft-settings-section feuer-settings-section">
     <header class="feuer-settings-section-heading">
-        <div><span class="feuer-settings-kicker">01 · Grundlagen</span><h2><span class="dashicons dashicons-admin-appearance feuer-admin-section-icon" aria-hidden="true"></span>Allgemeine Darstellung</h2></div>
+        <div><h2>Allgemeine Darstellung</h2></div>
         <p>Standardinhalte für Profile und die Auswahl im Redaktionsbereich.</p>
     </header>
     <div class="feuer-settings-grid feuer-settings-grid-two">
@@ -83,7 +84,7 @@ $card_styles = array(
 
 <section class="feuer-mannschaft-settings-section feuer-settings-section">
     <header class="feuer-settings-section-heading">
-        <div><span class="feuer-settings-kicker">02 · Seitenaufbau</span><h2><span class="dashicons dashicons-layout feuer-admin-section-icon" aria-hidden="true"></span>Standardvorlagen</h2></div>
+        <div><h2>Standardvorlagen</h2></div>
         <p>Gelten für Listen und Profile ohne abweichende Vorlage im Shortcode.</p>
     </header>
     <div class="feuer-settings-grid feuer-settings-grid-two">
@@ -114,7 +115,7 @@ $card_styles = array(
 
 <section class="feuer-mannschaft-settings-section feuer-settings-section feuer-settings-visual-section">
     <header class="feuer-settings-section-heading">
-        <div><span class="feuer-settings-kicker">03 · Listen</span><h2><span class="dashicons dashicons-grid-view feuer-admin-section-icon" aria-hidden="true"></span>Teamkarten gestalten</h2></div>
+        <div><h2>Teamkarten gestalten</h2></div>
         <p>Wähle ein Kartenlayout und passe Bildformat, Typografie und sichtbare Informationen an.</p>
     </header>
     <div class="feuer-settings-visual-layout">
@@ -198,7 +199,7 @@ $card_styles = array(
 
 <section class="feuer-mannschaft-settings-section feuer-settings-section feuer-settings-visual-section">
     <header class="feuer-settings-section-heading">
-        <div><span class="feuer-settings-kicker">04 · Profile</span><h2><span class="dashicons dashicons-format-gallery feuer-admin-section-icon" aria-hidden="true"></span>Profilbild und Galerie</h2></div>
+        <div><h2>Profilbild und Galerie</h2></div>
         <p>Lege Bildhöhe und Verhalten der Profilgalerie fest.</p>
     </header>
     <div class="feuer-settings-visual-layout feuer-settings-profile-layout">
@@ -229,13 +230,13 @@ $card_styles = array(
 
 <section class="feuer-mannschaft-settings-section feuer-settings-section feuer-settings-section-compact">
     <div class="feuer-settings-compact-row">
-        <div><span class="feuer-settings-kicker">05 · Leistung</span><h2><span class="dashicons dashicons-performance feuer-admin-section-icon" aria-hidden="true"></span>Cache automatisch leeren</h2><p>Aktualisiert Listen und Profile nach Änderungen an Profilen, Galerien und Einstellungen.</p></div>
+        <div><h2>Cache automatisch leeren</h2><p>Aktualisiert Listen und Profile nach Änderungen an Profilen, Galerien und Einstellungen.</p></div>
         <label class="feuer-settings-check"><input type="checkbox" name="<?php echo esc_attr(Feuer_Mannschaft_Plugin::OPTION_KEY); ?>[enable_cache_purge]" value="1" <?php checked(! empty($settings['enable_cache_purge'])); ?>> Automatisch leeren</label>
     </div>
 </section>
 
 <details class="feuer-settings-shortcodes">
-    <summary><span class="dashicons dashicons-shortcode feuer-admin-section-icon" aria-hidden="true"></span>Kurzcodes anzeigen</summary>
+    <summary>Kurzcodes anzeigen</summary>
     <p>Kurzcodes können direkt in Seiten, Beiträge oder Templates eingefügt werden. Profilkarten lassen sich mit <code>size</code>, <code>columns</code>, <code>image_height</code>, <code>image_fit</code>, Text- und Sichtbarkeitsoptionen sowie <code>width</code> direkt im Shortcode steuern.</p>
     <div class="feuer-mannschaft-shortcode-help">
         <div class="feuer-mannschaft-shortcode-item"><strong>Komplette Mannschaftsliste</strong><code>[feuer_mannschaft]</code><code>[feuer_mannschaft_liste]</code></div>

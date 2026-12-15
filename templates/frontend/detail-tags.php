@@ -1,4 +1,10 @@
 <?php
+/**
+ * Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com
+ *
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
+ */
 $items = isset($items) && is_array($items) ? $items : array();
 ?>
 <span class="feuer-mannschaft-detail-tags">

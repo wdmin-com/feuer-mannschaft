@@ -2,6 +2,8 @@
 /**
  * Template Name: Graustufen-Karten
  * Beschreibung: Kartenlayout mit ausgeblichenen Portraits und einstellbarer Graustufe.
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
  */
 
 if (! defined('ABSPATH')) {

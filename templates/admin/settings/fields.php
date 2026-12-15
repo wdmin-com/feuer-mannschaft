@@ -1,4 +1,10 @@
 <?php
+/**
+ * Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com
+ *
+ * @package Feuer_Mannschaft
+ * @author  Walter Färber <https://wdmin.com>
+ */
 
 if (! defined('ABSPATH')) {
     exit;
@@ -94,14 +100,14 @@ $contact_field_settings = isset($contact_field_settings) && is_array($contact_fi
 
     <section class="feuer-mannschaft-settings-group">
         <div class="feuer-mannschaft-settings-group-header">
-            <h2 class="feuer-mannschaft-field-panel-title"><span class="dashicons dashicons-admin-settings feuer-admin-section-icon" aria-hidden="true"></span>Standardfelder</h2>
+            <h2 class="feuer-mannschaft-field-panel-title">Standardfelder</h2>
             <p class="description">Diese Bereiche sind fest im Plugin verankert und stehen jedem Teilnehmerprofil automatisch zur Verfügung.</p>
         </div>
 
         <section class="feuer-mannschaft-field-panel">
             <div class="feuer-mannschaft-field-panel-header">
                 <div class="feuer-mannschaft-field-panel-copy">
-                    <h3 class="feuer-mannschaft-field-panel-title"><span class="dashicons dashicons-id feuer-admin-section-icon" aria-hidden="true"></span>Kontaktfelder</h3>
+                    <h3 class="feuer-mannschaft-field-panel-title">Kontaktfelder</h3>
                     <p class="description">Aktivierte Kontaktfelder erscheinen in der Profilbearbeitung eines Mitglieds und werden im Frontend als Kontakt-Buttons ausgegeben.</p>
                 </div>
             </div>
@@ -164,7 +170,7 @@ $contact_field_settings = isset($contact_field_settings) && is_array($contact_fi
             <section class="feuer-mannschaft-field-panel" data-field-group-panel>
                 <div class="feuer-mannschaft-field-panel-header">
                     <div class="feuer-mannschaft-field-panel-copy">
-                        <h3 class="feuer-mannschaft-field-panel-title"><span class="dashicons <?php echo esc_attr($group_icon); ?> feuer-admin-section-icon" aria-hidden="true"></span><?php echo esc_html($group['label']); ?></h3>
+                        <h3 class="feuer-mannschaft-field-panel-title"><?php echo esc_html($group['label']); ?></h3>
                         <p class="description"><?php echo esc_html($group['description']); ?></p>
                     </div>
                     <span class="feuer-mannschaft-field-panel-count" data-option-count><?php echo esc_html((string) $value_count); ?></span>
@@ -267,7 +273,7 @@ $contact_field_settings = isset($contact_field_settings) && is_array($contact_fi
 
     <section class="feuer-mannschaft-settings-group">
         <div class="feuer-mannschaft-settings-group-header">
-            <h2 class="feuer-mannschaft-field-panel-title"><span class="dashicons dashicons-screenoptions feuer-admin-section-icon" aria-hidden="true"></span>Zusatzfelder</h2>
+            <h2 class="feuer-mannschaft-field-panel-title">Zusatzfelder</h2>
             <p class="description">Legen Sie hier weitere Abschnitte an, die im Profil eines Teilnehmers auswählbar und im Frontend sichtbar sein sollen.</p>
         </div>
 
@@ -300,7 +306,7 @@ $contact_field_settings = isset($contact_field_settings) && is_array($contact_fi
                 <section class="feuer-mannschaft-field-panel feuer-mannschaft-custom-group-panel" data-field-group-panel data-custom-field-group>
                     <div class="feuer-mannschaft-field-panel-header">
                         <div class="feuer-mannschaft-field-panel-copy">
-                            <h3 class="feuer-mannschaft-field-panel-title"><span class="dashicons dashicons-category feuer-admin-section-icon" aria-hidden="true"></span><span data-custom-group-title><?php echo esc_html($group['label']); ?></span></h3>
+                            <h3 class="feuer-mannschaft-field-panel-title"><span data-custom-group-title><?php echo esc_html($group['label']); ?></span></h3>
                             <p class="description">Zusätzlicher Profilabschnitt mit optionalen Links pro Eintrag.</p>
                         </div>
                         <div class="feuer-mannschaft-custom-group-header-actions">
@@ -374,7 +380,7 @@ $contact_field_settings = isset($contact_field_settings) && is_array($contact_fi
             <section class="feuer-mannschaft-field-panel feuer-mannschaft-custom-group-panel" data-field-group-panel data-custom-field-group>
                 <div class="feuer-mannschaft-field-panel-header">
                     <div class="feuer-mannschaft-field-panel-copy">
-                        <h3 class="feuer-mannschaft-field-panel-title"><span class="dashicons dashicons-category feuer-admin-section-icon" aria-hidden="true"></span><span data-custom-group-title>Neues Zusatzfeld</span></h3>
+                        <h3 class="feuer-mannschaft-field-panel-title"><span data-custom-group-title>Neues Zusatzfeld</span></h3>
                         <p class="description">Zusätzlicher Profilabschnitt mit optionalen Links pro Eintrag.</p>
                     </div>
                     <div class="feuer-mannschaft-custom-group-header-actions">

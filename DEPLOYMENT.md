@@ -1,18 +1,20 @@
 # Deployment und Update-Ablauf
 
+> Entwickelt von **Walter Färber** · [wdmin.com](https://wdmin.com/)
+
 ## Zielbild
 
 Die empfohlene Trennung ist:
 
 - GitHub: Quellcode, Dokumentation, Historie, Skripte
-- `wdmin.com`: veroeffentlichtes `update.json` und das auslieferbare ZIP
-- WordPress-Zielseite: installiert das Plugin normal ueber das ZIP oder ueber vorhandene Updates
+- `wdmin.com`: veröffentlichtes `update.json` und das auslieferbare ZIP
+- WordPress-Zielseite: installiert das Plugin normal über das ZIP oder über vorhandene Updates
 
-## Serverstruktur fuer Updates
+## Serverstruktur für Updates
 
 Der Update-Endpunkt ist aktuell fest auf diese Basis-URL vorbereitet:
 
-- `https://wdmin.com/plugins/feuer-mannschaft/`
+- `https://wdmin.com/projekt/plugins/feuer-mannschaft/`
 
 Auf dem Webserver sollten dort mindestens diese Dateien liegen:
 
@@ -26,27 +28,27 @@ Auf dem Webserver sollten dort mindestens diese Dateien liegen:
   legacy/feuer-mannschaft.zip
 ```
 
-Empfehlung fuer die Ablage auf dem Server:
+Empfehlung für die Ablage auf dem Server:
 
-- eigener Ordner ausserhalb des WordPress-Plugin-Verzeichnisses der Zielseite
+- eigener Ordner außerhalb des WordPress-Plugin-Verzeichnisses der Zielseite
 - direkter HTTPS-Zugriff ohne Login oder Cookie
-- stabiles `update.json` im Hauptordner und versionsbezogene ZIP-Pfade fuer Releases
+- stabiles `update.json` im Hauptordner und versionsbezogene ZIP-Pfade für Releases
 
-## Was fuer Updates zwingend noetig ist
+## Was für Updates zwingend nötig ist
 
-1. `update.json` muss eine hoehere Version als das installierte Plugin melden.
+1. `update.json` muss eine höhere Version als das installierte Plugin melden.
 2. `download_url` in `update.json` muss auf das aktuelle ZIP zeigen.
 3. Das ZIP muss im Inneren den Plugin-Hauptordner `feuer-mannschaft/` enthalten.
 4. In `feuer-mannschaft.php` muss dieselbe Version stehen wie im Manifest.
 
 `update.json` ist ein Artefakt des Update-Servers und wird bewusst nicht in
-das Plugin-ZIP aufgenommen. So kann die SHA-256-Pruefsumme des ZIPs nicht
-durch eine im ZIP enthaltene, nachtraeglich geaenderte Manifestdatei
+das Plugin-ZIP aufgenommen. So kann die SHA-256-Prüfsumme des ZIPs nicht
+durch eine im ZIP enthaltene, nachträglich geänderte Manifestdatei
 unbrauchbar werden.
 
 ## Release-Schritte
 
-1. Quellcode aendern.
+1. Quellcode ändern.
 2. Version in `feuer-mannschaft.php` anheben.
 3. `HISTORIE.md` aktualisieren.
 4. `update.json` auf dieselbe Version anheben.
@@ -62,31 +64,38 @@ powershell.exe -ExecutionPolicy Bypass -File .\tools\build-plugin-docs.ps1
 powershell.exe -ExecutionPolicy Bypass -File .\tools\build-release-package.ps1 -Version 2.3.62
 ```
 
-7. Diese Dateien auf `wdmin.com/plugins/feuer-mannschaft/` hochladen:
+7. Diese Dateien auf `wdmin.com/projekt/plugins/feuer-mannschaft/` hochladen:
    - `index.php`
    - `release/2.3.62/feuer-mannschaft.zip`
    - `release/latest/feuer-mannschaft.zip`
    - `update.json`
-   - optional fuer alte Installationen: `legacy/update.json` und `legacy/feuer-mannschaft.zip`
+   - optional für alte Installationen: `legacy/update.json` und `legacy/feuer-mannschaft.zip`
 
-8. Fuer Installationen bis 2.3.30 muss der alte Endpunkt ebenfalls erreichbar sein:
+8. Für Installationen bis 2.3.30 muss der alte Endpunkt ebenfalls erreichbar sein:
    - `https://walterfaerber.eu/plugins/feuer-mannschaft/update.json`
    - `https://walterfaerber.eu/plugins/feuer-mannschaft/feuer-mannschaft.zip`
 
-   Dafuer entweder die Dateien aus `release/legacy/` dort ablegen oder einen Redirect auf `https://wdmin.com/plugins/feuer-mannschaft/update.json` und `https://wdmin.com/plugins/feuer-mannschaft/release/latest/feuer-mannschaft.zip` setzen.
+   Dafür entweder die Dateien aus `release/legacy/` dort ablegen oder einen Redirect auf `https://wdmin.com/projekt/plugins/feuer-mannschaft/update.json` und `https://wdmin.com/projekt/plugins/feuer-mannschaft/release/latest/feuer-mannschaft.zip` setzen.
 
-9. Danach in einer WordPress-Testinstallation `Dashboard -> Aktualisierungen` oder `Plugins` aufrufen und pruefen, ob das Update angeboten wird.
+8a. Umzug Dezember 2026: Bisher installierte Versionen (bis 2.7.19) fragen noch
+    `https://wdmin.com/plugins/feuer-mannschaft/update.json` ab und laden
+    `https://wdmin.com/plugins/feuer-mannschaft/release/latest/feuer-mannschaft.zip`.
+    Bis alle Websites aktualisiert sind, dort entweder dieselben Dateien ablegen
+    oder beide Adressen per Redirect (301) auf den neuen Ordner
+    `wdmin.com/projekt/plugins/feuer-mannschaft/` umleiten.
+
+9. Danach in einer WordPress-Testinstallation `Dashboard -> Aktualisierungen` oder `Plugins` aufrufen und prüfen, ob das Update angeboten wird.
 
 ## Wie der Code im Repository liegen sollte
 
 Empfohlene Struktur im GitHub-Repository:
 
 - `assets/`, `includes/`, `templates/`: eigentlicher Plugin-Code
-- `tools/`: lokale Hilfsskripte fuer Dokumentation, Snapshots und Release-Pakete
-- `Version/`: lokale Archivstaende, wenn du diese weiterhin im Repository behalten willst
+- `tools/`: lokale Hilfsskripte für Dokumentation, Snapshots und Release-Pakete
+- `Version/`: lokale Archivstände, wenn du diese weiterhin im Repository behalten willst
 - `README.md`, `ANLEITUNG.md`, `DEPLOYMENT.md`, `DOKUMENTATION.md`: technische und fachliche Dokumentation
 
-Empfehlung fuer saubere Wartung:
+Empfehlung für saubere Wartung:
 
 - keine produktiven Uploads oder Backup-Dateien im Repository speichern
 - das Release-ZIP nicht manuell im Plugin-Ordner pflegen, sondern aus dem Quellstand erzeugen
@@ -106,7 +115,7 @@ Empfohlener Ablauf:
 Wichtig:
 
 - der eingebaute Updater verwendet aktuell `wdmin.com` als Quelle
-- GitHub ist damit zunaechst die Quellverwaltung, nicht direkt die WordPress-Update-Quelle
-- spaeter kann der Updater auch auf GitHub Releases oder eine API umgestellt werden, falls du die Update-Quelle wechseln willst
+- GitHub ist damit zunächst die Quellverwaltung, nicht direkt die WordPress-Update-Quelle
+- später kann der Updater auch auf GitHub Releases oder eine API umgestellt werden, falls du die Update-Quelle wechseln willst
 - die Entwickler-Landing-Page `index.php` wird separat im Serverordner abgelegt
   und ist nicht Bestandteil des WordPress-Update-ZIP

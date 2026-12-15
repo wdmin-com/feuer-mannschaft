@@ -1,0 +1,30 @@
+# Static analysis for Feuer-Mannschaft. Run via tools/check-plugin.ps1.
+parameters:
+  level: 4
+  paths:
+    - includes
+    - feuer-mannschaft.php
+    - uninstall.php
+  scanFiles:
+    - tools/.cache/wordpress-stubs.php
+  bootstrapFiles:
+    - tests/phpstan-bootstrap.php
+  ignoreErrors:
+    # wp-admin includes are loaded at runtime by WordPress.
+    - identifier: requireOnce.fileNotFound
+    # Helpers called from templates via $this are invisible to PHPStan.
+    - identifier: method.unused
+    # PclZip is shipped with WordPress; its stub signatures are incomplete.
+    - message: '#PclZip|PCLZIP#'
+    # WordPress stubs narrow types more strictly than the runtime behaves.
+    - identifier: function.alreadyNarrowedType
+    - identifier: function.impossibleType
+    - identifier: instanceof.alwaysTrue
+    - identifier: booleanNot.alwaysFalse
+    - identifier: booleanNot.alwaysTrue
+    - identifier: booleanOr.alwaysFalse
+    - identifier: booleanAnd.leftAlwaysTrue
+    - identifier: empty.variable
+    - identifier: isset.offset
+    - identifier: nullCoalesce.offset
+  reportUnmatchedIgnoredErrors: false
