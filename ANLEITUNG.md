@@ -182,6 +182,44 @@ Für Zähler und Kartenblöcke stehen zusätzliche Shortcodes zur Verfügung:
 [feuer_mannschaft_karten random="1" count="8" template="list"]
 ```
 
+### Gruppen nach Dienstgrad, Funktion, Ausbildung und Lehrgang
+
+Mit `[feuer_mannschaft_gruppe]` werden alle aktiven Profile ausgegeben, bei denen
+ein bestimmter Wert eingetragen ist. Die Karten erscheinen im Stil und in der
+Reihenfolge der Mannschaftsliste.
+
+```text
+[feuer_mannschaft_gruppe dienstgrad="Brandinspektor"]
+[feuer_mannschaft_gruppe funktion="Gerätewart"]
+[feuer_mannschaft_gruppe ausbildung="Zugführer"]
+[feuer_mannschaft_gruppe lehrgang="Gruppenführer, Zugführer"]
+[feuer_mannschaft_gruppe funktion="*Förderverein*"]
+[feuer_mannschaft_gruppe feld="Förderverein"]
+[feuer_mannschaft_gruppe feld="Förderverein" wert="1. Vorsitzender, Kassierer"]
+[feuer_mannschaft_gruppe dienstgrad="Brandinspektor" ausbildung="Zugführer"]
+[feuer_mannschaft_gruppe ausbildung="Zugführer" lehrgang="Zugführer" verknuepfung="oder"]
+```
+
+- Die Werte müssen den Bezeichnungen unter Einstellungen → Felder entsprechen;
+  Groß- und Kleinschreibung, Bindestriche und Leerzeichen spielen keine Rolle.
+- Mehrere Werte mit Komma trennen: Es genügt, wenn einer davon passt.
+- Mehrere Felder müssen alle passen. Mit `verknuepfung="oder"` genügt eines.
+- `*` steht für beliebigen Text, z. B. `funktion="*Förderverein*"` für alle
+  Funktionen mit „Förderverein“ im Namen.
+- Eigene Zusatzfelder (z. B. ein Feld „Förderverein“) über `feld` und `wert`.
+  Ohne `wert` erscheinen alle Profile, bei denen in diesem Feld etwas gewählt ist.
+  Alternativ direkt über den Feldschlüssel: `foerderverein="Kassierer"`.
+- Weitere Optionen: `kategorie`, `limit`, `template`, `single_template`,
+  `titel`, `beschreibung` und `leer` (Text, wenn niemand passt).
+- Felder, die für ein Profil ausgeblendet sind, werden nicht zum Filtern verwendet.
+
+Dieselben Filter funktionieren beim Zähler:
+
+```text
+[feuer_mannschaft_anzahl dienstgrad="Brandinspektor"]
+[feuer_mannschaft_anzahl ausbildung="Atemschutzgeräteträger" text="%d Atemschutzgeräteträger"]
+```
+
 Für Verlinkungen auf einzelne Teilnehmer innerhalb normaler Beiträge steht
 zusätzlich dieser Kurzcode zur Verfügung:
 

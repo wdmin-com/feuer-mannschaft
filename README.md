@@ -15,6 +15,7 @@ Organisationsstruktur, Erwähnungen, Import und Export.
 - `[feuer_archived_members]` - ehemalige Mitglieder
 - `[feuer_mannschaft_funktion funktion="Wehrführer"]` - aktive Person mit einer Funktion
 - `[feuer_mannschaft_verantwortliche haupt="Wehrführer" stellvertreter="Wehrführer-Vertreter"]` - Hauptverantwortliche und Stellvertretung; bei unbesetzter Hauptfunktion wird nur die Stellvertretung gezeigt
+- `[feuer_mannschaft_gruppe dienstgrad="Brandinspektor"]` - alle aktiven Profile mit diesem Dienstgrad; ebenso `funktion`, `ausbildung`, `lehrgang` oder `feld="Förderverein" wert="Kassierer"`; mehrere Werte mit Komma, `*` als Platzhalter, `verknuepfung="oder"`
 - `[feuer_member_qr id="123"]` und `[feuer_member_actions id="123"]`
 - `[feuer_member_breadcrumbs]` - Profil-Breadcrumbs
 

@@ -198,6 +198,8 @@ class Feuer_Mannschaft_Plugin {
         add_shortcode('feuer_mannschaft_dienstverlauf', array($this, 'shortcode_service_history'));
         add_shortcode('feuer_mannschaft_funktion', array($this, 'shortcode_function_member'));
         add_shortcode('feuer_mannschaft_verantwortliche', array($this, 'shortcode_officials'));
+        add_shortcode('feuer_mannschaft_gruppe', array($this, 'shortcode_filtered_members'));
+        add_shortcode('feuer_mannschaft_auswahl', array($this, 'shortcode_filtered_members'));
         add_shortcode('feuer_archived_members', array($this, 'shortcode_archived_members'));
         add_shortcode('feuer_mannschaft_ehemalige', array($this, 'shortcode_archived_members'));
         add_shortcode('feuer_member', array($this, 'shortcode_profile'));

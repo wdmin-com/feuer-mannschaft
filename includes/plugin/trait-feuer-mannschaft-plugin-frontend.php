@@ -440,6 +440,278 @@ trait Feuer_Mannschaft_Plugin_Frontend {
     }
 
 
+    /**
+     * [feuer_mannschaft_gruppe] – aktive Profile nach Dienstgrad, Funktion,
+     * Ausbildung, Lehrgang oder einem eigenen Zusatzfeld auswählen.
+     *
+     * Mehrere Werte je Feld mit Komma oder | trennen (einer genügt).
+     * Mehrere Felder müssen alle passen, mit verknuepfung="oder" genügt eines.
+     * Ein * im Wert ist ein Platzhalter, z. B. funktion="*Förderverein*".
+     */
+    public function shortcode_filtered_members($atts) {
+        $raw_atts = is_array($atts) ? $atts : array();
+        $atts     = shortcode_atts(
+            array(
+                'dienstgrad'      => '',
+                'funktion'        => '',
+                'ausbildung'      => '',
+                'lehrgang'        => '',
+                'feld'            => '',
+                'wert'            => '',
+                'verknuepfung'    => 'und',
+                'kategorie'       => '',
+                'category'        => '',
+                'limit'           => 0,
+                'template'        => '',
+                'single_template' => '',
+                'titel'           => '',
+                'title'           => '',
+                'beschreibung'    => '',
+                'description'     => '',
+                'leer'            => '',
+            ),
+            $atts,
+            'feuer_mannschaft_gruppe'
+        );
+
+        $member_ids = $this->get_filtered_shortcode_member_ids($atts, $raw_atts, false);
+        if (null === $member_ids) {
+            return '';
+        }
+
+        $limit = absint($atts['limit']);
+        if ($limit > 0) {
+            $member_ids = array_slice($member_ids, 0, $limit);
+        }
+
+        if (empty($member_ids)) {
+            return '' !== trim((string) $atts['leer'])
+                ? '<p class="feuer-mannschaft-empty">' . esc_html($atts['leer']) . '</p>'
+                : '';
+        }
+
+        $title       = '' !== trim((string) $atts['titel']) ? $atts['titel'] : $atts['title'];
+        $description = '' !== trim((string) $atts['beschreibung']) ? $atts['beschreibung'] : $atts['description'];
+
+        return $this->get_credit_comment() . $this->get_selected_members_markup(
+            $member_ids,
+            sanitize_key($atts['template']),
+            sanitize_key($atts['single_template']),
+            sanitize_text_field($title),
+            sanitize_text_field($description)
+        );
+    }
+
+
+    /**
+     * Liefert die passenden aktiven Profil-IDs in der Reihenfolge der Mannschaftsliste,
+     * oder null, wenn der Kurzcode keinen Feldfilter enthält.
+     */
+    private function get_filtered_shortcode_member_ids($atts, $raw_atts, $countable_only) {
+        $criteria = $this->build_member_field_filter_criteria($atts, $raw_atts);
+        if (empty($criteria)) {
+            return null;
+        }
+
+        $category_value = isset($atts['kategorie']) && '' !== trim((string) $atts['kategorie'])
+            ? $atts['kategorie']
+            : (isset($atts['category']) ? $atts['category'] : '');
+        $category_ids = $this->normalize_shortcode_category_ids($category_value);
+        if ($this->has_shortcode_category_filter($category_value) && empty($category_ids)) {
+            return array();
+        }
+
+        $candidate_ids = $countable_only
+            ? $this->get_countable_member_ids($category_ids)
+            : $this->get_ordered_member_ids($category_ids);
+        $candidate_ids = array_values(array_filter(array_map('absint', (array) $candidate_ids)));
+        if (empty($candidate_ids)) {
+            return array();
+        }
+
+        if (function_exists('update_meta_cache')) {
+            update_meta_cache('post', $candidate_ids);
+        }
+
+        $match_any = in_array(
+            $this->normalize_shortcode_function_label(isset($atts['verknuepfung']) ? $atts['verknuepfung'] : ''),
+            array('oder', 'or', 'eines', 'any'),
+            true
+        );
+
+        $matches = array();
+        foreach ($candidate_ids as $member_id) {
+            if ($this->member_matches_field_filter($member_id, $criteria, $match_any)) {
+                $matches[] = $member_id;
+            }
+        }
+
+        return $matches;
+    }
+
+
+    /**
+     * Wandelt die Kurzcode-Attribute in Filterkriterien um:
+     * array( array('field' => 'rank', 'visibility' => 'rank', 'patterns' => array(...)), ... )
+     */
+    private function build_member_field_filter_criteria($atts, $raw_atts = array()) {
+        $criteria = array();
+        $fixed    = array(
+            'dienstgrad' => 'rank',
+            'funktion'   => 'function',
+            'ausbildung' => 'education',
+            'lehrgang'   => 'lehrgang',
+        );
+
+        foreach ($fixed as $attribute => $field) {
+            $patterns = $this->parse_member_filter_patterns(isset($atts[$attribute]) ? $atts[$attribute] : '');
+            if (! empty($patterns)) {
+                $criteria[] = array('field' => $field, 'visibility' => $field, 'patterns' => $patterns);
+            }
+        }
+
+        $custom_groups = array();
+        foreach ($this->get_field_option_groups() as $group) {
+            if ('custom' === (isset($group['source']) ? $group['source'] : '') && ! empty($group['custom_key'])) {
+                $custom_groups[] = $group;
+            }
+        }
+
+        // feld="Förderverein" wert="Vorsitz": eigenes Zusatzfeld nach Bezeichnung oder Schlüssel.
+        $field_name = isset($atts['feld']) ? trim((string) $atts['feld']) : '';
+        if ('' !== $field_name) {
+            $group    = $this->find_custom_field_group_for_filter($custom_groups, $field_name);
+            $patterns = $this->parse_member_filter_patterns(isset($atts['wert']) && '' !== trim((string) $atts['wert']) ? $atts['wert'] : '*');
+            if (null === $group) {
+                // Unbekanntes Feld: nichts anzeigen statt die ganze Mannschaft.
+                $criteria[] = array('field' => '__none__', 'visibility' => '__none__', 'patterns' => $patterns);
+            } else {
+                $criteria[] = array('field' => 'custom:' . $group['custom_key'], 'visibility' => $group['custom_key'], 'patterns' => $patterns);
+            }
+        }
+
+        // Zusatzfelder auch direkt über ihren Schlüssel, z. B. foerderverein="Kassierer".
+        foreach ($custom_groups as $group) {
+            $key = $group['custom_key'];
+            if (isset($fixed[$key]) || in_array($key, array('feld', 'wert'), true) || ! isset($raw_atts[$key])) {
+                continue;
+            }
+
+            $patterns = $this->parse_member_filter_patterns($raw_atts[$key]);
+            if (! empty($patterns)) {
+                $criteria[] = array('field' => 'custom:' . $key, 'visibility' => $key, 'patterns' => $patterns);
+            }
+        }
+
+        return $criteria;
+    }
+
+
+    private function find_custom_field_group_for_filter($custom_groups, $field_name) {
+        $wanted_label = $this->normalize_shortcode_function_label($field_name);
+        $wanted_key   = sanitize_key($field_name);
+
+        foreach ($custom_groups as $group) {
+            if ($wanted_key === $group['custom_key'] || $wanted_label === $this->normalize_shortcode_function_label($group['label'])) {
+                return $group;
+            }
+        }
+
+        return null;
+    }
+
+
+    private function parse_member_filter_patterns($value) {
+        $value = sanitize_text_field((string) $value);
+        if ('' === trim($value)) {
+            return array();
+        }
+
+        $patterns = array();
+        foreach (preg_split('/\s*[,|]\s*/u', $value) as $token) {
+            $token = $this->normalize_shortcode_function_label($token);
+            if ('' !== $token) {
+                $patterns[$token] = $token;
+            }
+        }
+
+        return array_values($patterns);
+    }
+
+
+    private function member_matches_field_filter($member_id, $criteria, $match_any = false) {
+        $meta = $this->get_member_meta($member_id);
+
+        foreach ($criteria as $criterion) {
+            $is_match = false;
+            if ((bool) apply_filters('feuer_mannschaft_field_visible', true, $criterion['visibility'], absint($member_id))) {
+                foreach ($this->get_member_filter_field_values($meta, $criterion['field']) as $value) {
+                    if ($this->member_filter_value_matches($value, $criterion['patterns'])) {
+                        $is_match = true;
+                        break;
+                    }
+                }
+            }
+
+            if ($match_any && $is_match) {
+                return true;
+            }
+
+            if (! $match_any && ! $is_match) {
+                return false;
+            }
+        }
+
+        return ! $match_any;
+    }
+
+
+    private function get_member_filter_field_values($meta, $field) {
+        switch ($field) {
+            case 'rank':
+                return '' !== trim((string) $meta['rank']) ? array((string) $meta['rank']) : array();
+            case 'function':
+                return (array) $meta['function_values'];
+            case 'education':
+                return (array) $meta['education_values'];
+            case 'lehrgang':
+                return (array) $meta['lehrgang_values'];
+        }
+
+        if (0 === strpos($field, 'custom:')) {
+            $key = substr($field, 7);
+            return isset($meta['custom_fields'][$key]) ? (array) $meta['custom_fields'][$key] : array();
+        }
+
+        return array();
+    }
+
+
+    private function member_filter_value_matches($value, $patterns) {
+        $value = $this->normalize_shortcode_function_label($value);
+        if ('' === $value) {
+            return false;
+        }
+
+        foreach ((array) $patterns as $pattern) {
+            if (false === strpos($pattern, '*')) {
+                if ($pattern === $value) {
+                    return true;
+                }
+
+                continue;
+            }
+
+            $regex = '/^' . str_replace('\*', '.*', preg_quote($pattern, '/')) . '$/u';
+            if (preg_match($regex, $value)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
     public function shortcode_archived_members($atts) {
         $atts = shortcode_atts(array('limit' => -1), $atts, 'feuer_archived_members');
         $limit = -1 === (int) $atts['limit'] ? -1 : min(100, max(1, absint($atts['limit'])));
@@ -481,19 +753,34 @@ trait Feuer_Mannschaft_Plugin_Frontend {
 
 
     public function shortcode_count($atts) {
-        $atts = shortcode_atts(
+        $raw_atts = is_array($atts) ? $atts : array();
+        $atts     = shortcode_atts(
             array(
-                'category' => '',
-                'text'     => '',
+                'category'     => '',
+                'kategorie'    => '',
+                'text'         => '',
+                'dienstgrad'   => '',
+                'funktion'     => '',
+                'ausbildung'   => '',
+                'lehrgang'     => '',
+                'feld'         => '',
+                'wert'         => '',
+                'verknuepfung' => 'und',
             ),
             $atts,
             'feuer_mannschaft_count'
         );
 
-        $category_ids = $this->normalize_shortcode_category_ids($atts['category']);
-        $count        = $this->has_shortcode_category_filter($atts['category']) && empty($category_ids)
-            ? 0
-            : count($this->get_countable_member_ids($category_ids));
+        $filtered_ids = $this->get_filtered_shortcode_member_ids($atts, $raw_atts, true);
+        if (null !== $filtered_ids) {
+            $count = count($filtered_ids);
+        } else {
+            $category_value = '' !== trim((string) $atts['kategorie']) ? $atts['kategorie'] : $atts['category'];
+            $category_ids   = $this->normalize_shortcode_category_ids($category_value);
+            $count          = $this->has_shortcode_category_filter($category_value) && empty($category_ids)
+                ? 0
+                : count($this->get_countable_member_ids($category_ids));
+        }
 
         if ('' !== trim((string) $atts['text'])) {
             return esc_html($this->format_shortcode_count_text($atts['text'], $count));
