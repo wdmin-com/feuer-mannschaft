@@ -78,7 +78,7 @@ $shortcodes = array(
     '[feuer_members department="einsatz" limit="8"]' => 'Gefilterte Teilnehmerauswahl.',
     '[feuer_mannschaft_funktion funktion="Wehrführer"]' => 'Aktives Profil anhand einer Funktion anzeigen.',
     '[feuer_mannschaft_verantwortliche haupt="Wehrführer" stellvertreter="Wehrführer-Vertreter"]' => 'Hauptverantwortliche und Stellvertretung anzeigen; bei unbesetzter Hauptfunktion nur die Stellvertretung.',
-    '[feuer_mannschaft_gruppe dienstgrad="Brandinspektor"]' => 'Alle aktiven Profile mit einem Dienstgrad, einer Funktion, Ausbildung, einem Lehrgang oder Zusatzfeld (z. B. Förderverein).',
+    '[feuer_mannschaft_gruppe dienstgrad="Brandinspektor"]' => 'Alle aktiven Profile mit einem Dienstgrad, einer Funktion, Ausbildung, einem Lehrgang oder Zusatzfeld; Förderverein über die Funktion.',
     '[feuer_member_directory]' => 'Interaktives Verzeichnis mit Suche und Filtern.',
     '[feuer_org_chart]' => 'Organigramm nach Abteilungen und Rollen.',
     '[feuer_service_history id="123"]' => 'Dienstverlauf eines Teilnehmers.',

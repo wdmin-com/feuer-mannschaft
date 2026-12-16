@@ -190,12 +190,11 @@ Reihenfolge der Mannschaftsliste.
 
 ```text
 [feuer_mannschaft_gruppe dienstgrad="Brandinspektor"]
-[feuer_mannschaft_gruppe funktion="Gerätewart"]
+[feuer_mannschaft_gruppe funktion="Jugendfeuerwehrwart"]
 [feuer_mannschaft_gruppe ausbildung="Zugführer"]
 [feuer_mannschaft_gruppe lehrgang="Gruppenführer, Zugführer"]
+[feuer_mannschaft_gruppe funktion="Vorsitzender Förderverein, Kassierer Förderverein"]
 [feuer_mannschaft_gruppe funktion="*Förderverein*"]
-[feuer_mannschaft_gruppe feld="Förderverein"]
-[feuer_mannschaft_gruppe feld="Förderverein" wert="1. Vorsitzender, Kassierer"]
 [feuer_mannschaft_gruppe dienstgrad="Brandinspektor" ausbildung="Zugführer"]
 [feuer_mannschaft_gruppe ausbildung="Zugführer" lehrgang="Zugführer" verknuepfung="oder"]
 ```
@@ -206,9 +205,10 @@ Reihenfolge der Mannschaftsliste.
 - Mehrere Felder müssen alle passen. Mit `verknuepfung="oder"` genügt eines.
 - `*` steht für beliebigen Text, z. B. `funktion="*Förderverein*"` für alle
   Funktionen mit „Förderverein“ im Namen.
-- Eigene Zusatzfelder (z. B. ein Feld „Förderverein“) über `feld` und `wert`.
+- Der Förderverein wird über die Funktion abgebildet: die dort verwendeten
+  Bezeichnungen (z. B. „Vorsitzender Förderverein“) bei `funktion` eintragen.
+- Eigene Zusatzfelder über `feld` und `wert`, z. B. `feld="Fachgebiet" wert="Funk"`.
   Ohne `wert` erscheinen alle Profile, bei denen in diesem Feld etwas gewählt ist.
-  Alternativ direkt über den Feldschlüssel: `foerderverein="Kassierer"`.
 - Weitere Optionen: `kategorie`, `limit`, `template`, `single_template`,
   `titel`, `beschreibung` und `leer` (Text, wenn niemand passt).
 - Felder, die für ein Profil ausgeblendet sind, werden nicht zum Filtern verwendet.

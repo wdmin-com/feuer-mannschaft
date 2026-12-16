@@ -577,7 +577,7 @@ trait Feuer_Mannschaft_Plugin_Frontend {
             }
         }
 
-        // feld="Förderverein" wert="Vorsitz": eigenes Zusatzfeld nach Bezeichnung oder Schlüssel.
+        // feld="Fachgebiet" wert="Funk": eigenes Zusatzfeld nach Bezeichnung oder Schlüssel.
         $field_name = isset($atts['feld']) ? trim((string) $atts['feld']) : '';
         if ('' !== $field_name) {
             $group    = $this->find_custom_field_group_for_filter($custom_groups, $field_name);
@@ -590,7 +590,7 @@ trait Feuer_Mannschaft_Plugin_Frontend {
             }
         }
 
-        // Zusatzfelder auch direkt über ihren Schlüssel, z. B. foerderverein="Kassierer".
+        // Zusatzfelder auch direkt über ihren Schlüssel, z. B. fachgebiet="Funk".
         foreach ($custom_groups as $group) {
             $key = $group['custom_key'];
             if (isset($fixed[$key]) || in_array($key, array('feld', 'wert'), true) || ! isset($raw_atts[$key])) {
