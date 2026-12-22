@@ -2008,13 +2008,17 @@ trait Feuer_Mannschaft_Plugin_Frontend {
         $today  = current_time('Y-m-d');
         $format = get_option('date_format');
         $values = array();
+        $items  = array();
         foreach ($this->sanitize_qualification_expiries(get_post_meta($post_id, self::META_PREFIX . 'qualification_expiries', true)) as $row) {
             $title = isset($row['title']) ? trim((string) $row['title']) : '';
             $date  = isset($row['expires_on']) ? (string) $row['expires_on'] : '';
             if ('' === $title || ('' !== $date && $date < $today)) {
                 continue;
             }
-            $values[] = '' === $date ? $title : $title . ' (gültig bis ' . wp_date($format, strtotime($date)) . ')';
+            $note     = '' === $date ? '' : 'gültig bis ' . wp_date($format, strtotime($date));
+            $value    = '' === $note ? $title : $title . ' (' . $note . ')';
+            $values[] = $value;
+            $items[]  = array('label' => $value, 'url' => '', 'title' => $title, 'note' => $note);
         }
         if (empty($values)) {
             return array();
@@ -2024,9 +2028,100 @@ trait Feuer_Mannschaft_Plugin_Frontend {
             'label'  => 'Befristete Qualifikationen',
             'value'  => implode(', ', $values),
             'values' => $values,
-            'items'  => array_map(function ($value) {
-                return array('label' => $value, 'url' => '');
-            }, $values),
+            'items'  => $items,
+        );
+    }
+
+
+    /**
+     * Ordnet die sichtbaren Profildaten als Zeitleiste: Eintritt, Ausbildung, Lehrgänge, weitere Angaben, Heute.
+     * Grundlage sind ausschließlich die Zeilen aus get_single_detail_rows(), damit Sichtbarkeit und Einstellungen gelten.
+     */
+    private function get_single_timeline($detail_rows) {
+        $entry = $training = $courses = $qualifications = $rank = $function = $other = array();
+
+        foreach ((array) $detail_rows as $row) {
+            $items = array();
+            foreach ($row['items'] as $item) {
+                $items[] = array(
+                    'label' => (string) (isset($item['title']) ? $item['title'] : $item['label']),
+                    'url'   => (string) $item['url'],
+                    'note'  => isset($item['note']) ? (string) $item['note'] : '',
+                );
+            }
+
+            if ('entry_date' === $row['field']) {
+                $entry = $row;
+            } elseif ('rank_options' === $row['field']) {
+                $rank = $items;
+            } elseif ('function_options' === $row['field']) {
+                $function = $items;
+            } elseif ('qualifications' === $row['field']) {
+                $qualifications = $items;
+            } elseif ('education_options' === $row['field'] || 'education' === $row['field']) {
+                // Frei eingetragene Lehrgänge hängen mit Präfix an der Ausbildung.
+                foreach ($items as $item) {
+                    if (0 === strpos($item['label'], 'Lehrgang: ')) {
+                        $item['label'] = substr($item['label'], strlen('Lehrgang: '));
+                        $courses[]     = $item;
+                    } else {
+                        $training[] = $item;
+                    }
+                }
+            } elseif ('lehrgang_options' === $row['field'] || preg_match('/^Lehrg(a|ä)ng/iu', trim((string) $row['label']))) {
+                $courses = array_merge($courses, $items);
+            } else {
+                $other[] = array('type' => 'other', 'title' => (string) $row['label'], 'text' => '', 'items' => $items);
+            }
+        }
+
+        // Derselbe Lehrgang kann im Listenfeld und als Freitext stehen.
+        $unique = array();
+        foreach ($courses as $item) {
+            if (! isset($unique[$item['label']]) || '' === $unique[$item['label']]['url']) {
+                $unique[$item['label']] = $item;
+            }
+        }
+
+        // Fristen direkt am passenden Lehrgang zeigen, übrige Qualifikationen als eigener Punkt.
+        $remaining = array();
+        foreach ($qualifications as $item) {
+            if (isset($unique[$item['label']])) {
+                $unique[$item['label']]['note'] = $item['note'];
+            } else {
+                $remaining[] = $item;
+            }
+        }
+
+        $steps  = array();
+        $exited = ! empty($entry) && 'Dienstzeit' === $entry['label'];
+        if (! empty($entry)) {
+            $steps[] = array(
+                'type'  => 'entry',
+                'title' => (string) $entry['value'],
+                'text'  => $exited ? 'Dienstzeit in der Mannschaft' : 'Eintritt in die Mannschaft',
+                'items' => array(),
+            );
+        }
+        if (! empty($training)) {
+            $steps[] = array('type' => 'training', 'title' => 'Ausbildung', 'text' => '', 'items' => $training);
+        }
+        if (! empty($unique)) {
+            $steps[] = array('type' => 'courses', 'title' => 'Lehrgänge', 'text' => '', 'items' => array_values($unique));
+        }
+        if (! empty($remaining)) {
+            $steps[] = array('type' => 'qualifications', 'title' => 'Befristete Qualifikationen', 'text' => '', 'items' => $remaining);
+        }
+        $steps = array_merge($steps, $other);
+
+        $today = ! empty($function) ? $function : $rank;
+        if (! $exited && ! empty($today)) {
+            $steps[] = array('type' => 'today', 'title' => 'Heute', 'text' => implode(', ', array_column($today, 'label')), 'items' => array());
+        }
+
+        return array(
+            'roles' => array_merge($function, $rank),
+            'steps' => $steps,
         );
     }
 

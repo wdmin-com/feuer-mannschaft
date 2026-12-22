@@ -3090,3 +3090,127 @@ body.feuer-mannschaft-single-layout .primary-content {
     outline: 2px solid currentColor;
     outline-offset: 3px;
 }
+
+/* Zeitleistenprofil: Foto und Raster kommen aus dem Standardprofil. */
+.feuer-mannschaft-profile-content .feuer-mannschaft-single-template-zeitleiste .display-5 {
+    margin-bottom: 8px !important;
+}
+
+.feuer-mannschaft-profile-timeline-roles {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+    color: #8d2630;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.feuer-mannschaft-profile-timeline-roles > span:not(:last-child)::after {
+    content: "·";
+    margin: 0 0.45em;
+}
+
+.feuer-mannschaft-profile-timeline-roles a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.feuer-mannschaft-profile-timeline-roles a:hover,
+.feuer-mannschaft-profile-timeline-roles a:focus {
+    text-decoration: underline;
+}
+
+.feuer-mannschaft-profile-timeline {
+    margin: 0 0 28px;
+    padding: 0;
+    list-style: none;
+}
+
+.feuer-mannschaft-profile-timeline > li {
+    position: relative;
+    margin: 0;
+    padding: 0 0 26px 34px;
+}
+
+.feuer-mannschaft-profile-timeline > li:last-child {
+    padding-bottom: 0;
+}
+
+.feuer-mannschaft-profile-timeline > li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 14px;
+    bottom: -14px;
+    left: 7px;
+    width: 3px;
+    background: #e3c9cc;
+}
+
+.feuer-mannschaft-profile-timeline > li::after {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 0;
+    width: 17px;
+    height: 17px;
+    border: 4px solid #fff;
+    border-radius: 50%;
+    background: #8d2630;
+    box-shadow: 0 0 0 2px #8d2630;
+    transform: scale(0.82);
+}
+
+.feuer-mannschaft-profile-timeline > li.is-today::after {
+    border-color: #8d2630;
+}
+
+.feuer-mannschaft-profile-timeline-title {
+    display: block;
+    color: #202833;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.feuer-mannschaft-profile-timeline-text {
+    display: block;
+    color: #4f5b67;
+    line-height: 1.5;
+}
+
+.feuer-mannschaft-profile-timeline .feuer-mannschaft-detail-tags {
+    display: flex;
+    margin-top: 8px;
+}
+
+.feuer-mannschaft-profile-timeline .feuer-mannschaft-detail-tag {
+    flex-wrap: wrap;
+    column-gap: 0.45rem;
+    border-radius: 16px;
+}
+
+.feuer-mannschaft-profile-timeline-note {
+    color: #7a5200;
+    font-size: 0.85em;
+    font-weight: 600;
+}
+
+.feuer-mannschaft-single-template-zeitleiste .feuer-mannschaft-profile-hero-media .feuer-mannschaft-placeholder {
+    display: flex;
+}
+
+@media (max-width: 767.98px) {
+    /* Auf dem Handy steht das Foto oben und behält sein Hochformat, statt schmal beschnitten zu werden. */
+    .feuer-mannschaft-single-template-zeitleiste .feuer-mannschaft-single-media,
+    .feuer-mannschaft-single-template-zeitleiste .feuer-mannschaft-carousel,
+    .feuer-mannschaft-single-template-zeitleiste .feuer-mannschaft-single-image,
+    .feuer-mannschaft-single-template-zeitleiste .feuer-mannschaft-placeholder {
+        min-height: 0;
+    }
+
+    .feuer-mannschaft-profile-content .feuer-mannschaft-single-template-zeitleiste .feuer-mannschaft-profile-hero-media img {
+        height: auto;
+        max-height: none;
+    }
+}

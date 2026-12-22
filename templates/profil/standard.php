@@ -11,9 +11,10 @@ if (! defined('ABSPATH')) {
 }
 
 $role_caption = ! empty($meta['function']) ? $meta['function'] : $meta['rank'];
+$has_timeline = isset($profile_timeline) && is_array($profile_timeline);
 ?>
 <div class="feuer-mannschaft-main-content feuer-mannschaft-profile-content">
-<section class="py-2 feuer-mannschaft-single-page feuer-mannschaft-single-template-standard">
+<section class="py-2 feuer-mannschaft-single-page feuer-mannschaft-single-template-standard<?php echo $has_timeline ? ' feuer-mannschaft-single-template-zeitleiste' : ''; ?>">
     <div class="container">
         <div class="row align-items-center justify-content-center mb-md-4 mt-md-5 gy-4">
             <div class="col-md-6 col-lg-6">
@@ -53,7 +54,7 @@ $role_caption = ! empty($meta['function']) ? $meta['function'] : $meta['rank'];
 
             <div class="col-md-6 col-lg-6">
                 <div class="card-body ms-md-4 ms-lg-5 p-0">
-                    <?php if ($role_caption) : ?>
+                    <?php if ($role_caption && ! $has_timeline) : ?>
                         <div class="text-muted lead mb-2">
                             <?php echo esc_html($role_caption); ?>
                         </div>
@@ -61,13 +62,25 @@ $role_caption = ! empty($meta['function']) ? $meta['function'] : $meta['rank'];
 
                     <h1 class="display-5 m-0 mb-4<?php echo ! empty($title_class) ? ' ' . esc_attr($title_class) : ''; ?>"<?php echo ! empty($title_style) ? ' style="' . esc_attr($title_style) . '"' : ''; ?>><?php echo esc_html($name); ?></h1>
 
+                    <?php if ($has_timeline && ! empty($profile_timeline['roles'])) : ?>
+                        <div class="feuer-mannschaft-profile-timeline-roles">
+                            <?php foreach ($profile_timeline['roles'] as $role) : ?>
+                                <span><?php if ('' !== $role['url']) : ?><a href="<?php echo esc_url($role['url']); ?>"><?php echo esc_html($role['label']); ?></a><?php else : ?><?php echo esc_html($role['label']); ?><?php endif; ?></span>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+
                     <?php if (! empty($post->post_content)) : ?>
                         <div class="lead feuer-mannschaft-standard-lead mb-4">
                             <?php echo apply_filters('the_content', $post->post_content); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                         </div>
                     <?php endif; ?>
 
-                    <?php if (! empty($detail_rows)) : ?>
+                    <?php if ($has_timeline) : ?>
+                        <?php if (! empty($profile_timeline['steps'])) : ?>
+                            <?php echo $this->render_frontend_template('profile-timeline', array('steps' => $profile_timeline['steps'])); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                        <?php endif; ?>
+                    <?php elseif (! empty($detail_rows)) : ?>
                         <div class="feuer-mannschaft-single-meta mb-4">
                             <?php foreach ($detail_rows as $detail) : ?>
                                 <div class="d-flex flex-wrap gap-2">
