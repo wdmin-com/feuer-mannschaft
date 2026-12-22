@@ -16,6 +16,32 @@ $profile_slug = isset($profile_slug) ? (string) $profile_slug : '';
 ?>
 <input type="hidden" name="feuer_mannschaft_profile" value="1">
 
+<?php
+$header_name = trim($meta['first_name'] . ' ' . $meta['last_name']);
+$header_bits = array_filter(array((string) $meta['rank'], isset($header_category) ? (string) $header_category : '', $entry_year ? 'seit ' . $entry_year : ''));
+?>
+<div class="fm-profile-head" data-fm-profile-head data-has-photo="<?php echo ! empty($header_photo) ? '1' : '0'; ?>">
+    <div class="fm-profile-avatar" aria-hidden="true">
+        <?php if (! empty($header_photo)) : ?>
+            <img src="<?php echo esc_url($header_photo); ?>" alt="">
+        <?php else : ?>
+            <span><?php echo esc_html(isset($header_initials) ? $header_initials : ''); ?></span>
+        <?php endif; ?>
+    </div>
+    <div class="fm-profile-head-main">
+        <div class="fm-profile-head-title">
+            <span class="fm-profile-head-name" data-fm-head-name><?php echo esc_html('' !== $header_name ? $header_name : 'Neues Profil'); ?></span>
+            <span class="fm-dirty" data-fm-dirty hidden>Ungespeicherte Änderungen</span>
+        </div>
+        <div class="fm-profile-head-meta" data-fm-head-meta><?php echo esc_html(implode(' · ', $header_bits)); ?></div>
+        <div class="fm-progress" data-fm-progress>
+            <div class="fm-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Profil ausgefüllt" data-fm-progress-bar><span class="fm-progress-fill" data-fm-progress-fill></span></div>
+            <span class="fm-progress-label" data-fm-progress-label></span>
+        </div>
+        <ul class="fm-profile-head-missing" data-fm-progress-missing hidden></ul>
+    </div>
+</div>
+
 <table class="form-table feuer-mannschaft-form-table" role="presentation">
     <tbody>
         <tr>

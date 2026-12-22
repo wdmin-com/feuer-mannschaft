@@ -362,7 +362,7 @@ class Feuer_Mannschaft_Plugin {
             'rank'          => $is_inline_edit ? $before_meta['rank'] : (isset($raw_meta['rank']) ? $raw_meta['rank'] : array()),
             'function'      => $is_inline_edit ? $before_meta['function_values'] : (isset($raw_meta['function']) ? $raw_meta['function'] : array()),
             'education'     => $is_inline_edit ? $before_meta['education_values'] : (isset($raw_meta['education']) ? $raw_meta['education'] : array()),
-            'lehrgang'     => $is_inline_edit ? $before_meta['lehrgang_values'] : (isset($raw_meta['lehrgang']) ? $raw_meta['lehrgang'] : $before_meta['lehrgang_values']),
+            'lehrgang'      => $is_inline_edit ? $before_meta['lehrgang_values'] : $this->get_submitted_member_lehrgang_values($raw_meta, $before_meta['lehrgang_values']),
             'contact_fields'=> $is_inline_edit
                 ? $before_meta['contact_fields']
                 : (
@@ -830,6 +830,11 @@ class Feuer_Mannschaft_Plugin {
                 return isset($meta['education_values']) && is_array($meta['education_values'])
                     ? array_values(array_filter($meta['education_values']))
                     : array();
+
+            case 'lehrgang_options':
+                return isset($meta['lehrgang_values']) && is_array($meta['lehrgang_values'])
+                    ? array_values(array_filter($meta['lehrgang_values']))
+                    : array();
         }
 
         if ('custom' === (isset($group['source']) ? $group['source'] : '')) {
@@ -862,6 +867,11 @@ class Feuer_Mannschaft_Plugin {
             case 'education_options':
                 $meta['education_values'] = $values;
                 $meta['education']        = implode(', ', $values);
+                break;
+
+            case 'lehrgang_options':
+                $meta['lehrgang_values'] = $values;
+                $meta['lehrgang']        = implode("\n", $values);
                 break;
         }
 
@@ -1000,6 +1010,22 @@ class Feuer_Mannschaft_Plugin {
         );
 
         return array_values(array_unique(array_filter(array_map('trim', $values))));
+    }
+
+    /**
+     * Lehrgänge aus dem Editor: angehakte Einträge der Lehrgang-Liste plus freie Zeilen aus „Weitere Lehrgänge“.
+     */
+    private function get_submitted_member_lehrgang_values($raw_meta, $fallback) {
+        $raw_meta = is_array($raw_meta) ? $raw_meta : array();
+
+        if (empty($raw_meta['lehrgang_submitted']) && ! isset($raw_meta['lehrgang'])) {
+            return $fallback;
+        }
+
+        $selected = isset($raw_meta['lehrgang']) ? $this->sanitize_member_education_values($raw_meta['lehrgang']) : array();
+        $extra    = isset($raw_meta['lehrgang_extra']) ? $this->sanitize_member_education_values((string) $raw_meta['lehrgang_extra']) : array();
+
+        return array_values(array_unique(array_merge($selected, $extra)));
     }
 
     private function sanitize_member_education_values($values) {
@@ -1197,6 +1223,7 @@ class Feuer_Mannschaft_Plugin {
             'rank'       => 'Dienstgrad',
             'function'   => 'Funktion',
             'education'  => 'Ausbildung',
+            'lehrgang'   => 'Lehrgang',
             'sort_order' => 'Position',
             'description'=> 'Beschreibung',
         );

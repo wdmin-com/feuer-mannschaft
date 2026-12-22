@@ -2,7 +2,7 @@
 /**
  * Feuer-Mannschaft · Entwickelt von Walter Färber · https://wdmin.com
  *
- * Meta-Box „Dienst und Qualifikation“: Dienstgrad, Funktion, Ausbildung, Lehrgänge, Fristen.
+ * Meta-Box „Dienstgrad, Funktion, Ausbildung und Lehrgang“: Listenfelder, weitere Lehrgänge, Fristen.
  *
  * @package Feuer_Mannschaft
  * @author  Walter Färber <https://wdmin.com>
@@ -23,12 +23,21 @@ if (empty($qualification_expiries)) {
             <?php
             $selected_values = isset($group['selected_values']) && is_array($group['selected_values']) ? $group['selected_values'] : array();
             $display_options = isset($group['display_options']) && is_array($group['display_options']) ? $group['display_options'] : array();
+            // Eine leere feste Lehrgang-Liste nicht zeigen, sonst steht „Lehrgang“ neben einem gleichnamigen Zusatzfeld doppelt.
+            if ('lehrgang_options' === (string) $group_id && empty($display_options)) {
+                continue;
+            }
             ?>
             <tr>
-                <th scope="row"><?php echo esc_html($group['label']); ?></th>
+                <th scope="row">
+                    <?php echo esc_html($group['label']); ?>
+                    <?php if (! empty($display_options)) : ?>
+                        <span class="fm-count" data-fm-count aria-live="polite"><?php echo esc_html((string) count(array_intersect(wp_list_pluck($display_options, 'label'), $selected_values))); ?></span>
+                    <?php endif; ?>
+                </th>
                 <td>
                     <?php if (! empty($display_options)) : ?>
-                        <fieldset>
+                        <fieldset data-fm-choice-group>
                             <legend class="screen-reader-text"><?php echo esc_html($group['label']); ?></legend>
                             <ul class="feuer-mannschaft-checklist">
                                 <?php foreach ($display_options as $index => $option) : ?>
@@ -55,7 +64,14 @@ if (empty($qualification_expiries)) {
                                     </li>
                                 <?php endforeach; ?>
                             </ul>
-                            <p class="description"><?php echo ! empty($group['multiple']) ? 'Mehrfachauswahl möglich.' : 'Nur ein Eintrag möglich.'; ?></p>
+                            <p class="description">
+                                <?php echo ! empty($group['multiple']) ? 'Mehrfachauswahl möglich.' : 'Nur ein Eintrag möglich.'; ?>
+                                <?php if (! empty($group['multiple']) && count($display_options) > 1) : ?>
+                                    <button type="button" class="button-link" data-feuer-check-all>Alle auswählen</button>
+                                    |
+                                    <button type="button" class="button-link" data-feuer-check-none>Keine</button>
+                                <?php endif; ?>
+                            </p>
                         </fieldset>
                     <?php else : ?>
                         <p class="description">Noch keine Einträge. <a href="<?php echo esc_url(add_query_arg('tab', 'fields', $settings_url)); ?>">In den Einstellungen anlegen</a></p>
@@ -64,9 +80,11 @@ if (empty($qualification_expiries)) {
             </tr>
         <?php endforeach; ?>
         <tr>
-            <th scope="row"><label for="feuer_mannschaft_lehrgang">Weitere Lehrgänge</label></th>
+            <th scope="row"><label for="feuer_mannschaft_lehrgang_extra">Weitere Lehrgänge</label></th>
             <td>
-                <textarea class="large-text" id="feuer_mannschaft_lehrgang" name="feuer_mannschaft_meta[lehrgang]" rows="3" placeholder="Ein Lehrgang pro Zeile"><?php echo esc_textarea(isset($meta['lehrgang']) ? $meta['lehrgang'] : ''); ?></textarea>
+                <input type="hidden" name="feuer_mannschaft_meta[lehrgang_submitted]" value="1">
+                <textarea class="large-text" id="feuer_mannschaft_lehrgang_extra" name="feuer_mannschaft_meta[lehrgang_extra]" rows="3" placeholder="Ein Lehrgang pro Zeile" aria-describedby="feuer_mannschaft_lehrgang_extra_help"></textarea>
+                <p class="description" id="feuer_mannschaft_lehrgang_extra_help">Nur für Lehrgänge, die nicht in der Liste stehen. Nach dem Speichern erscheinen sie oben als Eintrag zum An- und Abwählen.</p>
             </td>
         </tr>
         <tr>
@@ -80,6 +98,7 @@ if (empty($qualification_expiries)) {
                             <div class="feuer-mannschaft-inline-row" data-expiry-row>
                                 <input type="text" class="regular-text" name="feuer_mannschaft_qualification_expiries[<?php echo esc_attr((string) $index); ?>][title]" value="<?php echo esc_attr(isset($qualification['title']) ? $qualification['title'] : ''); ?>" placeholder="Qualifikation" aria-label="Qualifikation">
                                 <input type="date" name="feuer_mannschaft_qualification_expiries[<?php echo esc_attr((string) $index); ?>][expires_on]" value="<?php echo esc_attr(isset($qualification['expires_on']) ? $qualification['expires_on'] : ''); ?>" aria-label="Gültig bis">
+                                <span class="fm-expiry-status" data-expiry-status></span>
                                 <button type="button" class="button-link button-link-delete" data-expiry-remove>Entfernen</button>
                             </div>
                         <?php endforeach; ?>
@@ -88,11 +107,12 @@ if (empty($qualification_expiries)) {
                         <div class="feuer-mannschaft-inline-row" data-expiry-row>
                             <input type="text" class="regular-text" name="feuer_mannschaft_qualification_expiries[__INDEX__][title]" placeholder="Qualifikation" aria-label="Qualifikation">
                             <input type="date" name="feuer_mannschaft_qualification_expiries[__INDEX__][expires_on]" aria-label="Gültig bis">
+                            <span class="fm-expiry-status" data-expiry-status></span>
                             <button type="button" class="button-link button-link-delete" data-expiry-remove>Entfernen</button>
                         </div>
                     </template>
                     <p><button type="button" class="button" data-expiry-add>Qualifikation hinzufügen</button></p>
-                    <p class="description">Datum leer lassen, wenn unbefristet. 30 Tage vor Ablauf erfolgt eine Erinnerung.</p>
+                    <p class="description">Datum leer lassen, wenn unbefristet. Vor Ablauf erscheint ein Hinweis im Admin (Vorlauf unter Mannschaft › Automatisierung). Ob die Einträge im Profil auf der Website erscheinen, steuert Einstellungen › Profilbild und Galerie.</p>
                 </fieldset>
             </td>
         </tr>

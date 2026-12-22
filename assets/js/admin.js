@@ -744,6 +744,21 @@ function initFeuerMannschaftAdmin() {
         }
     });
 
+    document.querySelectorAll('[data-feuer-check-all], [data-feuer-check-none]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var fieldset = button.closest('fieldset');
+            var checked = button.hasAttribute('data-feuer-check-all');
+
+            if (!fieldset) {
+                return;
+            }
+
+            fieldset.querySelectorAll('input[type="checkbox"]').forEach(function (checkbox) {
+                checkbox.checked = checked;
+            });
+        });
+    });
+
     document.querySelectorAll('input[data-switch-exclusive]').forEach(function (input) {
         input.addEventListener('change', function () {
             if (!input.checked) {
@@ -1347,4 +1362,245 @@ if (document.readyState === 'loading') {
     }
 
     syncRequired();
+}());
+
+/* Profil-Editor: Kopfkarte mit Fortschritt, Zähler je Auswahlgruppe, Status befristeter Qualifikationen. */
+(function () {
+    'use strict';
+
+    var form = document.getElementById('post');
+    if (!form || !document.body.classList.contains('feuer-mannschaft-profile-screen')) {
+        return;
+    }
+
+    var head = form.querySelector('[data-fm-profile-head]');
+    var dirty = false;
+
+    function value(selector) {
+        var field = form.querySelector(selector);
+        return field ? String(field.value || '').trim() : '';
+    }
+
+    function anyChecked(prefix) {
+        return !!form.querySelector('input[name^="' + prefix + '"]:checked');
+    }
+
+    function checkedLabel(prefix) {
+        var input = form.querySelector('input[name^="' + prefix + '"]:checked');
+        return input ? input.value : '';
+    }
+
+    function descriptionFilled() {
+        var editor = window.tinymce && window.tinymce.get ? window.tinymce.get('feuer_mannschaft_description') : null;
+        if (editor && !editor.isHidden()) {
+            return editor.getContent({ format: 'text' }).trim() !== '';
+        }
+        return value('#feuer_mannschaft_description') !== '';
+    }
+
+    function hasPhoto() {
+        if (head && head.getAttribute('data-has-photo') === '1') {
+            return true;
+        }
+        var upload = form.querySelector('#feuer_mannschaft_gallery_upload');
+        return !!(upload && upload.files && upload.files.length);
+    }
+
+    function updateHead() {
+        if (!head) {
+            return;
+        }
+
+        var first = value('#feuer_mannschaft_first_name');
+        var last = value('#feuer_mannschaft_last_name');
+        var category = form.querySelector('#feuer_mannschaft_profile_category');
+        var categoryText = category && category.value !== '0' && category.selectedIndex >= 0
+            ? category.options[category.selectedIndex].text.replace(/^(—\s)+/, '')
+            : '';
+        var year = value('#feuer_mannschaft_entry_date');
+        var nameNode = head.querySelector('[data-fm-head-name]');
+        var metaNode = head.querySelector('[data-fm-head-meta]');
+
+        if (nameNode) {
+            nameNode.textContent = (first + ' ' + last).trim() || 'Neues Profil';
+        }
+        if (metaNode) {
+            metaNode.textContent = [checkedLabel('feuer_mannschaft_meta[rank]'), categoryText, year ? 'seit ' + year : '']
+                .filter(Boolean)
+                .join(' · ');
+        }
+
+        var checks = [
+            { label: 'Name', ok: first !== '' && last !== '' },
+            { label: 'Kategorie', ok: !!categoryText },
+            { label: 'Eintrittsjahr', ok: year !== '' },
+            { label: 'Foto', ok: hasPhoto() },
+            { label: 'Dienstgrad', ok: anyChecked('feuer_mannschaft_meta[rank]') },
+            { label: 'Funktion oder Ausbildung', ok: anyChecked('feuer_mannschaft_meta[function]') || anyChecked('feuer_mannschaft_meta[education]') },
+            { label: 'Beschreibung', ok: descriptionFilled() }
+        ];
+        var done = checks.filter(function (item) { return item.ok; }).length;
+        var percent = Math.round(done / checks.length * 100);
+        var missing = checks.filter(function (item) { return !item.ok; }).map(function (item) { return item.label; });
+        var progress = head.querySelector('[data-fm-progress]');
+        var bar = head.querySelector('[data-fm-progress-bar]');
+        var fill = head.querySelector('[data-fm-progress-fill]');
+        var label = head.querySelector('[data-fm-progress-label]');
+        var list = head.querySelector('[data-fm-progress-missing]');
+
+        if (fill) {
+            fill.style.width = percent + '%';
+        }
+        if (bar) {
+            bar.setAttribute('aria-valuenow', String(percent));
+        }
+        if (progress) {
+            progress.classList.toggle('is-done', percent === 100);
+            progress.classList.toggle('is-low', percent < 50);
+        }
+        if (label) {
+            label.textContent = percent === 100 ? 'Profil vollständig' : 'Profil zu ' + percent + ' % ausgefüllt';
+        }
+        if (list) {
+            var key = missing.join('|');
+            if (list.getAttribute('data-key') !== key) {
+                list.setAttribute('data-key', key);
+                list.textContent = '';
+                missing.forEach(function (item) {
+                    var li = document.createElement('li');
+                    li.textContent = 'Fehlt: ' + item;
+                    list.appendChild(li);
+                });
+            }
+            list.hidden = missing.length === 0;
+        }
+    }
+
+    function markDirty() {
+        if (dirty || !head) {
+            return;
+        }
+        dirty = true;
+        var badge = head.querySelector('[data-fm-dirty]');
+        if (badge) {
+            badge.hidden = false;
+        }
+    }
+
+    function updateCount(group, animate) {
+        var row = group.closest('tr');
+        var badge = row ? row.querySelector('[data-fm-count]') : null;
+        if (!badge) {
+            return;
+        }
+        var count = group.querySelectorAll('input[type="checkbox"]:checked').length;
+        if (animate && badge.textContent !== String(count)) {
+            badge.classList.remove('is-bump');
+            void badge.offsetWidth;
+            badge.classList.add('is-bump');
+        }
+        badge.textContent = String(count);
+        badge.classList.toggle('is-active', count > 0);
+    }
+
+    function updateExpiry(row) {
+        var date = row.querySelector('input[type="date"]');
+        var title = row.querySelector('input[type="text"]');
+        var status = row.querySelector('[data-expiry-status]');
+        if (!status || !date) {
+            return;
+        }
+
+        status.className = 'fm-expiry-status';
+        if (!title || String(title.value).trim() === '') {
+            status.textContent = '';
+            return;
+        }
+        if (!date.value) {
+            status.textContent = 'unbefristet';
+            status.classList.add('is-open');
+            return;
+        }
+
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        var parts = date.value.split('-');
+        var expires = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        var days = Math.round((expires - today) / 86400000);
+
+        if (days < 0) {
+            status.textContent = 'abgelaufen';
+            status.classList.add('is-expired');
+        } else if (days <= 30) {
+            status.textContent = days === 0 ? 'läuft heute ab' : 'läuft in ' + days + (days === 1 ? ' Tag' : ' Tagen') + ' ab';
+            status.classList.add('is-soon');
+        } else {
+            status.textContent = 'gültig';
+            status.classList.add('is-ok');
+        }
+    }
+
+    function updateAllExpiries() {
+        form.querySelectorAll('[data-expiry-row]').forEach(updateExpiry);
+    }
+
+    form.querySelectorAll('[data-fm-choice-group]').forEach(function (group) {
+        updateCount(group, false);
+    });
+
+    form.addEventListener('change', function (event) {
+        var target = event.target;
+        var group = target.closest ? target.closest('[data-fm-choice-group]') : null;
+        var row = target.closest ? target.closest('[data-expiry-row]') : null;
+        if (group) {
+            updateCount(group, true);
+        }
+        if (row) {
+            updateExpiry(row);
+        }
+        markDirty();
+        updateHead();
+    });
+
+    form.addEventListener('input', function (event) {
+        var row = event.target.closest ? event.target.closest('[data-expiry-row]') : null;
+        if (row) {
+            updateExpiry(row);
+        }
+        markDirty();
+        updateHead();
+    });
+
+    form.addEventListener('click', function (event) {
+        var target = event.target;
+        if (!target.closest) {
+            return;
+        }
+        if (target.closest('[data-feuer-check-all], [data-feuer-check-none]')) {
+            window.setTimeout(function () {
+                var group = target.closest('fieldset');
+                if (group) {
+                    updateCount(group, true);
+                }
+                markDirty();
+                updateHead();
+            }, 0);
+        }
+        if (target.closest('[data-expiry-add]')) {
+            window.setTimeout(updateAllExpiries, 0);
+        }
+    });
+
+    form.addEventListener('submit', function () {
+        dirty = false;
+    });
+
+    updateAllExpiries();
+    // Erst nach dem Aufbau füllen, damit der Balken sichtbar anwächst.
+    window.setTimeout(updateHead, 150);
+
+    if (head) {
+        // Die Beschreibung läuft im TinyMCE-Iframe; deshalb regelmäßig nachsehen.
+        window.setInterval(updateHead, 3000);
+    }
 }());

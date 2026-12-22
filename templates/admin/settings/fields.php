@@ -54,6 +54,7 @@ $field_group_icons = array(
     'rank_options'     => 'dashicons-awards',
     'function_options' => 'dashicons-admin-users',
     'education_options'=> 'dashicons-welcome-learn-more',
+    'lehrgang_options' => 'dashicons-book-alt',
 );
 $contact_field_definitions = isset($contact_field_definitions) && is_array($contact_field_definitions)
     ? $contact_field_definitions

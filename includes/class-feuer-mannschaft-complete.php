@@ -100,6 +100,13 @@ final class Feuer_Mannschaft_Complete {
         add_action('admin_notices', array($this, 'member_review_admin_notice'));
         add_action('admin_notices', array($this, 'publish_validation_notice'));
         add_action('admin_notices', array($this, 'backup_reminder_notice'));
+        add_action('admin_notices', array($this, 'qualification_expiry_notice'));
+        add_action('admin_post_feuer_complete_hide_qualification_notice', array($this, 'hide_qualification_notice'));
+        add_action('added_post_meta', array($this, 'flush_qualification_deadlines'), 10, 3);
+        add_action('updated_post_meta', array($this, 'flush_qualification_deadlines'), 10, 3);
+        add_action('deleted_post_meta', array($this, 'flush_qualification_deadlines'), 10, 3);
+        add_action('transition_post_status', function ($new, $old, $post) { $this->flush_qualification_deadlines_for_post($post->ID); }, 10, 3);
+        add_action('update_option_' . self::SETTINGS_OPTION, function () { delete_transient('feuer_mannschaft_qualification_deadlines'); });
 
         add_action('feuer_mannschaft_daily_audit', array($this, 'run_integrity_audit'), 20);
         add_action('feuer_mannschaft_weekly_report', array($this, 'run_weekly_maintenance'), 20);
@@ -173,7 +180,7 @@ final class Feuer_Mannschaft_Complete {
 
     private function field_labels() {
         return array(
-            'first_name' => 'Vorname','last_name' => 'Nachname','job_title' => 'Berufsbezeichnung','entry_date' => 'Eintritt','rank' => 'Dienstgrad','function' => 'Funktion','education' => 'Qualifikation','description' => 'Beschreibung','content' => 'Profiltext','profile_image' => 'Profilbild','contact_fields' => 'Alle Kontaktfelder','custom_fields' => 'Alle Zusatzfelder','function_values' => 'Funktionswerte','education_values' => 'Ausbildungswerte','email' => 'E-Mail','phone' => 'Telefon','instagram' => 'Instagram','facebook' => 'Facebook','telegram' => 'Telegram','whatsapp' => 'WhatsApp','link' => 'Link','service_history' => 'Dienstverlauf','gallery' => 'Galerie','member_posts' => 'Erwähnungen',
+            'first_name' => 'Vorname','last_name' => 'Nachname','job_title' => 'Berufsbezeichnung','entry_date' => 'Eintritt','rank' => 'Dienstgrad','function' => 'Funktion','education' => 'Qualifikation','description' => 'Beschreibung','content' => 'Profiltext','profile_image' => 'Profilbild','contact_fields' => 'Alle Kontaktfelder','custom_fields' => 'Alle Zusatzfelder','function_values' => 'Funktionswerte','education_values' => 'Ausbildungswerte','email' => 'E-Mail','phone' => 'Telefon','instagram' => 'Instagram','facebook' => 'Facebook','telegram' => 'Telegram','whatsapp' => 'WhatsApp','link' => 'Link','service_history' => 'Dienstverlauf','qualifications' => 'Befristete Qualifikationen','gallery' => 'Galerie','member_posts' => 'Erwähnungen',
         );
     }
 

@@ -358,15 +358,16 @@ trait Feuer_Mannschaft_Complete_Operations {
     }
 
     private function automation_settings() {
-        return wp_parse_args((array)get_option(self::SETTINGS_OPTION, array()), array('email' => get_option('admin_email'),'notify_errors' => 0,'weekly_email' => 0,'weekly_backup' => 0,'backup_reminder' => 0,'missing_photo' => 0,'anniversaries' => 0,'bulk_notifications' => 0,'annual_review' => 0,'qualification_expiries' => 0,'service_end_reminders' => 0,'onboarding_notifications' => 0,'change_report' => 0,'log_days' => 90,'image_max_mb' => 8));
+        return wp_parse_args((array)get_option(self::SETTINGS_OPTION, array()), array('email' => get_option('admin_email'),'notify_errors' => 0,'weekly_email' => 0,'weekly_backup' => 0,'backup_reminder' => 0,'missing_photo' => 0,'anniversaries' => 0,'bulk_notifications' => 0,'annual_review' => 0,'qualification_expiries' => 0,'qualification_notice' => 1,'qualification_days' => 30,'service_end_reminders' => 0,'onboarding_notifications' => 0,'change_report' => 0,'log_days' => 90,'image_max_mb' => 8));
     }
     public function save_automation() {
         $this->verify_complete_request('feuer_complete_save_automation');
         $raw = wp_unslash($_POST);
         $settings = array('email' => sanitize_email($raw['email'] ?? ''),'log_days' => max(7, min(3650, absint($raw['log_days'] ?? 90))),'image_max_mb' => max(1, min(32, absint($raw['image_max_mb'] ?? 8))));
-        foreach (array('notify_errors','weekly_email','weekly_backup','backup_reminder','missing_photo','anniversaries','bulk_notifications','annual_review','qualification_expiries','service_end_reminders','onboarding_notifications','change_report') as $key) {
+        foreach (array('notify_errors','weekly_email','weekly_backup','backup_reminder','missing_photo','anniversaries','bulk_notifications','annual_review','qualification_expiries','qualification_notice','service_end_reminders','onboarding_notifications','change_report') as $key) {
             $settings[$key] = empty($raw[$key]) ? 0 : 1;
         }
+        $settings['qualification_days'] = max(1, min(180, absint($raw['qualification_days'] ?? 30)));
         update_option(self::SETTINGS_OPTION, $settings, false);
         $plugin_settings = (array)get_option(Feuer_Mannschaft_Plugin::OPTION_KEY, array());
         $plugin_settings['log_retention_days'] = $settings['log_days'];
@@ -486,7 +487,7 @@ trait Feuer_Mannschaft_Complete_Operations {
         if (!empty($settings['qualification_expiries'])) {
             $due = $this->get_expiring_qualifications();
             if ($due) {
-                $messages[] = "Qualifikationen laufen innerhalb von 30 Tagen ab oder sind kürzlich abgelaufen:\n- " . implode("\n- ", array_column($due, 'label'));
+                $messages[] = sprintf("Qualifikationen laufen innerhalb von %d Tagen ab oder sind kürzlich abgelaufen:\n- ", $this->qualification_lead_days()) . implode("\n- ", array_column($due, 'label'));
                 foreach ($due as $item) {
                     $reminders[] = array('id' => $item['id'],'key' => 'qualification_expiry_reminders','token' => $item['token']);
                 }
@@ -542,7 +543,7 @@ trait Feuer_Mannschaft_Complete_Operations {
     private function get_expiring_qualifications() {
         $today = current_time('Y-m-d');
         $lower = wp_date('Y-m-d', current_time('timestamp') - DAY_IN_SECONDS * 30);
-        $upper = wp_date('Y-m-d', current_time('timestamp') + DAY_IN_SECONDS * 30);
+        $upper = wp_date('Y-m-d', current_time('timestamp') + DAY_IN_SECONDS * $this->qualification_lead_days());
         $due = array();
         foreach ($this->members() as $member) {
             $items = (array)get_post_meta($member->ID, Feuer_Mannschaft_Plugin::META_PREFIX . 'qualification_expiries', true);
@@ -562,6 +563,134 @@ trait Feuer_Mannschaft_Complete_Operations {
             }
         }
         return $due;
+    }
+
+    /** Vorlauf in Tagen für Hinweise und Mails zu befristeten Qualifikationen. */
+    private function qualification_lead_days() {
+        $settings = $this->automation_settings();
+        return max(1, min(180, absint($settings['qualification_days'] ?? 30)));
+    }
+
+    /**
+     * Alle befristeten Qualifikationen, die innerhalb des Vorlaufs ablaufen oder bereits abgelaufen sind.
+     * Abgelaufene Einträge bleiben in der Liste, bis das Datum im Profil geändert oder der Eintrag entfernt wird.
+     */
+    private function get_qualification_deadlines() {
+        $cached = get_transient('feuer_mannschaft_qualification_deadlines');
+        if (is_array($cached)) {
+            return $cached;
+        }
+        $today = current_time('Y-m-d');
+        $now   = strtotime($today);
+        $upper = wp_date('Y-m-d', current_time('timestamp') + DAY_IN_SECONDS * $this->qualification_lead_days());
+        $items = array();
+        foreach ($this->members() as $member) {
+            foreach ((array) get_post_meta($member->ID, Feuer_Mannschaft_Plugin::META_PREFIX . 'qualification_expiries', true) as $row) {
+                $date  = (string) ($row['expires_on'] ?? '');
+                $title = sanitize_text_field($row['title'] ?? '');
+                if ('' === $title || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || $date > $upper) {
+                    continue;
+                }
+                $items[] = array(
+                    'id'    => $member->ID,
+                    'name'  => $member->post_title,
+                    'title' => $title,
+                    'date'  => $date,
+                    'days'  => (int) round((strtotime($date) - $now) / DAY_IN_SECONDS),
+                );
+            }
+        }
+        usort($items, function ($a, $b) {
+            return strcmp($a['date'], $b['date']);
+        });
+        set_transient('feuer_mannschaft_qualification_deadlines', $items, HOUR_IN_SECONDS);
+        return $items;
+    }
+
+    public function flush_qualification_deadlines($meta_id = 0, $post_id = 0, $meta_key = '') {
+        if ('' === $meta_key || Feuer_Mannschaft_Plugin::META_PREFIX . 'qualification_expiries' === $meta_key) {
+            delete_transient('feuer_mannschaft_qualification_deadlines');
+        }
+    }
+
+    public function flush_qualification_deadlines_for_post($post_id) {
+        if (Feuer_Mannschaft_Plugin::POST_TYPE === get_post_type($post_id)) {
+            delete_transient('feuer_mannschaft_qualification_deadlines');
+        }
+    }
+
+    /** Hinweis im Admin: welche Qualifikationen bald ablaufen oder abgelaufen sind. */
+    public function qualification_expiry_notice() {
+        if (! current_user_can(Feuer_Mannschaft_Plugin::CAP_EDIT) || empty($this->automation_settings()['qualification_notice'])) {
+            return;
+        }
+        $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+        $page   = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
+        $on_mannschaft = 0 === strpos($page, 'feuer-mannschaft') || ($screen && Feuer_Mannschaft_Plugin::POST_TYPE === $screen->post_type && 'post' !== $screen->base) || ($screen && 'dashboard' === $screen->id);
+        if (! $on_mannschaft || 'feuer-mannschaft-settings' === $page) {
+            return;
+        }
+        $items = $this->get_qualification_deadlines();
+        if (! $items) {
+            return;
+        }
+        $hash = md5(wp_json_encode($items));
+        if (get_user_meta(get_current_user_id(), 'feuer_mannschaft_qualification_notice_hidden', true) === $hash) {
+            return;
+        }
+        $expired = count(array_filter($items, function ($item) {
+            return $item['days'] < 0;
+        }));
+        $soon = count($items) - $expired;
+        $parts = array();
+        if ($expired) {
+            $parts[] = sprintf(1 === $expired ? '%d Qualifikation ist abgelaufen' : '%d Qualifikationen sind abgelaufen', $expired);
+        }
+        if ($soon) {
+            $parts[] = sprintf(1 === $soon ? '%1$d Qualifikation läuft in den nächsten %2$d Tagen ab' : '%1$d Qualifikationen laufen in den nächsten %2$d Tagen ab', $soon, $this->qualification_lead_days());
+        }
+        $date_format = get_option('date_format');
+        echo '<div class="notice ' . ($expired ? 'notice-error' : 'notice-warning') . ' feuer-qualification-notice"><p><strong>Befristete Qualifikationen:</strong> ' . esc_html(implode(', ', $parts)) . '.</p><ul>';
+        foreach (array_slice($items, 0, 8) as $item) {
+            if ($item['days'] < 0) {
+                $state = 'abgelaufen am ' . wp_date($date_format, strtotime($item['date']));
+                $class = 'is-expired';
+            } elseif (0 === $item['days']) {
+                $state = 'läuft heute ab';
+                $class = 'is-soon';
+            } else {
+                $state = sprintf(1 === $item['days'] ? 'läuft in %d Tag ab (%s)' : 'läuft in %d Tagen ab (%s)', $item['days'], wp_date($date_format, strtotime($item['date'])));
+                $class = 'is-soon';
+            }
+            printf(
+                '<li><a href="%1$s">%2$s</a> · %3$s · <span class="fm-expiry-status %4$s">%5$s</span></li>',
+                esc_url((string) get_edit_post_link($item['id'], 'url')),
+                esc_html($item['name']),
+                esc_html($item['title']),
+                esc_attr($class),
+                esc_html($state)
+            );
+        }
+        echo '</ul>';
+        if (count($items) > 8) {
+            echo '<p>' . esc_html(sprintf('… und %d weitere.', count($items) - 8)) . '</p>';
+        }
+        printf(
+            '<p><a class="button button-small" href="%1$s">Ausblenden, bis sich etwas ändert</a> <a href="%2$s">Vorlauf und E-Mail-Erinnerung einstellen</a></p></div>',
+            esc_url(wp_nonce_url(admin_url('admin-post.php?action=feuer_complete_hide_qualification_notice&hash=' . $hash), 'feuer_complete_hide_qualification_notice')),
+            esc_url(admin_url('admin.php?page=feuer-mannschaft-automation'))
+        );
+    }
+
+    public function hide_qualification_notice() {
+        if (! current_user_can(Feuer_Mannschaft_Plugin::CAP_EDIT)) {
+            wp_die('Keine Berechtigung.');
+        }
+        check_admin_referer('feuer_complete_hide_qualification_notice');
+        $hash = isset($_GET['hash']) ? sanitize_key(wp_unslash($_GET['hash'])) : '';
+        update_user_meta(get_current_user_id(), 'feuer_mannschaft_qualification_notice_hidden', $hash);
+        wp_safe_redirect(wp_get_referer() ? wp_get_referer() : admin_url());
+        exit;
     }
 
     private function get_service_end_reminders() {

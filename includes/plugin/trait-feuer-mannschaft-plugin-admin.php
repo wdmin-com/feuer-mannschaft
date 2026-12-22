@@ -401,7 +401,7 @@ trait Feuer_Mannschaft_Plugin_Admin {
 
         add_meta_box('feuer_mannschaft_details', 'Profil', array($this, 'render_details_meta_box'), self::POST_TYPE, 'normal', 'high');
         add_meta_box('feuer_mannschaft_description_box', 'Beschreibung', array($this, 'render_description_meta_box'), self::POST_TYPE, 'normal', 'high');
-        add_meta_box('feuer_mannschaft_service', 'Dienstgrad, Funktion und Ausbildung', array($this, 'render_service_meta_box'), self::POST_TYPE, 'normal', 'high');
+        add_meta_box('feuer_mannschaft_service', 'Dienstgrad, Funktion, Ausbildung und Lehrgang', array($this, 'render_service_meta_box'), self::POST_TYPE, 'normal', 'high');
 
         if (! empty($this->get_enabled_contact_field_definitions())) {
             add_meta_box('feuer_mannschaft_contact', 'Kontakt', array($this, 'render_contact_meta_box'), self::POST_TYPE, 'normal', 'default');
@@ -554,7 +554,21 @@ trait Feuer_Mannschaft_Plugin_Admin {
             );
         }
 
+        // Kopfkarte im Editor: erstes Galeriefoto, sonst Beitragsbild, sonst Initialen.
+        $header_gallery  = $this->get_member_gallery($post->ID);
+        $header_photo_id = ! empty($header_gallery) ? absint(reset($header_gallery)) : absint(get_post_thumbnail_id($post->ID));
+        $header_category = '';
+        foreach ($choices as $choice) {
+            if ((int) $choice['term']->term_id === (int) $category_id) {
+                $header_category = $choice['term']->name;
+                break;
+            }
+        }
+
         return $cache[$post->ID] = array(
+            'header_photo'            => $header_photo_id ? (string) wp_get_attachment_image_url($header_photo_id, 'thumbnail') : '',
+            'header_initials'         => $this->get_member_initials($post->ID),
+            'header_category'         => $header_category,
             'meta'                    => $meta,
             'post'                    => $post,
             'profile_slug'            => (string) $post->post_name,

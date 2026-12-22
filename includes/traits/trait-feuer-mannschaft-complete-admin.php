@@ -283,7 +283,8 @@ trait Feuer_Mannschaft_Complete_Admin {
             'anniversaries'            => array('Dienstjubiläen melden', 'Runde Dienstjahre (5, 10, 15 …) im Wochenbericht.'),
             'bulk_notifications'       => array('Archivierung/Wiederherstellung melden', 'Mail bei Statuswechseln von Profilen.'),
             'annual_review'            => array('Jährliche Prüfung erinnern', 'Erinnert an Profile, deren Prüfung über ein Jahr zurückliegt.'),
-            'qualification_expiries'   => array('Ablaufende Qualifikationen melden', 'Fristen aus den internen Lehrgangsangaben.'),
+            'qualification_expiries'   => array('Ablaufende Qualifikationen per Mail melden', 'Wöchentliche Mail an den Empfänger, wenn befristete Qualifikationen bald ablaufen oder abgelaufen sind.'),
+            'qualification_notice'     => array('Ablaufende Qualifikationen im Admin anzeigen', 'Hinweis in der Übersicht, in der Profilliste und im WordPress-Dashboard.'),
             'service_end_reminders'    => array('Dienstende prüfen', 'Profile mit erreichtem Dienstende zur Archivierung vorschlagen.'),
             'onboarding_notifications' => array('Neue Entwürfe melden', 'Mail, wenn ein neues Profil zur Prüfung bereitsteht.'),
             'change_report'            => array('Wöchentliche Änderungen zusammenfassen', 'Liste der geänderten Profile der letzten Woche.'),
@@ -324,6 +325,7 @@ trait Feuer_Mannschaft_Complete_Admin {
                     <table class="form-table" role="presentation"><tbody>
                         <tr><th scope="row"><label for="feuer-auto-email">Empfänger</label></th><td><input id="feuer-auto-email" class="regular-text" type="email" name="email" value="<?php echo esc_attr($s['email']); ?>"></td></tr>
                         <tr><th scope="row"><label for="feuer-auto-log-days">Log-Aufbewahrung</label></th><td><input id="feuer-auto-log-days" class="small-text" type="number" min="7" max="3650" name="log_days" value="<?php echo esc_attr($s['log_days']); ?>"> Tage</td></tr>
+                        <tr><th scope="row"><label for="feuer-auto-qualification-days">Vorlauf für Qualifikationen</label></th><td><input id="feuer-auto-qualification-days" class="small-text" type="number" min="1" max="180" name="qualification_days" value="<?php echo esc_attr($s['qualification_days']); ?>"> Tage vor Ablauf<p class="description">Gilt für den Hinweis im Admin und für die Mail.</p></td></tr>
                         <tr><th scope="row"><label for="feuer-auto-image-mb">Maximale Profilbildgröße</label></th><td><input id="feuer-auto-image-mb" class="small-text" type="number" min="1" max="32" name="image_max_mb" value="<?php echo esc_attr($s['image_max_mb']); ?>"> MB</td></tr>
                     </tbody></table>
 

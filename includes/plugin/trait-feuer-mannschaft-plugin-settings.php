@@ -75,6 +75,7 @@ trait Feuer_Mannschaft_Plugin_Settings {
             $sanitized['single_image_height'] = $this->clamp_int(isset($input['single_image_height']) ? $input['single_image_height'] : $defaults['single_image_height'], 240, 2000);
             $sanitized['slider_autoplay']     = $this->clamp_int(isset($input['slider_autoplay']) ? $input['slider_autoplay'] : $defaults['slider_autoplay'], 0, 30000);
             $sanitized['enable_gallery']      = empty($input['enable_gallery']) ? 0 : 1;
+            $sanitized['single_show_qualifications'] = empty($input['single_show_qualifications']) ? 0 : 1;
         } elseif ('mentions' === $active_tab) {
             $sanitized['enable_mentions']    = empty($input['enable_mentions']) ? 0 : 1;
             $sanitized['mention_post_types'] = $this->sanitize_setting_post_types(isset($input['mention_post_types']) ? (array) wp_unslash($input['mention_post_types']) : $defaults['mention_post_types']);
@@ -145,6 +146,7 @@ trait Feuer_Mannschaft_Plugin_Settings {
             'single_image_height',
             'slider_autoplay',
             'enable_gallery',
+            'single_show_qualifications',
         );
 
         foreach ($visual_settings as $key) {
@@ -695,6 +697,7 @@ trait Feuer_Mannschaft_Plugin_Settings {
                 array('label' => 'Truppführer', 'url' => ''),
                 array('label' => 'Atemschutzgeräteträger', 'url' => ''),
             ),
+            'lehrgang_options' => array(),
         );
     }
 
@@ -730,6 +733,16 @@ trait Feuer_Mannschaft_Plugin_Settings {
                 'meta_key'    => 'education',
                 'multiple'    => true,
                 'add_label'   => 'Ausbildung hinzufügen',
+            ),
+            'lehrgang_options' => array(
+                'id'          => 'lehrgang_options',
+                'source'      => 'fixed',
+                'setting_key' => 'lehrgang_options',
+                'label'       => 'Lehrgang',
+                'description' => 'Jede Zeile ist ein eigener Lehrgang. Im Profil können mehrere oder alle Lehrgänge aktiviert werden.',
+                'meta_key'    => 'lehrgang',
+                'multiple'    => true,
+                'add_label'   => 'Lehrgang hinzufügen',
             ),
         );
     }
@@ -1213,6 +1226,7 @@ trait Feuer_Mannschaft_Plugin_Settings {
             $this->persist_member_choice_meta($member_id, 'rank', isset($after_meta['rank']) ? $after_meta['rank'] : '');
             $this->persist_member_choice_meta($member_id, 'function', isset($after_meta['function_values']) ? $after_meta['function_values'] : array());
             $this->persist_member_choice_meta($member_id, 'education', isset($after_meta['education_values']) ? $after_meta['education_values'] : array());
+            $this->persist_member_choice_meta($member_id, 'lehrgang', isset($after_meta['lehrgang_values']) ? $after_meta['lehrgang_values'] : array());
             $this->persist_member_custom_fields_meta($member_id, isset($after_meta['custom_fields']) ? $after_meta['custom_fields'] : array());
 
             $changes = $this->build_member_log_changes($before_meta, $this->get_member_meta($member_id));
@@ -1422,6 +1436,7 @@ trait Feuer_Mannschaft_Plugin_Settings {
             'rank_options'            => 'Dienstgrad-Liste',
             'function_options'        => 'Funktion-Liste',
             'education_options'       => 'Ausbildung-Liste',
+            'lehrgang_options'        => 'Lehrgang-Liste',
             'contact_fields'          => 'Kontaktfelder',
             'custom_field_groups'     => 'Zusatzfelder',
         );
@@ -1442,7 +1457,7 @@ trait Feuer_Mannschaft_Plugin_Settings {
             } elseif (in_array($key, array('enable_gallery', 'enable_mentions', 'enable_cache_purge', 'enable_automatic_updates', 'single_navigation_enabled'), true)) {
                 $before_value = ! empty($before_value) ? 'aktiv' : 'deaktiviert';
                 $after_value  = ! empty($after_value) ? 'aktiv' : 'deaktiviert';
-            } elseif (in_array($key, array('rank_options', 'function_options', 'education_options'), true)) {
+            } elseif (in_array($key, array('rank_options', 'function_options', 'education_options', 'lehrgang_options'), true)) {
                 $before_value = $this->format_field_option_entries_for_log($before_value);
                 $after_value  = $this->format_field_option_entries_for_log($after_value);
             } elseif ('contact_fields' === $key) {
@@ -1583,11 +1598,13 @@ trait Feuer_Mannschaft_Plugin_Settings {
             'single_image_height' => 620,
             'slider_autoplay'     => 5000,
             'enable_gallery'      => 1,
+            'single_show_qualifications' => 0,
             'enable_mentions'     => 1,
             'mention_post_types'  => array('post'),
             'rank_options'        => $default_field_options['rank_options'],
             'function_options'    => $default_field_options['function_options'],
             'education_options'   => $default_field_options['education_options'],
+            'lehrgang_options'    => $default_field_options['lehrgang_options'],
             'contact_fields'      => $default_contact_fields,
             'custom_field_groups' => array(),
             'log_retention_days'  => 0,
@@ -1625,6 +1642,7 @@ trait Feuer_Mannschaft_Plugin_Settings {
         $settings['rank_options']             = $this->sanitize_setting_option_entries(isset($settings['rank_options']) ? $settings['rank_options'] : array());
         $settings['function_options']         = $this->sanitize_setting_option_entries(isset($settings['function_options']) ? $settings['function_options'] : array());
         $settings['education_options']        = $this->sanitize_setting_option_entries(isset($settings['education_options']) ? $settings['education_options'] : array());
+        $settings['lehrgang_options']         = $this->sanitize_setting_option_entries(isset($settings['lehrgang_options']) ? $settings['lehrgang_options'] : array());
         $settings['contact_fields']           = $this->sanitize_contact_field_settings(isset($settings['contact_fields']) ? $settings['contact_fields'] : array());
         $settings['custom_field_groups']      = $this->sanitize_custom_field_groups(isset($settings['custom_field_groups']) ? $settings['custom_field_groups'] : array());
 
@@ -1653,6 +1671,7 @@ trait Feuer_Mannschaft_Plugin_Settings {
         $settings['rank_options']             = $this->sanitize_setting_option_entries(isset($settings['rank_options']) ? $settings['rank_options'] : array());
         $settings['function_options']         = $this->sanitize_setting_option_entries(isset($settings['function_options']) ? $settings['function_options'] : array());
         $settings['education_options']        = $this->sanitize_setting_option_entries(isset($settings['education_options']) ? $settings['education_options'] : array());
+        $settings['lehrgang_options']         = $this->sanitize_setting_option_entries(isset($settings['lehrgang_options']) ? $settings['lehrgang_options'] : array());
         $settings['contact_fields']           = $this->sanitize_contact_field_settings(isset($settings['contact_fields']) ? $settings['contact_fields'] : array());
         $settings['custom_field_groups']      = $this->sanitize_custom_field_groups(isset($settings['custom_field_groups']) ? $settings['custom_field_groups'] : array());
 

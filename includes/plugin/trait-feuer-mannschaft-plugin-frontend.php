@@ -1928,6 +1928,10 @@ trait Feuer_Mannschaft_Plugin_Frontend {
 
         foreach ($field_groups as $group_key => $group) {
             $field_key = sanitize_key(isset($group['id']) ? $group['id'] : $group_key);
+            if ('lehrgang_options' === $field_key) {
+                // Lehrgänge werden weiter unten zusammen mit der Ausbildung ausgegeben.
+                continue;
+            }
             if (! apply_filters('feuer_mannschaft_field_visible', true, $field_key, absint($post_id))) {
                 continue;
             }
@@ -1982,11 +1986,48 @@ trait Feuer_Mannschaft_Plugin_Frontend {
             $rows[$education_row_index]['value'] = implode(', ', $rows[$education_row_index]['values']);
         }
 
+        $qualification_row = $this->get_public_qualification_row($post_id);
+        if (! empty($qualification_row)) {
+            $rows[] = $qualification_row;
+        }
+
         if ($limit > 0) {
             $rows = array_slice($rows, 0, $limit);
         }
 
         return $rows;
+    }
+
+
+    /** Befristete Qualifikationen für das Profil: nur wenn in den Einstellungen aktiviert, nur gültige Einträge. */
+    private function get_public_qualification_row($post_id) {
+        $settings = $this->get_settings();
+        if (empty($settings['single_show_qualifications']) || ! apply_filters('feuer_mannschaft_field_visible', true, 'qualifications', absint($post_id))) {
+            return array();
+        }
+        $today  = current_time('Y-m-d');
+        $format = get_option('date_format');
+        $values = array();
+        foreach ($this->sanitize_qualification_expiries(get_post_meta($post_id, self::META_PREFIX . 'qualification_expiries', true)) as $row) {
+            $title = isset($row['title']) ? trim((string) $row['title']) : '';
+            $date  = isset($row['expires_on']) ? (string) $row['expires_on'] : '';
+            if ('' === $title || ('' !== $date && $date < $today)) {
+                continue;
+            }
+            $values[] = '' === $date ? $title : $title . ' (gültig bis ' . wp_date($format, strtotime($date)) . ')';
+        }
+        if (empty($values)) {
+            return array();
+        }
+        return array(
+            'field'  => 'qualifications',
+            'label'  => 'Befristete Qualifikationen',
+            'value'  => implode(', ', $values),
+            'values' => $values,
+            'items'  => array_map(function ($value) {
+                return array('label' => $value, 'url' => '');
+            }, $values),
+        );
     }
 
 
