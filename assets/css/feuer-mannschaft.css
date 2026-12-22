@@ -3201,7 +3201,7 @@ body.feuer-mannschaft-single-layout .primary-content {
 }
 
 @media (max-width: 767.98px) {
-    /* Auf dem Handy steht das Foto oben und behält sein Hochformat, statt schmal beschnitten zu werden. */
+    /* Auf dem Handy steht das Foto oben; Foto, Galerie und Platzhalter behalten dasselbe Hochformat. */
     .feuer-mannschaft-single-template-zeitleiste .feuer-mannschaft-single-media,
     .feuer-mannschaft-single-template-zeitleiste .feuer-mannschaft-carousel,
     .feuer-mannschaft-single-template-zeitleiste .feuer-mannschaft-single-image,
