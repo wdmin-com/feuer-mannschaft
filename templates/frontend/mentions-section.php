@@ -27,17 +27,8 @@ $groups        = array_filter(array(array_slice($items, 0, $visible_limit), arra
             <?php foreach ($group as $item) : ?>
                 <li class="feuer-mannschaft-mention-item">
                     <a href="<?php echo esc_url($item['url']); ?>" class="feuer-mannschaft-mention-link">
-                        <?php if ('' !== $item['thumbnail']) : ?>
-                            <span class="feuer-mannschaft-mention-image"><?php echo $item['thumbnail']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-                        <?php endif; ?>
-                        <span class="feuer-mannschaft-mention-body">
-                            <span class="feuer-mannschaft-mention-meta"><?php echo esc_html($item['post_type_label'] . ' vom ' . $item['date']); ?></span>
-                            <span class="feuer-mannschaft-mention-heading"><?php echo esc_html(html_entity_decode($item['title'], ENT_QUOTES, 'UTF-8')); ?></span>
-                            <?php if ('' !== $item['excerpt']) : ?>
-                                <span class="feuer-mannschaft-mention-excerpt"><?php echo esc_html($item['excerpt']); ?></span>
-                            <?php endif; ?>
-                            <span class="feuer-mannschaft-mention-action"><?php echo esc_html($item['post_type_label'] . ' öffnen'); ?></span>
-                        </span>
+                        <span class="feuer-mannschaft-mention-heading"><?php echo esc_html(html_entity_decode($item['title'], ENT_QUOTES, 'UTF-8')); ?></span>
+                        <span class="feuer-mannschaft-mention-meta"><?php echo esc_html($item['section'] . ' · ' . $item['date']); ?></span>
                     </a>
                 </li>
             <?php endforeach; ?>

@@ -692,8 +692,7 @@ class Feuer_Mannschaft_Mentions {
                         : get_post_type(),
                 );
                 if (! empty($args['details'])) {
-                    $item['thumbnail'] = (string) get_the_post_thumbnail(null, 'medium_large', array('alt' => '', 'loading' => 'lazy'));
-                    $item['excerpt']   = $this->get_mention_excerpt(get_post(), $member_id);
+                    $item['section'] = $this->get_mention_section(get_the_ID(), $item['post_type_label']);
                 }
                 $items[] = $item;
 
@@ -711,21 +710,16 @@ class Feuer_Mannschaft_Mentions {
         );
     }
 
-    /** Kurztext ohne the_content-Filter, damit Kurzcodes im Beitrag nicht erneut ein Profil laden. */
-    private function get_mention_excerpt($post, $member_id) {
-        if (! $post instanceof WP_Post || '' !== (string) $post->post_password) {
-            return '';
-        }
-        $text = '' !== trim((string) $post->post_excerpt) ? $post->post_excerpt : strip_shortcodes((string) $post->post_content);
-
-        // Im Profil steht der Name so, wie er dort angezeigt wird (z. B. mit abgekürztem Vornamen).
-        $first_name = trim((string) get_post_meta($member_id, Feuer_Mannschaft_Plugin::META_PREFIX . 'first_name', true));
-        $last_name  = trim((string) get_post_meta($member_id, Feuer_Mannschaft_Plugin::META_PREFIX . 'last_name', true));
-        if ('' !== $first_name && '' !== $last_name) {
-            $text = str_ireplace($first_name . ' ' . $last_name, Feuer_Mannschaft_Plugin::instance()->get_member_display_name($member_id), $text);
+    /** Rubrik des Beitrags; ohne eigene Rubrik (nur Standardkategorie) die Art des Inhalts, z. B. „Einsatz“. */
+    private function get_mention_section($post_id, $fallback) {
+        $names = array();
+        foreach ((array) get_the_category($post_id) as $category) {
+            if ((int) $category->term_id !== (int) get_option('default_category')) {
+                $names[] = html_entity_decode($category->name, ENT_QUOTES, 'UTF-8');
+            }
         }
 
-        return html_entity_decode(wp_trim_words($text, 24, ' …'), ENT_QUOTES, 'UTF-8');
+        return empty($names) ? $fallback : implode(', ', $names);
     }
 
     private function get_member_choices() {
