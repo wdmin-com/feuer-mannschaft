@@ -12,11 +12,13 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
+$training_years         = isset($training_years) && is_array($training_years) ? $training_years : array();
 $qualification_expiries = isset($qualification_expiries) && is_array($qualification_expiries) ? array_values($qualification_expiries) : array();
 if (empty($qualification_expiries)) {
     $qualification_expiries[] = array('title' => '', 'expires_on' => '');
 }
 ?>
+<input type="hidden" name="feuer_mannschaft_training_years_submitted" value="1">
 <table class="form-table feuer-mannschaft-form-table" role="presentation">
     <tbody>
         <?php foreach ($choice_groups as $group_id => $group) : ?>
@@ -58,6 +60,11 @@ if (empty($qualification_expiries)) {
                                             >
                                             <?php echo esc_html($option_label); ?><?php if (! empty($option['legacy'])) : ?> <em>(gespeichert)</em><?php endif; ?>
                                         </label>
+                                        <?php if (! empty($group['has_years'])) : ?>
+                                            <?php $year_name = 'feuer_mannschaft_training_years[' . md5($group_id . $option_label) . ']'; ?>
+                                            <input type="hidden" name="<?php echo esc_attr($year_name); ?>[title]" value="<?php echo esc_attr($option_label); ?>">
+                                            <input type="number" class="fm-training-year" name="<?php echo esc_attr($year_name); ?>[year]" value="<?php echo esc_attr(isset($training_years[$option_label]) ? $training_years[$option_label] : ''); ?>" min="1900" max="<?php echo esc_attr((string) ((int) $current_year + 1)); ?>" step="1" placeholder="Jahr" aria-label="<?php echo esc_attr('Jahr: ' . $option_label); ?>">
+                                        <?php endif; ?>
                                         <?php if ($option_url) : ?>
                                             <a href="<?php echo esc_url($option_url); ?>" target="_blank" rel="noopener noreferrer" class="feuer-mannschaft-option-link" aria-label="<?php echo esc_attr('Link zu ' . $option_label . ' öffnen'); ?>"><span class="dashicons dashicons-external" aria-hidden="true"></span></a>
                                         <?php endif; ?>
@@ -66,6 +73,7 @@ if (empty($qualification_expiries)) {
                             </ul>
                             <p class="description">
                                 <?php echo ! empty($group['multiple']) ? 'Mehrfachauswahl möglich.' : 'Nur ein Eintrag möglich.'; ?>
+                                <?php if (! empty($group['has_years'])) : ?>Das Jahr ist freiwillig. Einträge mit Jahr erscheinen in der Zeitleiste als eigene Stufe.<?php endif; ?>
                                 <?php if (! empty($group['multiple']) && count($display_options) > 1) : ?>
                                     <button type="button" class="button-link" data-feuer-check-all>Alle auswählen</button>
                                     |

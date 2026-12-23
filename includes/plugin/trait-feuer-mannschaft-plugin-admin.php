@@ -544,6 +544,7 @@ trait Feuer_Mannschaft_Plugin_Admin {
                 array(
                     'selected_values' => $selected_values,
                     'display_options' => $display_options,
+                    'has_years'       => $this->is_training_field_group($group),
                     'field_name'      => 'custom' === $group['source']
                         ? 'feuer_mannschaft_meta[custom_fields][' . $group['custom_key'] . '][]'
                         : 'feuer_mannschaft_meta[' . $group['meta_key'] . '][]',
@@ -585,6 +586,7 @@ trait Feuer_Mannschaft_Plugin_Admin {
             'choice_groups'           => $choice_groups,
             'enabled_contact_fields'  => $enabled_contact_fields,
             'contact_field_values'    => isset($meta['contact_fields']) ? $meta['contact_fields'] : array(),
+            'training_years'          => $this->get_training_years($post->ID),
             'qualification_expiries'  => $this->sanitize_qualification_expiries(get_post_meta($post->ID, self::META_PREFIX . 'qualification_expiries', true)),
             'archive_reason'          => get_post_meta($post->ID, self::ARCHIVE_REASON_META, true),
             'service_end_date'        => get_post_meta($post->ID, self::SERVICE_END_DATE_META, true),

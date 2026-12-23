@@ -1905,6 +1905,7 @@ trait Feuer_Mannschaft_Plugin_Frontend {
     private function get_single_detail_rows($post_id, $limit = 0) {
         $meta         = $this->get_member_meta($post_id);
         $field_groups = $this->get_field_option_groups();
+        $years        = $this->get_training_years($post_id);
         $rows         = array();
 
         $entry_year = $this->format_entry_date($meta['entry_date']);
@@ -1946,9 +1947,11 @@ trait Feuer_Mannschaft_Plugin_Frontend {
                 $option_map[$option['label']] = $option;
             }
 
-            $items = array();
+            $has_years = $this->is_training_field_group($group);
+            $items     = array();
             foreach ($selected_values as $selected_value) {
                 $items[] = array(
+                    'year'  => $has_years && isset($years[$selected_value]) ? $years[$selected_value] : '',
                     'label' => $selected_value,
                     'url'   => isset($option_map[$selected_value]['url']) ? $this->sanitize_invite_url($option_map[$selected_value]['url']) : '',
                 );
@@ -1980,9 +1983,9 @@ trait Feuer_Mannschaft_Plugin_Frontend {
                 $education_row_index = count($rows) - 1;
             }
             $rows[$education_row_index]['values'] = array_merge($rows[$education_row_index]['values'], $course_values);
-            $rows[$education_row_index]['items'] = array_merge($rows[$education_row_index]['items'], array_map(function ($value) {
-                return array('label' => $value, 'url' => '');
-            }, $course_values));
+            $rows[$education_row_index]['items'] = array_merge($rows[$education_row_index]['items'], array_map(function ($value) use ($years) {
+                return array('label' => 'Lehrgang: ' . $value, 'url' => '', 'year' => isset($years[$value]) ? $years[$value] : '');
+            }, $lehrgang_values));
             $rows[$education_row_index]['value'] = implode(', ', $rows[$education_row_index]['values']);
         }
 
@@ -2047,6 +2050,7 @@ trait Feuer_Mannschaft_Plugin_Frontend {
                     'label' => (string) (isset($item['title']) ? $item['title'] : $item['label']),
                     'url'   => (string) $item['url'],
                     'note'  => isset($item['note']) ? (string) $item['note'] : '',
+                    'year'  => isset($item['year']) ? (string) $item['year'] : '',
                 );
             }
 
@@ -2079,6 +2083,7 @@ trait Feuer_Mannschaft_Plugin_Frontend {
         $unique = array();
         foreach ($courses as $item) {
             if (! isset($unique[$item['label']]) || '' === $unique[$item['label']]['url']) {
+                $item['year']           = '' !== $item['year'] || ! isset($unique[$item['label']]) ? $item['year'] : $unique[$item['label']]['year'];
                 $unique[$item['label']] = $item;
             }
         }
@@ -2104,10 +2109,10 @@ trait Feuer_Mannschaft_Plugin_Frontend {
             );
         }
         if (! empty($training)) {
-            $steps[] = array('type' => 'training', 'title' => 'Ausbildung', 'text' => '', 'items' => $training);
+            $steps[] = array('type' => 'training', 'title' => 'Ausbildung', 'text' => '') + $this->split_timeline_items_by_year($training);
         }
         if (! empty($unique)) {
-            $steps[] = array('type' => 'courses', 'title' => 'Lehrgänge', 'text' => '', 'items' => array_values($unique));
+            $steps[] = array('type' => 'courses', 'title' => 'Lehrgänge', 'text' => '') + $this->split_timeline_items_by_year(array_values($unique));
         }
         if (! empty($remaining)) {
             $steps[] = array('type' => 'qualifications', 'title' => 'Befristete Qualifikationen', 'text' => '', 'items' => $remaining);
@@ -2128,6 +2133,23 @@ trait Feuer_Mannschaft_Plugin_Frontend {
             'roles' => array_merge($function, $rank),
             'steps' => $steps,
         );
+    }
+
+
+    /** Einträge mit Jahr werden zu eigenen Stufen (älteste zuerst), Einträge ohne Jahr bleiben eine gemeinsame Gruppe. */
+    private function split_timeline_items_by_year($items) {
+        $stages  = array();
+        $undated = array();
+        foreach ($items as $item) {
+            if ('' === $item['year']) {
+                $undated[] = $item;
+            } else {
+                $stages[$item['year']][] = $item;
+            }
+        }
+        ksort($stages, SORT_NUMERIC);
+
+        return array('stages' => $stages, 'items' => $undated);
     }
 
 

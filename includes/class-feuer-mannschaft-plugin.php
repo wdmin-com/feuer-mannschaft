@@ -554,6 +554,10 @@ class Feuer_Mannschaft_Plugin {
             }
         }
 
+        if (! empty($_POST['feuer_mannschaft_training_years_submitted'])) {
+            $this->save_training_years($post_id, isset($_POST['feuer_mannschaft_training_years']) ? wp_unslash((array) $_POST['feuer_mannschaft_training_years']) : array(), $display_title);
+        }
+
         if ($selected_category > 0) {
             wp_set_post_categories($post_id, $this->build_member_category_assignment_ids($selected_category), false);
         } elseif (! $was_managed_post && ! empty($allowed_categories)) {
@@ -1463,6 +1467,67 @@ class Feuer_Mannschaft_Plugin {
             'sort_order'  => isset($raw_meta['sort_order']) ? absint($raw_meta['sort_order']) : 0,
             'description' => '',
         );
+    }
+
+    /** Listenfelder, deren Einträge ein Abschlussjahr haben können: Ausbildung und Lehrgang (fest oder als Zusatzfeld). */
+    private function is_training_field_group($group) {
+        $group_id = isset($group['id']) ? (string) $group['id'] : '';
+
+        return in_array($group_id, array('education_options', 'lehrgang_options'), true)
+            || ('custom' === (isset($group['source']) ? $group['source'] : '') && 1 === preg_match('/^Lehrg(a|ä)ng/iu', trim((string) (isset($group['label']) ? $group['label'] : ''))));
+    }
+
+    /** Bereinigt die Jahre je Ausbildung/Lehrgang; Einträge ohne gültiges Jahr entfallen. */
+    private function sanitize_training_years($rows) {
+        $years = array();
+        foreach ((array) $rows as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $title = isset($row['title']) ? sanitize_text_field((string) $row['title']) : '';
+            $year  = isset($row['year']) ? trim((string) $row['year']) : '';
+            if ('' === $title || 1 !== preg_match('/\A\d{4}\z/', $year) || (int) $year < 1900 || (int) $year > (int) wp_date('Y') + 1) {
+                continue;
+            }
+            $years[$title] = $year;
+        }
+
+        $clean = array();
+        foreach ($years as $title => $year) {
+            $clean[] = array('title' => (string) $title, 'year' => $year);
+        }
+
+        return $clean;
+    }
+
+    /** @return array<string,string> Jahr je Bezeichnung. */
+    private function get_training_years($post_id) {
+        return array_column($this->sanitize_training_years(get_post_meta(absint($post_id), self::META_PREFIX . 'training_years', true)), 'year', 'title');
+    }
+
+    private function save_training_years($post_id, $rows, $display_title) {
+        // Nur Jahre zu tatsächlich ausgewählten Einträgen behalten.
+        $meta     = $this->get_member_meta($post_id);
+        $selected = array();
+        foreach ($this->get_field_option_groups() as $group) {
+            if ($this->is_training_field_group($group)) {
+                $selected = array_merge($selected, $this->get_member_field_values_by_group($meta, $group));
+            }
+        }
+        $years = array_values(array_filter($this->sanitize_training_years($rows), static function ($row) use ($selected) {
+            return in_array($row['title'], $selected, true);
+        }));
+
+        $before = $this->sanitize_training_years(get_post_meta($post_id, self::META_PREFIX . 'training_years', true));
+        if ($years === $before) {
+            return;
+        }
+        empty($years)
+            ? delete_post_meta($post_id, self::META_PREFIX . 'training_years')
+            : update_post_meta($post_id, self::META_PREFIX . 'training_years', wp_slash($years));
+        if ($this->logger instanceof Feuer_Mannschaft_Logger) {
+            $this->logger->log('member_updated', 'member', $post_id, $display_title, array(array('message' => 'Jahre der Ausbildungen und Lehrgänge aktualisiert.')));
+        }
     }
 
     private function sanitize_qualification_expiries($rows) {

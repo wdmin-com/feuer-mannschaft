@@ -39,4 +39,27 @@ return array(
         fm_assert_same(array('entry'), array_column($result['steps'], 'type'), 'kein Heute nach dem Ausscheiden');
         fm_assert_same(array('roles' => array(), 'steps' => array()), fm_test_call($plugin, 'get_single_timeline', array()));
     },
+    'Zeitleiste: Ausbildung mit Jahr wird eigene Stufe' => static function () {
+        $plugin = fm_test_instance('Feuer_Mannschaft_Plugin');
+        $result = fm_test_call($plugin, 'get_single_timeline', array(
+            fm_timeline_row('education_options', 'Ausbildung', array(
+                array('label' => 'Gruppenführer', 'url' => '', 'year' => '2024'),
+                array('label' => 'Maschinist', 'url' => ''),
+                array('label' => 'Truppmann', 'url' => 'https://example.test/t', 'year' => '2021'),
+                array('label' => 'Atemschutz', 'url' => '', 'year' => '2021'),
+            )),
+        ));
+        $step = $result['steps'][0];
+        fm_assert_same(array(2021, 2024), array_keys($step['stages']), 'älteste zuerst');
+        fm_assert_same(array('Truppmann', 'Atemschutz'), array_column($step['stages'][2021], 'label'));
+        fm_assert_same(array('Maschinist'), array_column($step['items'], 'label'), 'ohne Jahr bleibt Gruppe');
+    },
+    'Jahre der Ausbildung: nur gültige Angaben' => static function () {
+        $plugin = fm_test_instance('Feuer_Mannschaft_Plugin');
+        fm_assert_same(array(array('title' => 'Truppmann', 'year' => '2021')), fm_test_call($plugin, 'sanitize_training_years', array(
+            array('title' => 'Truppmann', 'year' => ' 2021 '), array('title' => 'Funk', 'year' => ''), array('title' => 'A', 'year' => '21'),
+            array('title' => 'B', 'year' => '9999'), array('title' => '', 'year' => '2020'), 'x',
+        )));
+        fm_assert_same(array(), fm_test_call($plugin, 'sanitize_training_years', ''));
+    },
 );

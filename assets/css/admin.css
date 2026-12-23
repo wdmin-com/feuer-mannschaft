@@ -403,6 +403,8 @@ fieldset.feuer-settings-field > legend { position: absolute; left: 0; top: 12px;
 .feuer-mannschaft-profile-screen .feuer-mannschaft-checklist label:active { transform: scale(.98); }
 .feuer-mannschaft-profile-screen .feuer-mannschaft-checklist input[type="checkbox"] { margin: 0; flex-shrink: 0; width: 18px; height: 18px; border-radius: 5px; accent-color: var(--fm-e-accent); }
 .feuer-mannschaft-profile-screen .feuer-mannschaft-checklist input[type="checkbox"]:checked { animation: fm-pop .3s ease-out; }
+.feuer-mannschaft-profile-screen .feuer-mannschaft-checklist .fm-training-year { flex: 0 0 76px; width: 76px; min-height: 40px; margin: 0; border-color: #dcdcde; border-radius: 10px; }
+.feuer-mannschaft-profile-screen .feuer-mannschaft-checklist li:not(:has(input:checked)) .fm-training-year { display: none; }
 .feuer-mannschaft-profile-screen .feuer-mannschaft-checklist em { color: var(--fm-e-muted); font-size: 12px; font-weight: 400; }
 .feuer-mannschaft-profile-screen fieldset > .description { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 10px; }
 .feuer-mannschaft-profile-screen [data-feuer-check-all], .feuer-mannschaft-profile-screen [data-feuer-check-none] { padding: 2px 10px; border-radius: 999px; background: #f6f7f7; text-decoration: none; transition: background-color .15s; }

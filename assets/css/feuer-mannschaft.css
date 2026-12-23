@@ -2047,9 +2047,10 @@ body.feuer-mannschaft-modal-open {
     color: #4f5b67;
 }
 
+/* Ein einzelner Eintrag nutzt die ganze Breite, mehrere stehen nebeneinander. */
 .feuer-mannschaft-mentions-list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
     gap: 12px;
     margin: 0;
     padding: 0;
@@ -3261,6 +3262,42 @@ body.feuer-mannschaft-single-layout .primary-content {
     margin-top: 10px;
 }
 
+.feuer-mannschaft-profile-timeline-stages {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Jede Stufe mit Jahr hat einen eigenen, kleineren Punkt auf der Linie. */
+.feuer-mannschaft-profile-timeline-stages > li {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 10px 0 0;
+}
+
+.feuer-mannschaft-profile-timeline-stages > li::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 14px;
+    left: -31px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #8d2630;
+    box-shadow: 0 0 0 3px #fff;
+}
+
+.feuer-mannschaft-profile-timeline-year {
+    flex: 0 0 2.75em;
+    color: #202833;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 38px;
+}
+
 .feuer-mannschaft-profile-timeline-kind {
     flex: 0 0 5.5em;
     color: #5b6672;
@@ -3338,11 +3375,34 @@ body.feuer-mannschaft-single-layout .primary-content {
     font-weight: 600;
 }
 
+/* Foto, Erwähnungen und Schaltfläche beginnen auf derselben Linie. */
+@media (min-width: 768px) {
+    .feuer-mannschaft-single-page.feuer-mannschaft-single-template-zeitleiste .feuer-mannschaft-profile-hero-media {
+        margin-left: 0;
+    }
+}
+
 .feuer-mannschaft-single-template-zeitleiste .feuer-mannschaft-profile-hero-media .feuer-mannschaft-placeholder {
     display: flex;
 }
 
 @media (max-width: 767.98px) {
+    /* Jahr über den Begriffen, damit lange Bezeichnungen nicht über den Rand ragen. */
+    .feuer-mannschaft-profile-timeline-stages > li {
+        flex-direction: column;
+        gap: 2px;
+        margin-top: 8px;
+    }
+
+    .feuer-mannschaft-profile-timeline-year {
+        flex-basis: auto;
+        line-height: 30px;
+    }
+
+    .feuer-mannschaft-profile-timeline-stages > li::before {
+        top: 10px;
+    }
+
     .feuer-mannschaft-profile-timeline-kind {
         flex-basis: 100%;
     }

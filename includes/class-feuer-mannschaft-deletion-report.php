@@ -292,6 +292,7 @@ final class Feuer_Mannschaft_Deletion_Report {
             'function'               => 'Funktionen',
             'education'              => 'Ausbildungen und Qualifikationen',
             'lehrgang'               => 'Lehrgänge',
+            'training_years'         => 'Jahre der Ausbildungen und Lehrgänge',
             'qualification_expiries' => 'Gültigkeitsdaten von Qualifikationen',
             'job_title'              => 'Beruf',
             'entry_date'             => 'Eintrittsjahr',

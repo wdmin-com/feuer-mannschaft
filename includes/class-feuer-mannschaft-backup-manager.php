@@ -1805,6 +1805,7 @@ class Feuer_Mannschaft_Backup_Manager {
                 Feuer_Mannschaft_Plugin::META_PREFIX . 'lehrgang',
                 Feuer_Mannschaft_Plugin::META_PREFIX . 'contact_fields',
                 Feuer_Mannschaft_Plugin::META_PREFIX . 'custom_fields',
+                Feuer_Mannschaft_Plugin::META_PREFIX . 'training_years',
                 Feuer_Mannschaft_Plugin::META_PREFIX . 'qualification_expiries',
                 Feuer_Mannschaft_Plugin::META_PREFIX . 'qualification_expiry_reminders',
                 Feuer_Mannschaft_Plugin::META_PREFIX . 'reviewed_on',
@@ -1873,6 +1874,7 @@ class Feuer_Mannschaft_Backup_Manager {
 
             case Feuer_Mannschaft_Plugin::META_PREFIX . 'contact_fields':
             case Feuer_Mannschaft_Plugin::META_PREFIX . 'custom_fields':
+            case Feuer_Mannschaft_Plugin::META_PREFIX . 'training_years':
             case Feuer_Mannschaft_Plugin::META_PREFIX . 'qualification_expiries':
             case Feuer_Mannschaft_Plugin::META_PREFIX . 'qualification_expiry_reminders':
             case Feuer_Mannschaft_Plugin::SERVICE_HISTORY_META:

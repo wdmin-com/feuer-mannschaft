@@ -108,7 +108,7 @@ $has_timeline = isset($profile_timeline) && is_array($profile_timeline);
         </div>
 
         <div class="row align-items-center justify-content-center gy-4 my-md-4">
-            <div class="col-md-10 col-lg-10">
+            <div class="<?php echo $has_timeline ? 'col-12' : 'col-md-10 col-lg-10'; ?>">
                 <?php echo $this->render_service_timeline($post_id); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                 <?php echo $this->render_mentions_block($post_id); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                 <?php if (! empty($settings['single_navigation_enabled'])) : ?>
