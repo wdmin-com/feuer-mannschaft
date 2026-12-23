@@ -24,14 +24,15 @@ return array(
         fm_assert_same('https://example.test/l', $result['steps'][2]['items'][0]['url'], 'Link bleibt erhalten');
         fm_assert_same('gültig bis 2028', $result['steps'][2]['items'][1]['note']);
         fm_assert_same(array('Erste Hilfe'), array_column($result['steps'][3]['items'], 'label'));
-        fm_assert_same('Wehrführer-Vertreter', $result['steps'][4]['text']);
+        fm_assert_same(array('Funktion', 'Dienstgrad'), array_column($result['steps'][4]['items'], 'kind'));
+        fm_assert_same('https://example.test/f', $result['steps'][4]['items'][0]['url'], 'Heute verlinkt die Funktion');
         fm_assert_same(array('Wehrführer-Vertreter', 'Brandinspektor'), array_column($result['roles'], 'label'));
     },
     'Zeitleiste: ohne Funktion, ausgeschieden, leer' => static function () {
         $plugin = fm_test_instance('Feuer_Mannschaft_Plugin');
         $rank   = fm_timeline_row('rank_options', 'Dienstgrad', array(array('label' => 'Feuerwehrmann', 'url' => '')));
         $result = fm_test_call($plugin, 'get_single_timeline', array($rank));
-        fm_assert_same('Feuerwehrmann', $result['steps'][0]['text'], 'Heute zeigt den Dienstgrad');
+        fm_assert_same(array('Feuerwehrmann'), array_column($result['steps'][0]['items'], 'label'), 'Heute zeigt den Dienstgrad');
         $result = fm_test_call($plugin, 'get_single_timeline', array(
             array('field' => 'entry_date', 'label' => 'Dienstzeit', 'value' => '2004 – 2023', 'values' => array(), 'items' => array()), $rank,
         ));

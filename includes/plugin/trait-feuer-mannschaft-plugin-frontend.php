@@ -2114,9 +2114,14 @@ trait Feuer_Mannschaft_Plugin_Frontend {
         }
         $steps = array_merge($steps, $other);
 
-        $today = ! empty($function) ? $function : $rank;
+        $today = array();
+        foreach (array('Funktion' => $function, 'Dienstgrad' => $rank) as $kind => $items) {
+            foreach ($items as $item) {
+                $today[] = $item + array('kind' => $kind);
+            }
+        }
         if (! $exited && ! empty($today)) {
-            $steps[] = array('type' => 'today', 'title' => 'Heute', 'text' => implode(', ', array_column($today, 'label')), 'items' => array());
+            $steps[] = array('type' => 'today', 'title' => 'Heute', 'text' => '', 'items' => $today);
         }
 
         return array(

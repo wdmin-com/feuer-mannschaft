@@ -343,13 +343,14 @@ class Feuer_Mannschaft_Mentions {
             return '';
         }
 
-        $mentions = $this->get_mentions_for_member($member_id);
+        $mentions = $this->get_mentions_for_member($member_id, array('details' => true));
 
         if (empty($mentions['items'])) {
             return '';
         }
 
-        $template = FEUER_MANNSCHAFT_PLUGIN_DIR . 'templates/frontend/mentions-section.php';
+        $member_name = Feuer_Mannschaft_Plugin::instance()->get_member_display_name($member_id);
+        $template    = FEUER_MANNSCHAFT_PLUGIN_DIR . 'templates/frontend/mentions-section.php';
 
         if (! file_exists($template)) {
             return '';
@@ -641,7 +642,7 @@ class Feuer_Mannschaft_Mentions {
             );
         }
 
-        $args = wp_parse_args($args, array('limit' => -1, 'orderby' => 'date', 'order' => 'DESC'));
+        $args = wp_parse_args($args, array('limit' => -1, 'orderby' => 'date', 'order' => 'DESC', 'details' => false));
         $limit = -1 === (int) $args['limit'] ? -1 : min(100, max(1, absint($args['limit'])));
         $orderby = in_array($args['orderby'], array('date', 'title', 'modified', 'menu_order'), true) ? $args['orderby'] : 'date';
         $order = 'ASC' === strtoupper((string) $args['order']) ? 'ASC' : 'DESC';
@@ -682,7 +683,7 @@ class Feuer_Mannschaft_Mentions {
 
                 $post_type_object = get_post_type_object(get_post_type());
 
-                $items[] = array(
+                $item = array(
                     'title'           => get_the_title(),
                     'url'             => get_permalink(),
                     'date'            => get_the_date(get_option('date_format')),
@@ -690,6 +691,11 @@ class Feuer_Mannschaft_Mentions {
                         ? $post_type_object->labels->singular_name
                         : get_post_type(),
                 );
+                if (! empty($args['details'])) {
+                    $item['thumbnail'] = (string) get_the_post_thumbnail(null, 'medium_large', array('alt' => '', 'loading' => 'lazy'));
+                    $item['excerpt']   = $this->get_mention_excerpt(get_post(), $member_id);
+                }
+                $items[] = $item;
 
                 if (-1 !== $limit && count($items) >= $limit) {
                     break;
@@ -703,6 +709,23 @@ class Feuer_Mannschaft_Mentions {
             'count' => count($items),
             'items' => $items,
         );
+    }
+
+    /** Kurztext ohne the_content-Filter, damit Kurzcodes im Beitrag nicht erneut ein Profil laden. */
+    private function get_mention_excerpt($post, $member_id) {
+        if (! $post instanceof WP_Post || '' !== (string) $post->post_password) {
+            return '';
+        }
+        $text = '' !== trim((string) $post->post_excerpt) ? $post->post_excerpt : strip_shortcodes((string) $post->post_content);
+
+        // Im Profil steht der Name so, wie er dort angezeigt wird (z. B. mit abgekürztem Vornamen).
+        $first_name = trim((string) get_post_meta($member_id, Feuer_Mannschaft_Plugin::META_PREFIX . 'first_name', true));
+        $last_name  = trim((string) get_post_meta($member_id, Feuer_Mannschaft_Plugin::META_PREFIX . 'last_name', true));
+        if ('' !== $first_name && '' !== $last_name) {
+            $text = str_ireplace($first_name . ' ' . $last_name, Feuer_Mannschaft_Plugin::instance()->get_member_display_name($member_id), $text);
+        }
+
+        return html_entity_decode(wp_trim_words($text, 24, ' …'), ENT_QUOTES, 'UTF-8');
     }
 
     private function get_member_choices() {
