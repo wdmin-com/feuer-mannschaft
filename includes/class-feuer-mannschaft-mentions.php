@@ -692,7 +692,8 @@ class Feuer_Mannschaft_Mentions {
                         : get_post_type(),
                 );
                 if (! empty($args['details'])) {
-                    $item['section'] = $this->get_mention_section(get_the_ID(), $item['post_type_label']);
+                    $item['section']   = $this->get_mention_section(get_the_ID(), $item['post_type_label']);
+                    $item['thumbnail'] = (string) get_the_post_thumbnail(null, 'thumbnail', array('alt' => '', 'loading' => 'lazy'));
                 }
                 $items[] = $item;
 
